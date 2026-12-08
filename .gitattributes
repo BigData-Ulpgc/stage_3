@@ -8,3 +8,6 @@
 .env text eol=lf
 # Binary fixtures (SQLite databases) must never be modified
 *.db binary
+# Parser fixtures (DR-03): the headers are byte for byte as downloaded or generated; the synthetic
+# ones keep their CRLF on purpose, so the parser is tested with Windows line ends too
+core/domain/src/test/resources/headers/** -text
