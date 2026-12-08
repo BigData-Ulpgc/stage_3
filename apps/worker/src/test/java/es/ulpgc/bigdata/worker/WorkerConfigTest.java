@@ -1,6 +1,6 @@
 package es.ulpgc.bigdata.worker;
 
-import es.ulpgc.bigdata.core.domain.NodeId;
+import es.ulpgc.bigdata.core.domain.cluster.NodeId;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;

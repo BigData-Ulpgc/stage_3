@@ -1,4 +1,4 @@
-package es.ulpgc.bigdata.core.domain;
+package es.ulpgc.bigdata.core.domain.cluster;
 
 import java.util.Objects;
 import java.util.regex.Pattern;
