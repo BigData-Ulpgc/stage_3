@@ -1,3 +1,25 @@
+# Stage 3 — Distributed Search Cluster (in progress)
+
+> **Work in progress.** This repository starts from the Stage 2 history (tag `stage2-final`) and
+> is being migrated to a hexagonal layout that runs on a cluster (plan §4). Until DP-10 rewrites
+> this README, the Stage 2 documentation below describes the code under the `stage2` profile.
+>
+> | Path | What it is |
+> |---|---|
+> | `core/domain`, `core/application` | Core without frameworks: domain, use cases and ports |
+> | `adapters/*` | One module per adapter (Javalin, Hazelcast, MongoDB, Consul...) |
+> | `apps/worker` | The single executable; `WORKER_ROLES` and `DESIGN` choose what it mounts |
+> | `architecture` | ArchUnit rules: dependencies only point inwards |
+> | `common`, `*-service`, `control-module` | Stage 2 modules, built only with `-Pstage2` until migrated |
+>
+> ```bash
+> mvn -B verify                                   # Stage 3 modules and architecture rules
+> mvn -B -Pstage2 verify                          # also the Stage 2 modules
+> WORKER_ROLES=index,search DESIGN=A java -jar apps/worker/target/worker.jar
+> ```
+
+---
+
 # Stage 2 — Service-Oriented Search Engine
 
 Big Data · Grado en Ciencia e Ingeniería de Datos · ULPGC · 2026-2027

@@ -1,14 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Parent POM of the Stage 2 search engine (owner: Daniel Rodríguez, DR-01).
+  Parent POM of the Stage 3 search engine (owner: Daniel Rodríguez, DR-01; shared zone: changes
+  need the approval of the other two, plan §8.3).
+
+  Hexagonal layout (plan §4.1): the core has no framework, the adapters implement its ports and
+  apps/worker is the only executable, which mounts the adapters that WORKER_ROLES and DESIGN ask
+  for. The dependencies only point inwards; the architecture module checks it with ArchUnit.
+
+    core/domain        pure rules (only the JDK)
+    core/application   use cases and ports (core/domain + JDK)
+    adapters/*         one module per adapter (core + its library); adapters never use each other
+    apps/worker        composition root: the single jar deployed on every machine
+    architecture       ArchUnit rules over all of the above (tests only)
 
   It does not produce any code itself (packaging "pom"): it lists the modules and fixes, in ONE
   place, the Java version, the versions of every dependency and the build plugins. The modules
-  declare a dependency or plugin WITHOUT a version and inherit it from here, so all services use
-  exactly the same Javalin, Gson, Hazelcast...
+  declare a dependency or plugin WITHOUT a version and inherit it from here.
 
-  Build everything from the repository root:   mvn -B verify
-  Build one service (and what it depends on):  mvn -B -pl indexing-service -am package
+  Build and test everything:          mvn -B verify
+  Only the architecture rules:        mvn -B -pl architecture -am verify
+  Build the worker jar:               mvn -B -pl apps/worker -am package
+  Stage 2 modules (until migrated):   mvn -B -Pstage2 verify
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -16,19 +28,47 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>es.ulpgc.bigdata</groupId>
-    <artifactId>stage2</artifactId>
+    <artifactId>stage3</artifactId>
     <version>0.1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
-    <name>Stage 2 search engine</name>
+    <name>Stage 3 search engine</name>
 
-    <!-- common first: the services depend on it. Maven orders the build by dependencies anyway. -->
+    <!-- Maven orders the build by dependencies; the list follows the layers from the inside out. -->
     <modules>
-        <module>common</module>
-        <module>ingestion-service</module>
-        <module>indexing-service</module>
-        <module>search-service</module>
-        <module>control-module</module>
+        <module>core/domain</module>
+        <module>core/application</module>
+        <module>adapters/http</module>
+        <module>adapters/in-queue</module>
+        <module>adapters/coordination-hazelcast</module>
+        <module>adapters/documents-mongo</module>
+        <module>adapters/source-gutenberg</module>
+        <module>adapters/source-local</module>
+        <module>adapters/index-local</module>
+        <module>adapters/index-hazelcast</module>
+        <module>adapters/search-local</module>
+        <module>adapters/search-hazelcast</module>
+        <module>adapters/registry-consul</module>
+        <module>apps/worker</module>
+        <module>architecture</module>
     </modules>
+
+    <profiles>
+        <!--
+          The Stage 2 modules, kept buildable while their code moves into core/ and adapters/
+          (DR-05 and the adapter tasks, plan §3): mvn -B -Pstage2 verify still runs their tests.
+          Each module leaves this list when it is empty; the profile goes away with the last one.
+        -->
+        <profile>
+            <id>stage2</id>
+            <modules>
+                <module>common</module>
+                <module>ingestion-service</module>
+                <module>indexing-service</module>
+                <module>search-service</module>
+                <module>control-module</module>
+            </modules>
+        </profile>
+    </profiles>
 
     <properties>
         <!-- release (not source/target): compiles against the Java 17 API even on a newer JDK -->
@@ -44,6 +84,7 @@
         <hazelcast.version>5.7.0</hazelcast.version>
         <junit.version>5.10.2</junit.version>
         <jmh.version>1.37</jmh.version>
+        <archunit.version>1.3.0</archunit.version>
 
         <compiler-plugin.version>3.13.0</compiler-plugin.version>
         <surefire-plugin.version>3.2.5</surefire-plugin.version>
@@ -55,6 +96,86 @@
     <!-- Versions only: a module gets a dependency when it declares it (without <version>). -->
     <dependencyManagement>
         <dependencies>
+            <!-- Stage 3 modules -->
+            <dependency>
+                <groupId>es.ulpgc.bigdata</groupId>
+                <artifactId>core-domain</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>es.ulpgc.bigdata</groupId>
+                <artifactId>core-application</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <!-- core-application's fakes and abstract contract tests, reused by the adapters' tests -->
+            <dependency>
+                <groupId>es.ulpgc.bigdata</groupId>
+                <artifactId>core-application</artifactId>
+                <version>${project.version}</version>
+                <type>test-jar</type>
+                <scope>test</scope>
+            </dependency>
+            <dependency>
+                <groupId>es.ulpgc.bigdata</groupId>
+                <artifactId>adapter-http</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>es.ulpgc.bigdata</groupId>
+                <artifactId>adapter-in-queue</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>es.ulpgc.bigdata</groupId>
+                <artifactId>adapter-coordination-hazelcast</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>es.ulpgc.bigdata</groupId>
+                <artifactId>adapter-documents-mongo</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>es.ulpgc.bigdata</groupId>
+                <artifactId>adapter-source-gutenberg</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>es.ulpgc.bigdata</groupId>
+                <artifactId>adapter-source-local</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>es.ulpgc.bigdata</groupId>
+                <artifactId>adapter-index-local</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>es.ulpgc.bigdata</groupId>
+                <artifactId>adapter-index-hazelcast</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>es.ulpgc.bigdata</groupId>
+                <artifactId>adapter-search-local</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>es.ulpgc.bigdata</groupId>
+                <artifactId>adapter-search-hazelcast</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>es.ulpgc.bigdata</groupId>
+                <artifactId>adapter-registry-consul</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>es.ulpgc.bigdata</groupId>
+                <artifactId>worker</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <!-- Stage 2 library (profile stage2 only) -->
             <dependency>
                 <groupId>es.ulpgc.bigdata</groupId>
                 <artifactId>common</artifactId>
@@ -85,6 +206,12 @@
                 <groupId>com.hazelcast</groupId>
                 <artifactId>hazelcast</artifactId>
                 <version>${hazelcast.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.tngtech.archunit</groupId>
+                <artifactId>archunit-junit5</artifactId>
+                <version>${archunit.version}</version>
+                <scope>test</scope>
             </dependency>
             <!-- JMH: test scope only, benchmarks live in src/test/java (DR-12, enunciado §6.3). -->
             <dependency>
