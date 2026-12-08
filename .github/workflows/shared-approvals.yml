@@ -4,7 +4,8 @@ name: shared-approvals
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    # edited: also when GitHub moves a stacked PR to develop after its base is merged
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   pull_request_review:
     types: [submitted, dismissed]
 
@@ -27,6 +28,15 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           sparse-checkout: .github/scripts
+      # Bootstrap only: while the base branch has no check yet (the PR that adds it, and PRs
+      # stacked on branches older than it), the PR's own script is used, and the log says so.
+      - name: Script of the PR if the base has none yet
+        run: |
+          if [[ ! -x .github/scripts/shared-approvals.sh ]]; then
+            echo "::notice::The base branch has no shared-approvals check yet: using the PR's script."
+            git fetch --depth 1 origin "${{ github.event.pull_request.head.sha }}"
+            git checkout FETCH_HEAD -- .github/scripts/shared-approvals.sh
+          fi
       - name: Two approvals if a shared zone is touched
         env:
           GH_TOKEN: ${{ github.token }}
