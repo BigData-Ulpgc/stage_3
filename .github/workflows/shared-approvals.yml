@@ -1,0 +1,33 @@
+# Required check on develop (plan §8.3): a PR that touches a shared zone needs two approvals.
+# It runs again on every review, so approving turns it green without pushing anything.
+name: shared-approvals
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: shared-approvals-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  shared-approvals:
+    name: shared-approvals
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The script comes from the BASE branch: a PR cannot weaken the check that judges it.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          sparse-checkout: .github/scripts
+      - name: Two approvals if a shared zone is touched
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/shared-approvals.sh "${{ github.repository }}" "${{ github.event.pull_request.number }}"
