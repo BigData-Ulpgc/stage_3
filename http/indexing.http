@@ -17,11 +17,12 @@ POST {{indexing}}/index/update/999999
 # Expected: 400 INVALID_PARAMETER, field book_id
 POST {{indexing}}/index/update/abc
 
-### Publish: not implemented until DR-08
-# Expected: 501 NOT_IMPLEMENTED. After DR-08, right after loading the dataset:
-# 200, version 1, books_published 0, total_books 15, and no new version
+### Publish with nothing new
+# Expected, right after loading the dataset: 200, version 1, books_published 0, total_books 15,
+# and no new version
 POST {{indexing}}/index/publish
 
-### Rebuild: not implemented until DR-10
-# Expected: 501 NOT_IMPLEMENTED
+### Rebuild the whole index (asynchronous). Not part of the validation: it creates version 2
+# Expected: 202, state running; follow it in the field rebuild of GET /index/status
+# (running, then done). A second call while it runs: 409 REBUILD_IN_PROGRESS
 POST {{indexing}}/index/rebuild
