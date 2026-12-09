@@ -1,0 +1,395 @@
+openapi: 3.0.3
+info:
+  title: Stage 3 Search Engine — Public Search API
+  version: 1.0.0
+  description: |
+    The public API of the search engine: the only routes that the gateway (nginx) publishes.
+    Owner: Daniel Perdomo (DP-01). The internal API of each worker (health and operations) is in
+    `worker-openapi.yaml`; the inventory of every route is `endpoints.md`.
+
+    ## Where it is served
+    - **Public route:** `http://<gateway-host>:8080/api/...`. nginx removes the `/api` prefix and
+      sends the request to one **ready** search worker (registered in Consul as `search` and
+      passing `GET /health/ready`). `GET /api/search` becomes `GET /search` on the worker.
+    - **Internal route:** `http://<worker-host>:7070/search` (`WORKER_HTTP_PORT`). Reachable only
+      inside the lab network, for tests and diagnosis; clients use the gateway.
+    - The same routes and answers in design A (local index copies) and design B (index in
+      Hazelcast): the design changes where the index lives, not the API.
+
+    ## Common rules
+    - All responses are JSON (`application/json; charset=utf-8`), all routes are `GET`: safe and
+      idempotent, so the gateway may retry a request on another worker if the first one fails
+      to connect or times out.
+    - **One snapshot per response (FB-2).** Every answer is computed from ONE published index
+      version: its number (`index_version`) and the digest of its book set (`snapshot_digest`,
+      sha256 of the sorted book ids of the version's manifest). Two workers that answer with
+      the same `index_version` answer with the same `snapshot_digest` and the same books,
+      whenever each of them loaded it.
+    - **Headers on every answer**, errors included:
+      - `X-Request-Id`: the one the client sent (1 to 64 characters of `[A-Za-z0-9._-]`), or a new
+        one. It is in the worker's logs: it links a request to the node that served it.
+      - `X-Served-By`: the `node_id` of the worker that answered.
+      - `X-Index-Version`, `X-Snapshot-Digest`: as in the body; absent if no version is loaded.
+    - **Errors** always use the `Error` schema, with a machine-readable `code`. The gateway
+      answers with the same schema when no worker can (`NO_BACKEND`, 502/503/504).
+    - Order of results: `book_id` ascending, so the answer of A and B can be compared byte by
+      byte for the same version (equivalence check before any benchmark).
+  contact:
+    name: Daniel Perdomo (search API and routing)
+
+servers:
+  - url: http://localhost:8080/api
+    description: nginx gateway (the public entry); replace localhost with the gateway host in the lab
+  - url: http://localhost:7070
+    description: one worker with the search role, directly (development and diagnosis only)
+
+tags:
+  - name: search
+    description: Consumed by the front-end, the load generator and the validation script.
+
+paths:
+  /search:
+    get:
+      tags: [search]
+      operationId: searchBooks
+      summary: Keyword search with optional author, language and year filters
+      description: |
+        **Matching.** `q` is tokenized with the tokenizer of the indexer (ASCII letters and digits,
+        lower-cased; tokens shorter than 2 characters and stopwords are removed). A book matches
+        if its body contains **all** the terms (AND).
+
+        **Filters** are optional and combined with AND:
+        - `author`: case-insensitive substring of the author (`author=dickens` matches
+          "Charles Dickens").
+        - `language`: ISO 639-1 code in lower case, one of the 15 supported codes; any other value
+          is a 400. A supported code that no book uses gives an empty result.
+        - `year`: exact 4-digit year: the "Original publication" year when the header has one,
+          otherwise the year of the Gutenberg "Release date" (`year_source` in `/books/{book_id}`).
+
+        **Pagination.** `total` counts every match; `results` is the page (`offset`, `limit`). An
+        `offset` past `total` gives an empty page with 200. A valid query with no matches is 200
+        with `total: 0`.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - name: q
+          in: query
+          required: true
+          description: Search terms; at least one valid term after tokenization. If a parameter is repeated, the first value counts.
+          schema: { type: string, minLength: 1, maxLength: 200 }
+          example: adventure
+        - name: author
+          in: query
+          required: false
+          description: Case-insensitive substring of the author.
+          schema: { type: string, minLength: 1, maxLength: 100 }
+          example: twain
+        - name: language
+          in: query
+          required: false
+          description: ISO 639-1 code, lower case.
+          schema:
+            type: string
+            enum: [da, de, el, en, eo, es, fi, fr, it, la, nl, pt, ru, sv, zh]
+          example: en
+        - name: year
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1000, maximum: 9999 }
+          example: 1998
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: Search executed (also when nothing matches).
+          headers:
+            X-Request-Id: { $ref: '#/components/headers/X-Request-Id' }
+            X-Served-By: { $ref: '#/components/headers/X-Served-By' }
+            X-Index-Version: { $ref: '#/components/headers/X-Index-Version' }
+            X-Snapshot-Digest: { $ref: '#/components/headers/X-Snapshot-Digest' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SearchResponse' }
+              examples:
+                withFilter:
+                  summary: Keyword search with a language filter
+                  value:
+                    query: adventure
+                    filters: { language: en }
+                    total: 25
+                    offset: 0
+                    limit: 20
+                    index_version: 7
+                    snapshot_digest: 3f1c9a0e5b7d2c4f8a6e1b0d9c3a5f7e2b4d6c8a0e1f3b5d7c9a2e4f6b8d0c1a
+                    results:
+                      - { book_id: 1342, title: Pride and Prejudice, author: Jane Austen, language: en, year: 1998 }
+                      - { book_id: 67979, title: 'The Blue Castle: a novel', author: L. M. Montgomery, language: en, year: 1926 }
+                noMatches:
+                  summary: Valid query with no matches
+                  value:
+                    query: zzzzqqq
+                    filters: {}
+                    total: 0
+                    offset: 0
+                    limit: 20
+                    index_version: 7
+                    snapshot_digest: 3f1c9a0e5b7d2c4f8a6e1b0d9c3a5f7e2b4d6c8a0e1f3b5d7c9a2e4f6b8d0c1a
+                    results: []
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '502': { $ref: '#/components/responses/GatewayError' }
+        '504': { $ref: '#/components/responses/GatewayError' }
+
+  /books/{book_id}:
+    get:
+      tags: [search]
+      operationId: getBook
+      summary: Metadata of one published book
+      description: |
+        Only books in the manifest of the served version are visible: a book ingested or indexed
+        but not yet published is a 404. A `book_id` that is not a canonical positive integer
+        (1 to 999999999, digits only, no sign or leading zeros) is a 400.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - name: book_id
+          in: path
+          required: true
+          description: Project Gutenberg book id.
+          schema: { type: integer, minimum: 1, maximum: 999999999 }
+          example: 1342
+      responses:
+        '200':
+          description: The book is in the served version.
+          headers:
+            X-Request-Id: { $ref: '#/components/headers/X-Request-Id' }
+            X-Served-By: { $ref: '#/components/headers/X-Served-By' }
+            X-Index-Version: { $ref: '#/components/headers/X-Index-Version' }
+            X-Snapshot-Digest: { $ref: '#/components/headers/X-Snapshot-Digest' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BookDetail' }
+              example:
+                book_id: 1342
+                title: Pride and Prejudice
+                author: Jane Austen
+                language: en
+                year: 1998
+                year_source: release_date
+                release_date: June 1, 1998
+                index_version: 7
+                snapshot_digest: 3f1c9a0e5b7d2c4f8a6e1b0d9c3a5f7e2b4d6c8a0e1f3b5d7c9a2e4f6b8d0c1a
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404':
+          description: The book is not in the served version.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                error: { code: NOT_FOUND, message: 'book 999999 is not in index version 7', field: book_id }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '502': { $ref: '#/components/responses/GatewayError' }
+        '504': { $ref: '#/components/responses/GatewayError' }
+
+  /search/filters:
+    get:
+      tags: [search]
+      operationId: getSearchFilters
+      summary: Filter values present in the served version
+      description: Computed once per version, when the worker loads it.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: Available filter values.
+          headers:
+            X-Request-Id: { $ref: '#/components/headers/X-Request-Id' }
+            X-Served-By: { $ref: '#/components/headers/X-Served-By' }
+            X-Index-Version: { $ref: '#/components/headers/X-Index-Version' }
+            X-Snapshot-Digest: { $ref: '#/components/headers/X-Snapshot-Digest' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FiltersResponse' }
+              example:
+                books: 187
+                languages:
+                  - { code: en, books: 170 }
+                  - { code: fr, books: 9 }
+                years: { min: 1991, max: 2026 }
+                index_version: 7
+                snapshot_digest: 3f1c9a0e5b7d2c4f8a6e1b0d9c3a5f7e2b4d6c8a0e1f3b5d7c9a2e4f6b8d0c1a
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '502': { $ref: '#/components/responses/GatewayError' }
+        '504': { $ref: '#/components/responses/GatewayError' }
+
+components:
+  parameters:
+    RequestId:
+      name: X-Request-Id
+      in: header
+      required: false
+      description: Id of the request for the logs; generated by the worker if missing or invalid.
+      schema: { type: string, pattern: '^[A-Za-z0-9._-]{1,64}$' }
+      example: run-A-load-r1-000042
+
+  headers:
+    X-Request-Id:
+      description: The id of this request (the client's, or a generated one).
+      schema: { type: string }
+    X-Served-By:
+      description: node_id of the worker that answered (for example `lab-pc07`).
+      schema: { type: string }
+    X-Index-Version:
+      description: Index version used for this answer.
+      schema: { type: integer }
+    X-Snapshot-Digest:
+      description: sha256 of the book set of that version.
+      schema: { type: string }
+
+  schemas:
+    BookSummary:
+      type: object
+      required: [book_id, title, author, language, year]
+      properties:
+        book_id: { type: integer, example: 1342 }
+        title: { type: string, nullable: true, example: Pride and Prejudice }
+        author:
+          type: string
+          nullable: true
+          description: The "Author:" line of the header or, if there is none, "Creator:". An empty line is null, never the next line (FB-1).
+          example: Jane Austen
+        language:
+          type: string
+          nullable: true
+          description: ISO 639-1 code of the first language; null if it is not a supported one.
+          example: en
+        year: { type: integer, nullable: true, example: 1998 }
+
+    BookDetail:
+      allOf:
+        - $ref: '#/components/schemas/BookSummary'
+        - type: object
+          required: [year_source, index_version, snapshot_digest]
+          properties:
+            year_source:
+              type: string
+              nullable: true
+              enum: [original_publication, release_date, null]
+            release_date:
+              type: string
+              nullable: true
+              description: Gutenberg release date as written in the header.
+            index_version: { type: integer }
+            snapshot_digest: { type: string }
+
+    SearchResponse:
+      type: object
+      required: [query, filters, total, offset, limit, index_version, snapshot_digest, results]
+      properties:
+        query: { type: string, description: The q parameter as received. }
+        filters:
+          type: object
+          description: Only the filters present in the request.
+          properties:
+            author: { type: string }
+            language: { type: string }
+            year: { type: integer }
+        total: { type: integer, minimum: 0 }
+        offset: { type: integer, minimum: 0 }
+        limit: { type: integer, minimum: 1, maximum: 100 }
+        index_version: { type: integer, minimum: 0 }
+        snapshot_digest: { type: string }
+        results:
+          type: array
+          items: { $ref: '#/components/schemas/BookSummary' }
+
+    FiltersResponse:
+      type: object
+      required: [books, languages, years, index_version, snapshot_digest]
+      properties:
+        books: { type: integer, description: Books in the served version. }
+        languages:
+          type: array
+          description: Supported languages present, most frequent first (ties by code).
+          items:
+            type: object
+            required: [code, books]
+            properties:
+              code: { type: string }
+              books: { type: integer }
+        years:
+          type: object
+          required: [min, max]
+          properties:
+            min: { type: integer, nullable: true }
+            max: { type: integer, nullable: true }
+        index_version: { type: integer }
+        snapshot_digest: { type: string }
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [MISSING_PARAMETER, INVALID_PARAMETER, NOT_FOUND, INDEX_NOT_READY, INDEX_UNAVAILABLE, STORAGE_UNAVAILABLE, INTERNAL_ERROR, NO_BACKEND]
+            message: { type: string }
+            field: { type: string, nullable: true, description: The parameter that caused the error, if any. }
+
+  responses:
+    BadRequest:
+      description: |
+        `q` missing or blank (`MISSING_PARAMETER`); `q` without a valid term, `offset`, `limit`,
+        `year` or `book_id` not a valid integer or out of range, `language` not supported
+        (`INVALID_PARAMETER`).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            missingQ:
+              value: { error: { code: MISSING_PARAMETER, message: 'q is required', field: q } }
+            onlyStopwords:
+              value: { error: { code: INVALID_PARAMETER, message: 'q has no searchable terms (only stopwords or 1-character words)', field: q } }
+    ServiceUnavailable:
+      description: |
+        The worker cannot answer now; retrying (through the gateway, another worker) may work.
+        `INDEX_NOT_READY`: this worker has not loaded any version yet (a ready worker never
+        answers it; only a direct call can get it). `INDEX_UNAVAILABLE`: the version of the
+        request was dropped or, in design B, part of the index cannot be read (partition
+        lost). `STORAGE_UNAVAILABLE`: MongoDB or Hazelcast did not answer in time. Through the
+        gateway, a 503 can also be `NO_BACKEND`: the pool of ready workers is empty (see
+        `GatewayError`).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            indexNotReady:
+              value: { error: { code: INDEX_NOT_READY, message: 'no index version loaded yet', field: null } }
+            indexUnavailable:
+              value: { error: { code: INDEX_UNAVAILABLE, message: 'index version 6 is no longer loaded', field: null } }
+    InternalError:
+      description: Unexpected error in the worker.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { code: INTERNAL_ERROR, message: 'internal error', field: null } }
+    GatewayError:
+      description: |
+        Written by nginx, not by a worker: no ready worker could answer (502 connection refused
+        by every one tried, 503 the pool is empty, 504 timeout). Code `NO_BACKEND`. This is what
+        the load client counts as "no service" during a fault test.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { code: NO_BACKEND, message: 'no search worker is available', field: null } }

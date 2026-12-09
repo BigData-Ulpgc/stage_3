@@ -278,9 +278,10 @@ docker build -f docker/service.Dockerfile --build-arg MODULE=search-service -t s
 
 | What | Where |
 |---|---|
-| Inventory: front-end, internal and operational | [`api/endpoints.md`](api/endpoints.md) |
-| Search (front-end API) | [`api/openapi.yaml`](api/openapi.yaml) |
-| Indexing, Ingestion, Control | [`api/indexing-openapi.yaml`](api/indexing-openapi.yaml), [`api/ingestion-openapi.yaml`](api/ingestion-openapi.yaml), [`api/control-openapi.yaml`](api/control-openapi.yaml) |
+| Inventory: public, health and operations | [`api/endpoints.md`](api/endpoints.md) |
+| Stage 3 public search API (through nginx) | [`api/search-openapi.yaml`](api/search-openapi.yaml) |
+| Stage 3 worker health and operations (internal) | [`api/worker-openapi.yaml`](api/worker-openapi.yaml) |
+| Stage 2 services (legacy, until DR-05) | [`api/openapi.yaml`](api/openapi.yaml), [`api/indexing-openapi.yaml`](api/indexing-openapi.yaml), [`api/ingestion-openapi.yaml`](api/ingestion-openapi.yaml), [`api/control-openapi.yaml`](api/control-openapi.yaml) |
 | Contracts that are not HTTP | [`api/contracts/`](api/contracts) |
 | Examples to run by hand, with their expected results | [`http/`](http) |
 
