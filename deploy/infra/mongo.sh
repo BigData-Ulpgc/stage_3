@@ -6,7 +6,8 @@
 #   deploy/infra/mongo.sh status | stop
 #   deploy/infra/mongo.sh wipe      stop and DELETE the data of this member
 #
-# Without authentication: only for the lab network.
+# The first machine of MONGO_HOSTS is the primary whenever it is up, so that experiments can be
+# repeated. Without authentication: only for the lab network.
 set -euo pipefail
 source "$(dirname "$0")/../lib.sh"
 need_docker
@@ -31,7 +32,7 @@ case ${1:-} in
         members="" i=0
         for host in $MONGO_HOSTS; do
             [[ $host == *:* ]] || host=$host:27017
-            members+=${members:+, }"{_id: $i, host: '$host'}"
+            members+=${members:+, }"{_id: $i, host: '$host', priority: $((i == 0 ? 2 : 1))}"
             i=$((i + 1))
         done
         shell "try { rs.status(); print('already initialized') }
