@@ -96,5 +96,6 @@ Agreed in #2 (comments of 8 and 9 December).
   indexers adding to the same term cannot lose each other's ids, and writing a batch again
   changes nothing. The members need `adapter-index-hazelcast.jar` (deploy/infra/hazelcast.sh); a
   member without it makes `add` fail with an `IllegalStateException` that says so.
-- `DesignsGiveTheSameAnswersTest` (apps/worker) writes design B with this writer and checks that
-  every query gets the same answer as in design A.
+- `DesignsGiveTheSameAnswersTest` (apps/worker) writes the same batches with both writers,
+  publishes one version with the real publisher, and checks that every query gets the same answer
+  in design A and in design B.

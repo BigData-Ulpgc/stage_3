@@ -3,22 +3,32 @@ package es.ulpgc.bigdata.worker.search;
 import com.hazelcast.config.Config;
 import com.hazelcast.core.Hazelcast;
 import com.hazelcast.core.HazelcastInstance;
+import com.mongodb.client.MongoClient;
+import com.mongodb.client.MongoClients;
+import com.mongodb.client.MongoDatabase;
 import es.ulpgc.bigdata.adapters.indexhazelcast.HazelcastIndexWriter;
+import es.ulpgc.bigdata.adapters.indexlocal.GridFsVersionArtifacts;
+import es.ulpgc.bigdata.adapters.indexlocal.MongoIndexPublisher;
+import es.ulpgc.bigdata.adapters.indexlocal.MongoSegmentWriter;
 import es.ulpgc.bigdata.adapters.searchhazelcast.HazelcastIndexReader;
+import es.ulpgc.bigdata.adapters.searchlocal.GridFsArtifactStore;
 import es.ulpgc.bigdata.adapters.searchlocal.LocalIndexReader;
+import es.ulpgc.bigdata.adapters.searchlocal.MongoManifests;
 import es.ulpgc.bigdata.core.application.search.SearchBooks;
-import es.ulpgc.bigdata.core.domain.Digests;
-import es.ulpgc.bigdata.core.domain.index.IndexArtifact;
+import es.ulpgc.bigdata.core.domain.cluster.NodeId;
 import es.ulpgc.bigdata.core.domain.index.IndexBatch;
 import es.ulpgc.bigdata.core.domain.index.IndexedBook;
 import es.ulpgc.bigdata.core.domain.index.Manifest;
+import es.ulpgc.bigdata.core.domain.lease.FencingToken;
+import es.ulpgc.bigdata.core.domain.lease.LeaseRole;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.io.ByteArrayInputStream;
 import java.nio.file.Path;
+import java.time.Clock;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
@@ -29,13 +39,20 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * "Hecho cuando" of DP-05: the same index gives the same answers in A and in B. Design B is written
- * by its real writer (index-hazelcast, DR-09), so this also checks that the reader reads what it writes.
+ * "Hecho cuando" of DP-05: the same index gives the same answers in A and in B. Both designs are
+ * written by their real writers (index-local, DR-08, and index-hazelcast, DR-09), in batches, and the
+ * version both serve is the manifest the real publisher (DR-07) stored: so this also checks that each
+ * reader reads what its writer writes.
  */
+@EnabledIfEnvironmentVariable(named = "MONGO_URI", matches = ".+")
 class DesignsGiveTheSameAnswersTest {
+
+    private static final int BATCH = 25;
 
     @TempDir
     static Path dir;
+    static MongoClient mongo;
+    static MongoDatabase database;
     static HazelcastInstance one;
     static HazelcastInstance two;
     static SearchBooks designA;
@@ -43,23 +60,37 @@ class DesignsGiveTheSameAnswersTest {
 
     @BeforeAll
     static void loadTheSameVersion() {
-        List<IndexedBook> written = DemoIndex.books(330);
+        List<IndexedBook> written = DemoIndex.books(330);           // 30 books more than the published ones
         List<IndexedBook> published = written.subList(0, 300);
-        byte[] bytes = DemoIndex.artifact(1, published);
-        Manifest manifest = DemoIndex.manifest(1, published, new IndexArtifact("x", Digests.sha256(bytes), bytes.length));
-
-        LocalIndexReader a = new LocalIndexReader(artifact -> new ByteArrayInputStream(bytes), dir);
-        a.load(manifest);
-        designA = new SearchBooks(a, new QueryTerms());
 
         one = Hazelcast.newHazelcastInstance(config());
         two = Hazelcast.newHazelcastInstance(config());
         assertEquals(2, one.getCluster().getMembers().size());
-        // Design B's real writer (DR-09), in batches of 25 as the indexers do; 30 books more than the published ones.
-        HazelcastIndexWriter writer = new HazelcastIndexWriter(one, Duration.ofSeconds(30));
-        for (int from = 0; from < written.size(); from += 25) {
-            writer.add(new IndexBatch(written.subList(from, Math.min(from + 25, written.size()))));
+        mongo = MongoClients.create(System.getenv("MONGO_URI"));
+        database = mongo.getDatabase("equivalence_" + dir.getFileName().toString().replaceAll("[^A-Za-z0-9]", ""));
+
+        // The indexers: every batch goes to both designs' writers.
+        MongoSegmentWriter writerA = new MongoSegmentWriter(database);
+        HazelcastIndexWriter writerB = new HazelcastIndexWriter(one, Duration.ofSeconds(30));
+        for (int from = 0; from < written.size(); from += BATCH) {
+            IndexBatch batch = new IndexBatch(written.subList(from, Math.min(from + BATCH, written.size())));
+            writerA.add(batch);
+            writerB.add(batch);
         }
+
+        // The publisher: version 1, with design A's artifact.
+        FencingToken token = new FencingToken(LeaseRole.PUBLISHER, new NodeId("equivalence"), 1);
+        MongoIndexPublisher publisher = new MongoIndexPublisher(database, new GridFsVersionArtifacts(database),
+                Clock.systemUTC());
+        publisher.fence(token);
+        publisher.publish(published.stream().map(IndexedBook::id).collect(java.util.stream.Collectors.toSet()), token);
+        Manifest manifest = new MongoManifests(database).get();
+        assertEquals(300, manifest.books().size());
+
+        LocalIndexReader a = new LocalIndexReader(new GridFsArtifactStore(database), dir);
+        a.load(manifest);
+        designA = new SearchBooks(a, new QueryTerms());
+
         HazelcastIndexReader b = new HazelcastIndexReader(two, HazelcastIndexReader.Mode.EXECUTOR,
                 Duration.ofSeconds(10), trace -> { });
         b.load(manifest);
@@ -80,6 +111,8 @@ class DesignsGiveTheSameAnswersTest {
     static void stop() {
         one.getLifecycleService().terminate();
         two.getLifecycleService().terminate();
+        database.drop();
+        mongo.close();
     }
 
     @Test
