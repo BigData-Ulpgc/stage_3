@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -111,6 +112,38 @@ class MongoIndexPublisherTest extends IndexPublisherContract {
                 .get("artifact", Document.class);
         assertEquals(file, artifact.getObjectId("file_id"), "file_id is the GridFS id, as search-local reads it");
         assertEquals(v1, publisher.manifest(1).orElseThrow(), "another process reads the same manifest");
+    }
+
+    /** MongoDB keeps milliseconds: what publish returns must be what any process reads back. */
+    @Test
+    void thePublishedManifestIsExactlyTheOneReadBack() {
+        java.time.Clock nanos = java.time.Clock.fixed(java.time.Instant.parse("2026-12-10T18:00:00.123456789Z"),
+                java.time.ZoneOffset.UTC);
+        MongoIndexPublisher precise = new MongoIndexPublisher(database(), VersionArtifacts.NONE, nanos);
+
+        Manifest v1 = precise.publish(books(1), TOKEN_1);
+
+        assertEquals(v1, process(clock, VersionArtifacts.NONE).manifest(1).orElseThrow());
+        assertEquals(v1, precise.current());
+    }
+
+    /**
+     * Design A may take long to upload the artifact. The manifest's published_at is the time of
+     * the insert, not of the start: otherwise a concurrent publication of the same token would
+     * take it for a crashed orphan and delete it before its compare-and-set.
+     */
+    @Test
+    void publishedAtIsTakenAfterTheArtifactIsStored() {
+        Duration upload = MongoIndexPublisher.ORPHAN_AFTER.plusSeconds(5);
+        MongoIndexPublisher slowUpload = process(clock, (version, all) -> {
+            clock.advance(upload);
+            return Optional.empty();
+        });
+        java.time.Instant start = clock.instant();
+
+        Manifest v1 = slowUpload.publish(books(1), TOKEN_1);
+
+        assertEquals(start.plus(upload).truncatedTo(java.time.temporal.ChronoUnit.MILLIS), v1.publishedAt());
     }
 
     @Test

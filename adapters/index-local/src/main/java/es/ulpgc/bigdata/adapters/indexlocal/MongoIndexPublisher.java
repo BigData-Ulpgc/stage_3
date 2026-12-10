@@ -28,6 +28,7 @@ import org.bson.types.ObjectId;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
@@ -137,8 +138,13 @@ public final class MongoIndexPublisher implements IndexPublisher {
                 }
                 SortedSet<BookId> books = new TreeSet<>(base.books());
                 books.addAll(newBooks);
+                Optional<IndexArtifact> artifact = artifacts.store(version + 1, books);
+                // After the artifact is stored, which may take long in design A: published_at must
+                // be the time of the insert, or a slow upload would look like a crashed orphan.
+                // Milliseconds, which is what MongoDB keeps, so the manifest returned here equals
+                // the one every reader gets.
                 Manifest next = Manifest.published(version + 1, books, token.value(), token.holder(),
-                        clock.instant(), artifacts.store(version + 1, books));
+                        clock.instant().truncatedTo(ChronoUnit.MILLIS), artifact);
                 if (!insert(next)) {
                     freeOrWaitFor(version + 1, version, token);
                     continue;
