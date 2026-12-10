@@ -46,7 +46,8 @@ public final class ReadinessMonitor implements AutoCloseable {
             Readiness now = check.get();
             boolean changed = announced == null || announced.ready() != now.ready();
             if (changed || ++sinceAnnounced >= REANNOUNCE) {
-                String reason = now.ready() ? "index version " + now.indexVersion() : String.join("; ", now.reasons());
+                String reason = !now.ready() ? String.join("; ", now.reasons())
+                        : now.indexVersion() == null ? "up" : "index version " + now.indexVersion();
                 registry.setReady(now.ready(), reason);
                 if (changed) {
                     LOG.log(System.Logger.Level.INFO, "routing: " + self.id() + " ready=" + now.ready() + ", " + reason);
