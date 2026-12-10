@@ -28,18 +28,20 @@ leases   {_id: "COORDINATOR" | "PUBLISHER", holder: <NodeId>, token: <long>, unt
 
 | Operation | One atomic update on `{_id: role}` | Result |
 |---|---|---|
-| start-up | insert `{holder: null, token: 0, until: epoch}`, duplicate key ignored | Every role has its document; no upserts afterwards |
-| `tryAcquire(role, node)` | `findOneAndUpdate` where `until < $$NOW` or `holder = node`; set `holder = node`, `until = $$NOW + lease`, `token + 1` only if it had expired | The token, or empty if another node holds it |
-| `renew(token)` | `updateOne` where `holder` and `token` match and `until >= $$NOW`; set `until = $$NOW + lease` | `false`: stop acting at once |
+| first `tryAcquire` of a worker | insert `{holder: null, token: 0, until: epoch}`, duplicate key ignored | Every role has its document; no upserts afterwards |
+| `tryAcquire(role, node)` | `findOneAndUpdate` where `holder = node` and `until > now`: set `until = now + lease`. Else `findOneAndUpdate` where `until <= now`: set `holder = node`, `until = now + lease`, `token + 1` | The token, or empty if another node holds it |
+| `renew(token)` | `updateOne` where `holder` and `token` match and `until > now`; set `until = now + lease` | `false`: stop acting at once |
 | `release(token)` | `updateOne` where `holder` and `token` match; set `until = epoch` | The next holder gets `token + 1` without waiting |
 
 This passes `LeaderLeaseContract` by construction: tokens only grow, one document means one
 holder, and a stale token matches nothing.
 
-**Time is MongoDB's (`$$NOW`), never the worker's.** The expiry is decided by the clock of the
-primary, so the clocks of the lab machines do not have to agree (plan §12, risk "relojes
-distintos"). Only a failover between primaries with different clocks can shift one lease by that
-difference; NTP on the MongoDB machines keeps it small, and the token protects the writes anyway.
+**Time is the worker's clock (`now`), as for the leases of the tasks.** Amended with CF-04: the
+first version used MongoDB's `$$NOW`, but then `LeaderLeaseContract`, which expires leases with a
+clock the test moves, could not check the real adapter. The leases of the tasks (coordination
+contract v2, §5) already compare the clocks of different machines, so the lab needs NTP anyway
+(plan §12, risk "relojes distintos"). A skew of a few seconds shortens or lengthens one lease; the
+token still protects the writes.
 
 **Durations:** `LEADER_LEASE_SECONDS` (default 15); the holder renews every third of it and the
 other workers retry `tryAcquire` at the same pace, so a dead leader is replaced within
