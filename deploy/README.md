@@ -63,10 +63,10 @@ Before the indexing exists, `DemoIndex` (in the tests of `apps/worker`) publishe
 | What fails | What happens |
 |---|---|
 | A worker | The gateway tries another one at once; out of the pool in about 2 s. It comes back by itself when it is ready |
-| Two MongoDB machines of 3 | No primary: nothing new is ingested or indexed; `/health/ready` says what search loses |
+| Two MongoDB machines of 3 | No primary: nothing new is ingested or indexed. Searches go on with the version already loaded; `/health/ready` says `mongodb: unavailable`. A worker started meanwhile has nothing to serve |
 | A MongoDB machine of 3 | A new primary in about 10 s; searches go on |
 | A Hazelcast member of 4 (design B) | Searches go on, from the backups |
-| Two Hazelcast members at once (design B) | Some entries are lost if both the owner and the only backup go: a limit test |
+| Two Hazelcast members at once (design B) | Some entries are lost if both the owner and the only backup go: a limit test. Workers then answer 503 rather than wrong. To recover: index again, then restart every search worker (`deploy/run-node.sh --stop` and start it) |
 | Consul | nginx keeps the last pool; workers register again when it is back |
 | The main nginx | The second one answers, at its own address: clients have to change address, and the report must say so |
 
