@@ -26,11 +26,12 @@ this_host() {
     echo "$ip"
 }
 
+# MONGO_READ=secondaryPreferred reads from a secondary (for a worker that only searches).
 mongo_uri() {
     local hosts="" host
     for host in $MONGO_HOSTS; do
         [[ $host == *:* ]] || host=$host:27017
         hosts+=${hosts:+,}$host
     done
-    echo "mongodb://$hosts/?replicaSet=rs0"
+    echo "mongodb://$hosts/?replicaSet=rs0${MONGO_READ:+&readPreference=$MONGO_READ}"
 }

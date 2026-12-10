@@ -1,17 +1,20 @@
 # Deploying the cluster
 
-The same steps for both designs; only `--design` changes. At least **3 machines** on the same
-network. Owner: Daniel Perdomo (DP-07).
+The same steps for both designs; only `--design` changes. Owner: Daniel Perdomo (DP-07).
 
-| What | Where | Port |
-|---|---|---|
-| Consul + nginx (the gateway) | 1 machine | 8500, 8080 |
-| MongoDB, replica set `rs0` | 3 machines | 27017 |
-| Hazelcast member | 3 machines (CF-02) | 5701 |
-| Worker | every machine | 7070 |
+Our lab is **4 machines**, 2 of backend and 2 of frontend:
 
-They can share machines: 3 are enough for everything. Every machine must reach the others on
-those ports.
+| | Backend 1 | Backend 2 | Frontend 1 | Frontend 2 | Port |
+|---|---|---|---|---|---|
+| Worker, roles | `ingest,index` | `ingest,index` | `search` | `search` | 7070 |
+| MongoDB (`rs0`) | yes | yes | yes | | 27017 |
+| Hazelcast member | yes | yes | yes | yes | 5701 |
+| Consul | | | yes | | 8500 |
+| nginx | | | main | second | 8080 |
+
+Every service runs twice, on different machines. MongoDB and Hazelcast also use the frontends:
+with only two members, losing one machine would leave no majority and no service. The roles are only configuration, so
+any worker can take any of them. Every machine must reach the others on those ports.
 
 ## Requirements
 
@@ -26,18 +29,18 @@ copied). For the traces: Python 3.
    cp deploy/cluster.env.example deploy/cluster.env      # and edit it: the addresses
    ```
    Every machine needs the repository with the same `deploy/cluster.env` and
-   `apps/worker/target/worker.jar`.
+   `apps/worker/target/worker.jar`. `deploy/check.sh` says if a machine is ready.
 2. **MongoDB:** `deploy/infra/mongo.sh start` on the 3 machines of `MONGO_HOSTS`. Then, once and
    on one of them, `deploy/infra/mongo.sh init`: it ends showing one PRIMARY and two SECONDARY.
-3. **Hazelcast:** one member on each machine of `HZ_MEMBERS` (CF-02).
-   - Each member has to announce the address the others use (`HZ_NETWORK_PUBLICADDRESS`).
-   - Design B runs its lookups inside the members, so they need three of our jars in
-     `/opt/hazelcast/bin/user-lib`: `adapter-search-hazelcast.jar`, `core-domain.jar` and
-     `core-application.jar`. Without them, use `SEARCH_B_MODE=remote-read`.
-4. **Gateway:** `deploy/infra/gateway.sh start` on the machine of `GATEWAY_HOST`.
+3. **Hazelcast:** `deploy/infra/hazelcast.sh start` on each machine of `HZ_MEMBERS`; then
+   `deploy/infra/hazelcast.sh status` lists them all. It needs three of our jars, which step 1
+   builds (copy their `target` folders too): design B runs its lookups inside the members.
+4. **Gateway:** `deploy/infra/gateway.sh start` on the machine of `GATEWAY_HOST`, and
+   `deploy/infra/gateway.sh second` on the other frontend.
 5. **Workers,** on each machine, with the roles it must have (each role on 2 machines or more):
    ```bash
-   deploy/run-node.sh --roles ingest,search --design A
+   deploy/run-node.sh --roles ingest,index --design A --node-id backend-1      # on a backend
+   deploy/run-node.sh --roles search       --design A --node-id frontend-1     # on a frontend
    ```
 6. **Check:**
    ```bash
@@ -60,11 +63,12 @@ Before the indexing exists, `DemoIndex` (in the tests of `apps/worker`) publishe
 | What fails | What happens |
 |---|---|
 | A worker | The gateway tries another one at once; out of the pool in about 2 s. It comes back by itself when it is ready |
+| Two MongoDB machines of 3 | No primary: nothing new is ingested or indexed; `/health/ready` says what search loses |
 | A MongoDB machine of 3 | A new primary in about 10 s; searches go on |
-| A Hazelcast member of 3 (design B) | Searches go on, from the backups |
-| A Hazelcast member of **2** (design B) | **No service**: `HZ_MIN_MEMBERS` is 2. That is why 3 are needed |
+| A Hazelcast member of 4 (design B) | Searches go on, from the backups |
+| Two Hazelcast members at once (design B) | Some entries are lost if both the owner and the only backup go: a limit test |
 | Consul | nginx keeps the last pool; workers register again when it is back |
-| The gateway machine | No service: it is a single point of failure, and the report must say so |
+| The main nginx | The second one answers, at its own address: clients have to change address, and the report must say so |
 
 Fault tests: `deploy/run-node.sh --kill` (no goodbye) or `--stop` (orderly). Meanwhile,
 `scripts/trace_routing.py --gateway http://<gateway>:8080 --consul http://<gateway>:8500 --out <file>`
