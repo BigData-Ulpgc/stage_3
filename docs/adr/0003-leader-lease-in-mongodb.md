@@ -55,8 +55,8 @@ lease + one third (≈ 20 s), the "done when" of CF-04.
   twice is resolved by the claim (contract §7.2). Hazelcast does not need to check its token; it is
   logged with each action as evidence.
 - **No `WRITER` role.** `IndexWriter` is idempotent and design B writes from several indexers at
-  once. If design A's version builder (DR-08) needs a single writer, adding the role is a port
-  change (plan §7.6). **Open: Daniel R.**
+  once. Design A's version artifact is built by the publisher, which already holds `PUBLISHER`
+  (decided by Daniel R., 2026-12-10).
 
 ## Consequences
 
