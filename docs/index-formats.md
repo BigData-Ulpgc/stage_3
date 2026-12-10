@@ -1,0 +1,31 @@
+# Index formats: what the writers leave and the readers read
+
+The index adapters cannot depend on each other, so this is their contract: Daniel R. writes
+(DR-08, DR-09), Daniel P. reads (DP-04, DP-05). **Proposed in DP-04/DP-05; Daniel R. confirms.**
+
+Both readers get the version to serve from `IndexPublisher.current()` (the manifest CURRENT
+points to), so the collections `index_manifests` and `index_meta` (plan §7.3) are known only to
+the publishers.
+
+## Design A: the artifact of a version (GridFS)
+
+- Bucket `index_artifacts`; `IndexArtifact.location` is the file id, 24 hexadecimal digits.
+- `IndexArtifact.sha256` (`Digests.sha256(bytes)`, with the `sha256:` prefix) and `bytes` are of the file **as stored** (compressed): the reader checks
+  both before it opens the file.
+- A gzip of UTF-8 text, lines ended by `\n`:
+
+```
+{"format": 1, "version": 42, "books": 2, "terms": 3}
+{"id": 84, "title": "Frankenstein", "author": "Mary Shelley", "language": "en", "year": 1993, "year_source": "release_date", "release_date": "October 1, 1993"}
+{"id": 2701, "title": "Moby Dick", "author": null, "language": "en", "year": null, "year_source": null, "release_date": null}
+monster<TAB>84 2701
+sea<TAB>2701
+whale<TAB>2701
+```
+
+1. The header: how many book lines and term lines follow. A file with fewer or more is rejected.
+2. One JSON line per book, **exactly** the books of the manifest. Unknown fields are `null`.
+3. One line per term: the term, a tab, and the ids of its books separated by one space, ascending,
+   without repetitions, only of books of the version. A term appears once; no empty lists.
+
+The encoder the tests use is `TestArtifacts` in `adapters/search-local/src/test`.
