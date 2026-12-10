@@ -77,10 +77,11 @@ paths:
 
         A worker with the search role is **ready** when ALL hold:
         1. It has loaded a snapshot (`index_version` not null) and that version is the one
-           `CURRENT` points to, or the one before it while the new one loads, for at most
-           `READY_STALE_GRACE_S` (default 30 s). Without this grace, every publication would
+           `CURRENT` points to, or a newer one has existed for at most `READY_STALE_GRACE_S`
+           (default 30 s). Without this grace, every publication would
            empty the pool at once.
-        2. The stores it needs answer: MongoDB (both designs) and, in design B, the Hazelcast
+        2. The stores it needs answer: MongoDB (both designs: `CURRENT` was read in
+           the last `READY_STALE_GRACE_S`, so the election of a new primary does not count) and, in design B, the Hazelcast
            cluster with at least `HZ_MIN_MEMBERS` members (quorum).
         3. Design A: the loaded copy passed its sha256 check.
 
@@ -101,7 +102,7 @@ paths:
                 reasons: []
                 index_version: 7
                 current_version: 7
-                snapshot_digest: 3f1c9a0e5b7d2c4f8a6e1b0d9c3a5f7e2b4d6c8a0e1f3b5d7c9a2e4f6b8d0c1a
+                snapshot_digest: 'sha256:3f1c9a0e5b7d2c4f8a6e1b0d9c3a5f7e2b4d6c8a0e1f3b5d7c9a2e4f6b8d0c1a'
                 books: 187
                 checks: { mongodb: ok, hazelcast: ok, index: ok }
         '503':
@@ -128,12 +129,12 @@ paths:
                     node_id: lab-pc07
                     design: B
                     ready: false
-                    reasons: ['hazelcast cluster has 1 member, needs 2']
+                    reasons: ['hazelcast cluster has 1 member(s), needs 2']
                     index_version: 7
                     current_version: 7
-                    snapshot_digest: 3f1c9a0e5b7d2c4f8a6e1b0d9c3a5f7e2b4d6c8a0e1f3b5d7c9a2e4f6b8d0c1a
+                    snapshot_digest: 'sha256:3f1c9a0e5b7d2c4f8a6e1b0d9c3a5f7e2b4d6c8a0e1f3b5d7c9a2e4f6b8d0c1a'
                     books: 187
-                    checks: { mongodb: ok, hazelcast: no_quorum, index: ok }
+                    checks: { mongodb: ok, hazelcast: unavailable, index: ok }
 
   /ops/node:
     get:
@@ -342,9 +343,9 @@ components:
           type: object
           required: [mongodb, index]
           properties:
-            mongodb: { type: string, enum: [ok, unavailable] }
-            hazelcast: { type: string, enum: [ok, no_quorum, unavailable, not_used] }
-            index: { type: string, enum: [ok, loading, stale, checksum_failed, none] }
+            mongodb: { type: string, enum: [ok, unavailable, not_used] }
+            hazelcast: { type: string, enum: [ok, unavailable, not_used] }
+            index: { type: string, enum: [ok, loading, stale, none] }
 
     NodeStatus:
       type: object

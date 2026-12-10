@@ -22,7 +22,7 @@ info:
       to connect or times out.
     - **One snapshot per response (FB-2).** Every answer is computed from ONE published index
       version: its number (`index_version`) and the digest of its book set (`snapshot_digest`,
-      sha256 of the sorted book ids of the version's manifest). Two workers that answer with
+      `sha256:` and the hash of the sorted book ids of the version's manifest). Two workers that answer with
       the same `index_version` answer with the same `snapshot_digest` and the same books,
       whenever each of them loaded it.
     - **Headers on every answer**, errors included:
@@ -125,7 +125,7 @@ paths:
                     offset: 0
                     limit: 20
                     index_version: 7
-                    snapshot_digest: 3f1c9a0e5b7d2c4f8a6e1b0d9c3a5f7e2b4d6c8a0e1f3b5d7c9a2e4f6b8d0c1a
+                    snapshot_digest: 'sha256:3f1c9a0e5b7d2c4f8a6e1b0d9c3a5f7e2b4d6c8a0e1f3b5d7c9a2e4f6b8d0c1a'
                     results:
                       - { book_id: 1342, title: Pride and Prejudice, author: Jane Austen, language: en, year: 1998 }
                       - { book_id: 67979, title: 'The Blue Castle: a novel', author: L. M. Montgomery, language: en, year: 1926 }
@@ -138,7 +138,7 @@ paths:
                     offset: 0
                     limit: 20
                     index_version: 7
-                    snapshot_digest: 3f1c9a0e5b7d2c4f8a6e1b0d9c3a5f7e2b4d6c8a0e1f3b5d7c9a2e4f6b8d0c1a
+                    snapshot_digest: 'sha256:3f1c9a0e5b7d2c4f8a6e1b0d9c3a5f7e2b4d6c8a0e1f3b5d7c9a2e4f6b8d0c1a'
                     results: []
         '400': { $ref: '#/components/responses/BadRequest' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
@@ -183,7 +183,7 @@ paths:
                 year_source: release_date
                 release_date: June 1, 1998
                 index_version: 7
-                snapshot_digest: 3f1c9a0e5b7d2c4f8a6e1b0d9c3a5f7e2b4d6c8a0e1f3b5d7c9a2e4f6b8d0c1a
+                snapshot_digest: 'sha256:3f1c9a0e5b7d2c4f8a6e1b0d9c3a5f7e2b4d6c8a0e1f3b5d7c9a2e4f6b8d0c1a'
         '400': { $ref: '#/components/responses/BadRequest' }
         '404':
           description: The book is not in the served version.
@@ -223,7 +223,7 @@ paths:
                   - { code: fr, books: 9 }
                 years: { min: 1991, max: 2026 }
                 index_version: 7
-                snapshot_digest: 3f1c9a0e5b7d2c4f8a6e1b0d9c3a5f7e2b4d6c8a0e1f3b5d7c9a2e4f6b8d0c1a
+                snapshot_digest: 'sha256:3f1c9a0e5b7d2c4f8a6e1b0d9c3a5f7e2b4d6c8a0e1f3b5d7c9a2e4f6b8d0c1a'
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
         '500': { $ref: '#/components/responses/InternalError' }
         '502': { $ref: '#/components/responses/GatewayError' }
