@@ -10,6 +10,7 @@ import es.ulpgc.bigdata.core.application.port.BookSource;
 import es.ulpgc.bigdata.core.application.port.DocumentStore;
 import es.ulpgc.bigdata.core.domain.book.BookId;
 import es.ulpgc.bigdata.core.domain.book.StoredBook;
+import es.ulpgc.bigdata.core.domain.error.InvalidBookException;
 import es.ulpgc.bigdata.core.domain.error.StorageUnavailableException;
 import es.ulpgc.bigdata.core.domain.task.BookState;
 import es.ulpgc.bigdata.core.domain.task.ErrorCode;
@@ -105,13 +106,25 @@ class IngestFromQueueTest {
     void aStorageOutageRequeuesTheBookWithoutCountingTheAttempt() throws InterruptedException {
         InMemoryWorkCoordinator oneAttempt = new InMemoryWorkCoordinator(clock, LEASE, 1);
         oneAttempt.seed(List.of(BOOK));
-        IngestBook ingest = new IngestBook(source, new UnreachableStore(), NODE, clock);
+        IngestBook ingest = new IngestBook(source, new RefusingStore(new StorageUnavailableException("document store")),
+                NODE, clock);
 
         Turn turn = new IngestFromQueue(oneAttempt, ingest, NODE, NO_WAIT).runOnce();
 
         assertEquals(Status.REQUEUED, turn.status());
         assertEquals(Optional.of(ErrorCode.STORAGE_UNAVAILABLE), turn.error());
         assertEquals(Optional.of(BookState.PENDING), oneAttempt.state(BOOK));
+    }
+
+    /** Review of #17: a book over the 16 MB of a MongoDB document fails for good, it is not retried. */
+    @Test
+    void aBookTooLargeForTheStoreFailsForGood() throws InterruptedException {
+        DocumentStore tooSmall = new RefusingStore(new InvalidBookException(BOOK, "larger than 16 MB"));
+
+        Turn turn = turnOn(BOOK, source, tooSmall);
+
+        assertEquals(Status.FAILED, turn.status());
+        assertEquals(Optional.of(ErrorCode.INVALID_BOOK), turn.error());
     }
 
     @Test
@@ -140,22 +153,22 @@ class IngestFromQueueTest {
         assertEquals(Optional.of(ErrorCode.INTERNAL_ERROR), turn.error());
     }
 
-    /** A document store whose database cannot be reached. */
-    private static final class UnreachableStore implements DocumentStore {
+    /** A document store that has no book and refuses every write with the same error. */
+    private record RefusingStore(RuntimeException refusal) implements DocumentStore {
 
         @Override
         public void save(StoredBook book) {
-            throw new StorageUnavailableException("document store");
+            throw refusal;
         }
 
         @Override
         public void markReady(BookId id) {
-            throw new StorageUnavailableException("document store");
+            throw refusal;
         }
 
         @Override
         public Optional<StoredBook> findReady(BookId id) {
-            throw new StorageUnavailableException("document store");
+            return Optional.empty();
         }
     }
 }
