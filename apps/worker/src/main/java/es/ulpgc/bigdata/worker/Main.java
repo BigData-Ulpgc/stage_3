@@ -2,6 +2,8 @@ package es.ulpgc.bigdata.worker;
 
 import es.ulpgc.bigdata.adapters.registryconsul.ConsulServiceRegistry;
 import es.ulpgc.bigdata.core.application.port.ServiceRegistry;
+import es.ulpgc.bigdata.worker.coordinator.CoordinatorRole;
+import es.ulpgc.bigdata.worker.coordinator.CoordinatorSettings;
 import es.ulpgc.bigdata.worker.ingest.IngestRole;
 import es.ulpgc.bigdata.worker.ingest.IngestSettings;
 import es.ulpgc.bigdata.worker.search.SearchParts;
@@ -23,15 +25,16 @@ import java.util.function.Function;
  * Entry point of the worker: the same jar on every machine (plan §4.2).
  *
  * <p>The adapters are wired here, by role and design, as each one is finished (plan §8.2: what is
- * not ready is not connected). Today: the HTTP server, the registration, and the roles search and
- * ingest.
+ * not ready is not connected). Today: the HTTP server, the registration, and the roles search,
+ * ingest and coordinator.
  */
 public final class Main {
 
     private static final Logger LOG = LoggerFactory.getLogger(Main.class);
 
     private static final Duration HEALTH_INTERVAL = Duration.ofSeconds(2);
-    private static final Set<WorkerRole> MOUNTED = EnumSet.of(WorkerRole.SEARCH, WorkerRole.INGEST);
+    private static final Set<WorkerRole> MOUNTED = EnumSet.of(WorkerRole.SEARCH, WorkerRole.INGEST,
+            WorkerRole.COORDINATOR);
 
     private Main() {
     }
@@ -39,15 +42,17 @@ public final class Main {
     /**
      * Everything read from the environment, checked before anything is opened.
      *
-     * @param ingest present only with the role ingest
+     * @param ingest      present only with the role ingest
+     * @param coordinator present only with the role coordinator
      */
     private record Settings(WorkerConfig config, WorkerSettings worker, CoordinationSettings coordination,
-                            Optional<IngestSettings> ingest) {
+                            Optional<IngestSettings> ingest, Optional<CoordinatorSettings> coordinator) {
 
         static Settings fromEnv(Map<String, String> env) {
             WorkerConfig config = WorkerConfig.fromEnv(env, Main::hostname);
             return new Settings(config, WorkerSettings.fromEnv(env, hostname()), CoordinationSettings.fromEnv(env),
-                    config.has(WorkerRole.INGEST) ? Optional.of(IngestSettings.fromEnv(env)) : Optional.empty());
+                    config.has(WorkerRole.INGEST) ? Optional.of(IngestSettings.fromEnv(env)) : Optional.empty(),
+                    config.has(WorkerRole.COORDINATOR) ? Optional.of(CoordinatorSettings.fromEnv(env)) : Optional.empty());
         }
     }
 
@@ -92,6 +97,8 @@ public final class Main {
         List<BackgroundRole> roles = new ArrayList<>();
         settings.ingest().ifPresent(ingest ->
                 roles.add(IngestRole.connect(settings.config(), ingest, settings.coordination(), connections)));
+        settings.coordinator().ifPresent(coordinator ->
+                roles.add(CoordinatorRole.connect(settings.config(), coordinator, settings.coordination(), connections)));
         return roles;
     }
 
