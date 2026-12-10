@@ -51,7 +51,30 @@ whale<TAB>2701
 3. One line per term: the term, a tab, and the ids of its books separated by one space, ascending,
    without repetitions, only of books of the version. A term appears once; no empty lists.
 
-The encoder the tests use is `TestArtifacts` in `adapters/search-local/src/test`.
+Terms and ids are in ascending order, and so are the book lines (by id), so the same books always
+give the same bytes. The writer is `ArtifactFormat` in index-local (DR-08): `ArtifactFormatTest`
+checks that it writes the example above byte for byte, and `SearchLoadsWhatDesignAWritesTest`
+(apps/worker) that `LocalIndexReader` serves what it stores. The search-local tests use their own
+encoder, `TestArtifacts`.
+
+### How the artifact is built (DR-08)
+
+- **Segments.** An indexer's `IndexWriter` (`MongoSegmentWriter`) stores one document per book in
+  `index_segments`, with a majority write concern, before the book is marked INDEXED:
+  `{_id: 84, title, author, language, year, year_source, release_date, terms: ["creature", "monster"]}`.
+  The fields are those of the book line, plus the sorted terms. Writing the book again replaces
+  the document. The segments are in MongoDB, not on the indexer's disk, so the publisher, on
+  another worker, can still read them after the indexer has died.
+- **Artifact.** The holder of the PUBLISHER lease (`GridFsVersionArtifacts`, called inside
+  `MongoIndexPublisher.publish`) reads the segments of the version's books, encodes the artifact,
+  and uploads it as `v<version>` with metadata `{version, books}`. Only then is the manifest that
+  points to it inserted. The holder keeps the segments it has already read, so each publication
+  reads only the new books.
+- **Clean-up.** Storing version V deletes the artifacts with `metadata.version < V - 5`. Those are
+  the old versions, and also the uploads for a version number that another publication won. Search
+  workers always download the version CURRENT points to. A worker misses its file only if 5 more
+  versions are published between the moment it reads CURRENT and the end of its download. Then
+  the load fails, the version it serves stays the same, and its next refresh loads the new CURRENT.
 
 ## Design B: two maps in Hazelcast
 
