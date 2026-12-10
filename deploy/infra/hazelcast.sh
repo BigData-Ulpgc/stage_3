@@ -17,7 +17,7 @@ case ${1:-} in
         host=${host:-$(this_host)}
         address=""
         for member in ${HZ_MEMBERS//,/ }; do
-            [[ ${member%%:*} == "$host" ]] && address=$member
+            [[ -z $address && ${member%%:*} == "$host" ]] && address=$member
         done
         [[ -n $address ]] || die "$host is not in HZ_MEMBERS ($HZ_MEMBERS); say the address with --host"
         port=${address##*:}

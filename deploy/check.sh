@@ -7,9 +7,10 @@ load_inventory
 bad=0
 ok() { echo "  ok    $*"; }
 no() { echo "  FAIL  $*"; bad=1; }
-open() { (exec 3<>"/dev/tcp/$1/$2") 2>/dev/null & local p=$! i
-         for i in 1 2 3 4 5 6 7 8 9 10; do kill -0 $p 2>/dev/null || { wait $p; return; }; sleep 0.2; done
-         kill $p 2>/dev/null; return 1; }
+# Whether a TCP connection opens: curl tells how long it took, and 0 is never.
+open() { local took
+         took=$(curl -s -o /dev/null --connect-timeout 2 --max-time 3 -w '%{time_connect}' "http://$1:$2/" 2>/dev/null)
+         [[ $took == *[1-9]* ]]; }
 
 echo "This machine: $(uname -sm)"
 docker info >/dev/null 2>&1 && ok "Docker $(docker version -f '{{.Server.Version}}'), $(docker info -f '{{.NCPU}} CPUs, {{.MemTotal}} bytes of memory')" || no "Docker is not running, or this user cannot use it"
