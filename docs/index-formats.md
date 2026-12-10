@@ -29,3 +29,18 @@ whale<TAB>2701
    without repetitions, only of books of the version. A term appears once; no empty lists.
 
 The encoder the tests use is `TestArtifacts` in `adapters/search-local/src/test`.
+
+## Design B: two maps in Hazelcast
+
+Agreed in #2 (comments of 8 and 9 December).
+
+| Map | Key | Value |
+|---|---|---|
+| `postings` | the term (`String`) | `int[]` of book ids, ascending, without repetitions |
+| `books` | the book id (`Integer`) | `BookMetadata` (Hazelcast serializes the record as Compact) |
+
+- The maps have no versions: a posting list only grows. The reader ignores the books that are not
+  in the manifest of the version it serves, so a book written but not published stays invisible.
+- A book of the manifest that is missing from `books` is an error (the version is not served).
+- Both maps need at least one backup: losing a partition makes the reader answer 503, never an
+  empty result.
