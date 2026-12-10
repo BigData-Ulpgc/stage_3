@@ -11,7 +11,7 @@ two machines, and the comparison of two designs:
 | How a search reads it | From its own memory | The terms are looked up on the members that have them |
 | How a new version arrives | Each worker downloads it and checks it before using it | It is in the shared maps; each worker changes the books it accepts |
 
-**Video:** _pending (DP-12)_ · **Report:** _pending (CF-10)_
+**Video:** _pending (DP-12)_ · **Report:** _pending (DR-11)_
 
 | I want to... | Go to |
 |---|---|
@@ -105,7 +105,7 @@ Several processes on one computer are only for trying: the assignment asks for s
 | `CONSUL_ADDR` | none: not registered | Consul |
 | `MONGO_URI`, `MONGO_DATABASE` | `localhost`, `search_engine` | MongoDB |
 | `HZ_MEMBERS`, `HZ_CLUSTER_NAME` | `localhost:5701`, `search-engine` | Hazelcast |
-| `HZ_MIN_MEMBERS` | 2 | B: with fewer members, the worker is not ready |
+| `HZ_MIN_MEMBERS` | the majority of `HZ_MEMBERS`, set by `run-node.sh` | B: with fewer members, the worker is not ready (ADR 0002) |
 | `SEARCH_B_MODE` | `executor` | B: `executor` looks the terms up on the members; `remote-read` fetches them |
 | `INDEX_DIR` | `data/index` | A: where the copies of the index are |
 | `INDEX_POLL_MS` | 1000 | How often it looks for a new version |
@@ -132,24 +132,23 @@ without them.
 | `feature/<area>/<ID>-<desc>` | One task of the plan, e.g. `feature/common/DR-02-migrate-stage1`, `feature/search/DP-04-filters`. |
 | `infra/…`, `contract/…`, `test/…`, `bench/…`, `docs/…`, `fix/…` | Docker/Hazelcast/MongoDB config, changes in `api/`, validation, experiments, report, fixes. |
 
-### Rules enforced by GitHub on `develop` and `main`
+### Rules enforced by GitHub on `develop`
 
 Configured in *Settings → Branches*. They apply to everyone, administrators included.
 
 | Rule | What it means for you |
 |---|---|
 | Require a pull request before merging | `git push` directly to `develop` or `main` is rejected: every change goes through a PR. |
-| Required approvals: 1 | The PR cannot be merged until **another** member clicks *Approve* (the author's own approval does not count). |
+| Required approvals: 1, 2 in a shared zone | Another member must click *Approve*. The check `shared-approvals` asks for both in `pom.xml`, `core/domain/`, `core/application/port/`, `apps/worker/`, `api/contracts/`, `deploy/infra/`, `docs/adr/` and `.github/`. |
 | Dismiss stale approvals when new commits are pushed | If you push a new commit after the approval, the PR has to be approved again: what is merged is exactly what was reviewed. |
+| The last push is approved by someone else | Whoever pushed last, also with *Update branch*, cannot be the one who approves it. |
+| Branches up to date before merging | Once a PR is merged, the others press *Update branch*, and so need a new approval. |
 | Do not allow bypassing the above settings | Nobody, not even an admin, can merge skipping the rules. |
 | No force pushes, no deletions | Nobody can rewrite the history of `develop`/`main` or delete them. |
-| Require status checks to pass *(when CI exists)* | Only PRs with `mvn -B verify` green can be merged. |
+| Require status checks to pass | `build-test` and `architecture` must be green. |
 
 ### Team agreements (not enforced by GitHub)
 
-- A PR that touches `common/`, the parent `pom.xml`, `api/`, `hazelcast/`, the MongoDB collections or
-  `docker-compose.yml` needs the approval of **both** other members. On this plan GitHub lets us request
-  only one reviewer: request one and mention the other (`@user`) in the PR; any member can approve.
 - PRs to `main` only come from `develop`.
 - Merge with **Create a merge commit** (never *Squash*), so the history shows each person's commits.
 - Do not delete `develop` when GitHub offers *Delete branch* after a merge (feature branches, yes).
@@ -159,10 +158,10 @@ Configured in *Settings → Branches*. They apply to everyone, administrators in
 
 ```bash
 git checkout develop && git pull                       # start from the latest develop
-git checkout -b feature/indexing/DR-05-api             # one branch per task
+git checkout -b feature/<area>/<ID>-<desc>             # one branch per task
 # ... commits ...
 git pull origin develop                                # keep it up to date (every morning; a merge, no force push needed)
-git push -u origin feature/indexing/DR-05-api          # then open the PR against develop
+git push -u origin feature/<area>/<ID>-<desc>          # then open the PR against develop
 ```
 
 Review: in the PR, *Files changed* → comment on lines if needed → *Review changes* →
