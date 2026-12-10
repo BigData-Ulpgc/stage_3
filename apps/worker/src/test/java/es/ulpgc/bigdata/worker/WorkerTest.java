@@ -84,7 +84,7 @@ class WorkerTest {
         Reader reader = new Reader();
         SearchParts search = new SearchParts(reader, m -> reader.snapshot = IndexSnapshot.of(m), () -> Manifest.EMPTY,
                 Optional.empty(), text -> Set.of(text), () -> events.add("connections closed"));
-        Worker worker = new Worker(config("search,index"), settings(), search, this::registry, 0);
+        Worker worker = new Worker(config("search,index"), settings(), search, List.of(), this::registry, 0);
 
         for (int i = 0; i < 100 && !events.contains("search ready=true"); i++) {
             Thread.sleep(50);
@@ -102,12 +102,26 @@ class WorkerTest {
 
     @Test
     void aWorkerWithoutTheSearchRoleIsAliveButNeverInTheSearchPool() throws Exception {
-        try (Worker worker = new Worker(config("ingest"), settings(), null, this::registry, 0)) {
+        try (Worker worker = new Worker(config("ingest"), settings(), null, List.of(), this::registry, 0)) {
             assertEquals(200, status(worker, "/health/live"));
             assertEquals(503, status(worker, "/health/ready"));
             assertEquals(404, status(worker, "/search?q=whale"));
         }
         assertTrue(events.stream().noneMatch(e -> e.startsWith("search")), events.toString());
+    }
+
+    @Test
+    void aBackgroundRoleStartsAfterTheServerAndStopsFirst() throws Exception {
+        BackgroundRole ingest = BackgroundRole.of(() -> events.add("ingest started"), () -> events.add("ingest stopped"));
+
+        Worker worker = new Worker(config("ingest"), settings(), null, List.of(ingest), this::registry, 0);
+        assertEquals(200, status(worker, "/health/live"));
+        worker.close();
+
+        List<String> order = events.stream().filter(e -> e.startsWith("ingest") || e.startsWith("worker registered")
+                || e.equals("worker out")).toList();
+        assertEquals(List.of("worker registered /health/live 10.0.0.1", "ingest started", "ingest stopped",
+                "worker out"), order);
     }
 
     @Test
