@@ -16,6 +16,7 @@ how many requests failed. Only Python 3, no packages.
 """
 import argparse
 import json
+import signal
 import sys
 import threading
 import time
@@ -128,10 +129,9 @@ def main():
                                 (0.1, lambda: trace.watch_pool(args.gateway), "gateway"),
                                 (0.1, trace.probe(args.gateway + args.query), "probe")):
         threading.Thread(target=trace.every, args=(seconds, work, name), daemon=True).start()
-    try:
-        trace.stop.wait(args.seconds)
-    except KeyboardInterrupt:
-        pass
+    for stop in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(stop, lambda *_: trace.stop.set())
+    trace.stop.wait(args.seconds)
     trace.stop.set()
     time.sleep(0.2)
     print(f"\nrequests: {trace.requests}, not 200: {trace.failed}", file=sys.stderr)

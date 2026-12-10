@@ -1,0 +1,131 @@
+package es.ulpgc.bigdata.worker;
+
+import es.ulpgc.bigdata.core.application.port.IndexReader;
+import es.ulpgc.bigdata.core.application.port.ServiceRegistry;
+import es.ulpgc.bigdata.core.domain.book.BookId;
+import es.ulpgc.bigdata.core.domain.book.BookMetadata;
+import es.ulpgc.bigdata.core.domain.cluster.ServiceInstance;
+import es.ulpgc.bigdata.core.domain.index.IndexSnapshot;
+import es.ulpgc.bigdata.core.domain.index.Manifest;
+import es.ulpgc.bigdata.worker.search.SearchParts;
+import org.junit.jupiter.api.Test;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.stream.Collectors;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class WorkerTest {
+
+    final List<String> events = new CopyOnWriteArrayList<>();
+
+    /** Serves an empty version as soon as it is loaded. */
+    static final class Reader implements IndexReader {
+        volatile IndexSnapshot snapshot;
+
+        @Override
+        public Optional<IndexSnapshot> current() {
+            return Optional.ofNullable(snapshot);
+        }
+
+        @Override
+        public Map<String, List<BookId>> postings(IndexSnapshot s, Set<String> terms) {
+            return terms.stream().collect(Collectors.toMap(t -> t, t -> List.of()));
+        }
+
+        @Override
+        public Map<BookId, BookMetadata> books(IndexSnapshot s) {
+            return Map.of();
+        }
+    }
+
+    ServiceRegistry registry(String path) {
+        return new ServiceRegistry() {
+            String id;
+
+            @Override
+            public void register(ServiceInstance self) {
+                id = self.service();
+                events.add(id + " registered " + path + " " + self.host());
+            }
+
+            @Override
+            public void setReady(boolean ready, String reason) {
+                events.add(id + " ready=" + ready);
+            }
+
+            @Override
+            public void deregister() {
+                events.add(id + " out");
+            }
+        };
+    }
+
+    static WorkerConfig config(String roles) {
+        return WorkerConfig.fromEnv(Map.of("NODE_ID", "pc1", "WORKER_ROLES", roles, "DESIGN", "A"), () -> null);
+    }
+
+    static WorkerSettings settings() {
+        return WorkerSettings.fromEnv(Map.of("ADVERTISE_HOST", "10.0.0.1", "INDEX_POLL_MS", "50"), null);
+    }
+
+    @Test
+    void aSearchWorkerLoadsJoinsThePoolServesAndLeavesInOrder() throws Exception {
+        Reader reader = new Reader();
+        SearchParts search = new SearchParts(reader, m -> reader.snapshot = IndexSnapshot.of(m), () -> Manifest.EMPTY,
+                Optional.empty(), text -> Set.of(text), () -> events.add("connections closed"));
+        Worker worker = new Worker(config("search,index"), settings(), search, this::registry, 0);
+
+        for (int i = 0; i < 100 && !events.contains("search ready=true"); i++) {
+            Thread.sleep(50);
+        }
+        assertTrue(events.contains("worker registered /health/live 10.0.0.1"), events.toString());
+        assertTrue(events.contains("search registered /health/ready 10.0.0.1"), events.toString());
+        assertTrue(events.contains("search ready=true"), events.toString());
+        assertEquals(200, status(worker, "/health/ready"));
+        assertEquals(200, status(worker, "/search?q=whale"));
+
+        worker.close();
+        assertEquals(List.of("search out", "worker out", "connections closed"),
+                events.subList(events.size() - 3, events.size()));
+    }
+
+    @Test
+    void aWorkerWithoutTheSearchRoleIsAliveButNeverInTheSearchPool() throws Exception {
+        try (Worker worker = new Worker(config("ingest"), settings(), null, this::registry, 0)) {
+            assertEquals(200, status(worker, "/health/live"));
+            assertEquals(503, status(worker, "/health/ready"));
+            assertEquals(404, status(worker, "/search?q=whale"));
+        }
+        assertTrue(events.stream().noneMatch(e -> e.startsWith("search")), events.toString());
+    }
+
+    @Test
+    void theSettingsAreCheckedAndNameTheirVariable() {
+        assertEquals(URI.create("http://10.0.0.10:8500"), WorkerSettings.fromEnv(
+                Map.of("CONSUL_ADDR", "10.0.0.10:8500"), "pc1").consul().orElseThrow());
+        for (Map<String, String> bad : List.of(Map.of("WORKER_HTTP_PORT", "x"), Map.of("HTTP_THREADS", "2"),
+                Map.of("SEARCH_B_MODE", "magic"), Map.of("CONSUL_ADDR", "http://"))) {
+            ConfigException e = assertThrows(ConfigException.class, () -> WorkerSettings.fromEnv(bad, "pc1"));
+            assertEquals(bad.keySet().iterator().next(), e.variable());
+        }
+        assertEquals("ADVERTISE_HOST", assertThrows(ConfigException.class,
+                () -> WorkerSettings.fromEnv(Map.of(), null)).variable());
+    }
+
+    static int status(Worker worker, String path) throws Exception {
+        return HttpClient.newHttpClient().send(HttpRequest.newBuilder(
+                URI.create("http://localhost:" + worker.port() + path)).build(),
+                HttpResponse.BodyHandlers.ofString()).statusCode();
+    }
+}
