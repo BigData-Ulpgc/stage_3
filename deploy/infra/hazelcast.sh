@@ -23,7 +23,10 @@ case ${1:-} in
         port=${address##*:}
         root=$DEPLOY_DIR/..
         mounts=()
+        # search-hazelcast: the query tasks (TermLookup); index-hazelcast: the merge of posting
+        # lists (AddPostings, DR-09); core: the classes they carry (BookMetadata...).
         for jar in adapters/search-hazelcast/target/adapter-search-hazelcast.jar \
+                   adapters/index-hazelcast/target/adapter-index-hazelcast.jar \
                    core/domain/target/core-domain.jar core/application/target/core-application.jar; do
             [[ -f $root/$jar ]] || die "there is no $jar: run  mvn -B -DskipTests package"
             mounts+=(-v "$(cd "$root" && pwd)/$jar:/opt/hazelcast/bin/user-lib/$(basename "$jar"):ro")

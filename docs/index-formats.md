@@ -44,3 +44,11 @@ Agreed in #2 (comments of 8 and 9 December).
 - A book of the manifest that is missing from `books` is an error (the version is not served).
 - Both maps need at least one backup: losing a partition makes the reader answer 503, never an
   empty result.
+- The writer is `HazelcastIndexWriter` in index-hazelcast (DR-09). It puts the metadata of the
+  batch with `putAll`, and merges the ids into each posting list on the member that owns the term,
+  with an entry processor (`AddPostings`) that receives only the terms of its partition. Two
+  indexers adding to the same term cannot lose each other's ids, and writing a batch again
+  changes nothing. The members need `adapter-index-hazelcast.jar` (deploy/infra/hazelcast.sh); a
+  member without it makes `add` fail with an `IllegalStateException` that says so.
+- `DesignsGiveTheSameAnswersTest` (apps/worker) writes design B with this writer and checks that
+  every query gets the same answer as in design A.

@@ -3,11 +3,13 @@ package es.ulpgc.bigdata.worker.search;
 import com.hazelcast.config.Config;
 import com.hazelcast.core.Hazelcast;
 import com.hazelcast.core.HazelcastInstance;
+import es.ulpgc.bigdata.adapters.indexhazelcast.HazelcastIndexWriter;
 import es.ulpgc.bigdata.adapters.searchhazelcast.HazelcastIndexReader;
 import es.ulpgc.bigdata.adapters.searchlocal.LocalIndexReader;
 import es.ulpgc.bigdata.core.application.search.SearchBooks;
 import es.ulpgc.bigdata.core.domain.Digests;
 import es.ulpgc.bigdata.core.domain.index.IndexArtifact;
+import es.ulpgc.bigdata.core.domain.index.IndexBatch;
 import es.ulpgc.bigdata.core.domain.index.IndexedBook;
 import es.ulpgc.bigdata.core.domain.index.Manifest;
 import org.junit.jupiter.api.AfterAll;
@@ -26,7 +28,10 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** "Hecho cuando" of DP-05: the same index gives the same answers in A and in B. */
+/**
+ * "Hecho cuando" of DP-05: the same index gives the same answers in A and in B. Design B is written
+ * by its real writer (index-hazelcast, DR-09), so this also checks that the reader reads what it writes.
+ */
 class DesignsGiveTheSameAnswersTest {
 
     @TempDir
@@ -50,7 +55,11 @@ class DesignsGiveTheSameAnswersTest {
         one = Hazelcast.newHazelcastInstance(config());
         two = Hazelcast.newHazelcastInstance(config());
         assertEquals(2, one.getCluster().getMembers().size());
-        DemoIndex.fill(one, written);                    // 30 books more than the published ones
+        // Design B's real writer (DR-09), in batches of 25 as the indexers do; 30 books more than the published ones.
+        HazelcastIndexWriter writer = new HazelcastIndexWriter(one, Duration.ofSeconds(30));
+        for (int from = 0; from < written.size(); from += 25) {
+            writer.add(new IndexBatch(written.subList(from, Math.min(from + 25, written.size()))));
+        }
         HazelcastIndexReader b = new HazelcastIndexReader(two, HazelcastIndexReader.Mode.EXECUTOR,
                 Duration.ofSeconds(10), trace -> { });
         b.load(manifest);
@@ -99,6 +108,12 @@ class DesignsGiveTheSameAnswersTest {
             withResults += a.total() > 0 ? 1 : 0;
         }
         assertTrue(withResults > 100, "the test would prove nothing: only " + withResults + " queries found books");
+    }
+
+    @Test
+    void theWriterAndTheReaderOfDesignBUseTheSameMaps() {
+        assertEquals(HazelcastIndexReader.POSTINGS, HazelcastIndexWriter.POSTINGS);
+        assertEquals(HazelcastIndexReader.BOOKS, HazelcastIndexWriter.BOOKS);
     }
 
     @Test

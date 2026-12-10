@@ -33,8 +33,9 @@ copied). For the traces: Python 3.
 2. **MongoDB:** `deploy/infra/mongo.sh start` on the 3 machines of `MONGO_HOSTS`. Then, once and
    on one of them, `deploy/infra/mongo.sh init`: it ends showing one PRIMARY and two SECONDARY.
 3. **Hazelcast:** `deploy/infra/hazelcast.sh start` on each machine of `HZ_MEMBERS`; then
-   `deploy/infra/hazelcast.sh status` lists them all. It needs three of our jars, which step 1
-   builds (copy their `target` folders too): design B runs its lookups inside the members.
+   `deploy/infra/hazelcast.sh status` lists them all. It needs four of our jars, which step 1
+   builds (copy their `target` folders too): design B runs its lookups and the merge of its
+   posting lists inside the members.
 4. **Gateway:** `deploy/infra/gateway.sh start` on the machine of `GATEWAY_HOST`, and
    `deploy/infra/gateway.sh second` on the other frontend.
 5. **Workers,** on each machine, with the roles it must have (each role on 2 machines or more):
