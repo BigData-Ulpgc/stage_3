@@ -1,4 +1,4 @@
-package es.ulpgc.bigdata.core.domain;
+package es.ulpgc.bigdata.core.domain.cluster;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
