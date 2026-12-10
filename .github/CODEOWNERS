@@ -1,0 +1,45 @@
+# Who is asked to review each path (plan §8.3). GitHub asks every owner listed and one approval of
+# them is enough; the two approvals of the shared zones are checked by the shared-approvals check.
+# The last matching line wins; no owner rule below overlaps a shared zone.
+
+# Shared zones: the three of us
+/pom.xml                     @danirodriguezz @Cafabri @Perdomin38
+/core/                       @danirodriguezz @Cafabri @Perdomin38
+/apps/worker/                @danirodriguezz @Cafabri @Perdomin38
+/api/contracts/              @danirodriguezz @Cafabri @Perdomin38
+/deploy/infra/               @danirodriguezz @Cafabri @Perdomin38
+/docs/adr/                   @danirodriguezz @Cafabri @Perdomin38
+/.github/                    @danirodriguezz @Cafabri @Perdomin38
+
+# Daniel Rodríguez: index writers and publication, indexing benchmarks, architecture rules
+/adapters/index-local/       @danirodriguezz
+/adapters/index-hazelcast/   @danirodriguezz
+/benchmarks/indexing/        @danirodriguezz
+/architecture/               @danirodriguezz
+
+# Carlos Falcón: coordination, documents, sources, experiments and faults
+/adapters/coordination-hazelcast/ @Cafabri
+/adapters/documents-mongo/   @Cafabri
+/adapters/source-gutenberg/  @Cafabri
+/adapters/source-local/      @Cafabri
+/hazelcast/                  @Cafabri
+/experiments/                @Cafabri
+/chaos/                      @Cafabri
+/evidence/                   @Cafabri
+/benchmarks/ingestion/       @Cafabri
+
+# Daniel Perdomo: search, HTTP, registry, deployment, API
+/adapters/search-local/      @Perdomin38
+/adapters/search-hazelcast/  @Perdomin38
+/adapters/http/              @Perdomin38
+/adapters/registry-consul/   @Perdomin38
+/deploy/design-a/            @Perdomin38
+/deploy/design-b/            @Perdomin38
+/api/*.yaml                  @Perdomin38
+/api/endpoints.md            @Perdomin38
+/http/                       @Perdomin38
+/benchmarks/search/          @Perdomin38
+/README.md                   @Perdomin38
+
+# in-queue: ingestion consumer (Carlos) and indexing consumer (Daniel R.)
+/adapters/in-queue/          @Cafabri @danirodriguezz
