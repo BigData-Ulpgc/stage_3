@@ -1,0 +1,205 @@
+# Expected metadata of the 200 real headers (headers/real), one book per line, tab-separated:
+# id, title, author, language, year, year source, release date; \N = null.
+# Generated with the DR-03 parser; identical to what the Stage 2 parser (stage2-final) gives for
+# these 200 headers: none of them has an empty field, so the FB-1 fix changes no real result.
+# If a parser change alters a line, the change of results must be agreed (plan 7.6).
+5	The United States Constitution	United States	en	1975	release_date	December 1, 1975
+11	Alice's Adventures in Wonderland	Lewis Carroll	en	2008	release_date	June 27, 2008
+15	Moby-Dick; or, The Whale	Herman Melville	en	1991	release_date	May 1, 1991
+16	Peter Pan	J. M. Barrie	en	2008	release_date	June 25, 2008
+23	Narrative of the Life of Frederick Douglass, an American Slave	Frederick Douglass	en	2006	release_date	January 12, 2006
+24	O Pioneers!	Willa Cather	en	2008	release_date	June 27, 2008
+27	Far from the Madding Crowd	Thomas Hardy	en	1992	release_date	March 1, 1992
+32	Herland	Charlotte Perkins Gilman	en	2008	release_date	June 27, 2008
+33	The Scarlet Letter	Nathaniel Hawthorne	en	1992	release_date	June 1, 1992
+35	The Time Machine	H. G. Wells	en	2004	release_date	October 2, 2004
+36	The war of the worlds	H. G. Wells	en	2004	release_date	October 1, 2004
+41	The Legend of Sleepy Hollow	Washington Irving	en	2008	release_date	June 27, 2008
+42	The strange case of Dr. Jekyll and Mr. Hyde	Robert Louis Stevenson	en	1992	release_date	October 1, 1992
+43	The strange case of Dr. Jekyll and Mr. Hyde	Robert Louis Stevenson	en	2008	release_date	June 27, 2008
+44	The Song of the Lark	Willa Cather	en	2008	release_date	June 27, 2008
+45	Anne of Green Gables	L. M. Montgomery	en	2008	release_date	June 27, 2008
+46	A Christmas Carol in Prose; Being a Ghost Story of Christmas	Charles Dickens	en	2004	release_date	August 11, 2004
+47	Anne of Avonlea	L. M. Montgomery	en	2006	release_date	March 8, 2006
+51	Anne of the Island	L. M. Montgomery	en	2006	release_date	March 8, 2006
+60	The Scarlet Pimpernel	Baroness Emmuska Orczy Orczy	en	2006	release_date	March 8, 2006
+62	A princess of Mars	Edgar Rice Burroughs	en	1993	release_date	April 1, 1993
+64	The gods of Mars	Edgar Rice Burroughs	en	1993	release_date	May 1, 1993
+68	The warlord of Mars	Edgar Rice Burroughs	en	1993	release_date	June 1, 1993
+72	Thuvia, maid of Mars	Edgar Rice Burroughs	en	1993	release_date	July 1, 1993
+73	The Red Badge of Courage: An Episode of the American Civil War	Stephen Crane	en	1993	release_date	July 1, 1993
+74	The Adventures of Tom Sawyer, Complete	Mark Twain	en	2004	release_date	July 1, 2004
+76	Adventures of Huckleberry Finn	Mark Twain	en	2004	release_date	June 29, 2004
+77	The House of the Seven Gables	Nathaniel Hawthorne	en	1993	release_date	August 1, 1993
+78	Tarzan of the Apes	Edgar Rice Burroughs	en	1993	release_date	August 1, 1993
+79	Terminal Compromise	Winn Schwartau	en	1993	release_date	August 1, 1993
+81	The Return of Tarzan	Edgar Rice Burroughs	en	1993	release_date	September 1, 1993
+82	Ivanhoe: A Romance	Walter Scott	en	2008	release_date	June 25, 2008
+83	From the Earth to the moon; and, round the moon	Jules Verne	en	1993	release_date	September 1, 1993
+84	Frankenstein; or, The modern Prometheus	Mary Wollstonecraft Shelley	en	1993	release_date	October 1, 1993
+85	The Beasts of Tarzan	Edgar Rice Burroughs	en	1993	release_date	October 1, 1993
+86	A Connecticut Yankee in King Arthur's Court	Mark Twain	en	2004	release_date	July 7, 2004
+90	The Son of Tarzan	Edgar Rice Burroughs	en	1993	release_date	November 1, 1993
+91	Tom Sawyer Abroad	Mark Twain	en	2004	release_date	September 14, 2004
+92	Tarzan and the Jewels of Opar	Edgar Rice Burroughs	en	1993	release_date	December 1, 1993
+93	Tom Sawyer, Detective	Mark Twain	en	2004	release_date	September 14, 2004
+94	Alexander's Bridge	Willa Cather	en	2006	release_date	March 8, 2006
+95	The prisoner of Zenda	Anthony Hope	en	2006	release_date	January 9, 2006
+98	A Tale of Two Cities	Charles Dickens	en	1994	release_date	January 1, 1994
+100	The Complete Works of William Shakespeare	William Shakespeare	en	1994	release_date	January 1, 1994
+102	The Tragedy of Pudd'nhead Wilson	Mark Twain	en	2004	release_date	September 14, 2004
+103	Around the World in Eighty Days	Jules Verne	en	1994	release_date	January 1, 1994
+105	Persuasion	Jane Austen	en	1994	release_date	February 1, 1994
+106	Jungle Tales of Tarzan	Edgar Rice Burroughs	en	1994	release_date	February 1, 1994
+107	Far from the Madding Crowd	Thomas Hardy	en	1994	release_date	February 1, 1994
+108	The Return of Sherlock Holmes	Arthur Conan Doyle	en	2006	release_date	March 8, 2006
+110	Tess of the d'Urbervilles: A Pure Woman	Thomas Hardy	en	1994	release_date	February 1, 1994
+111	Freckles	Gene Stratton-Porter	en	2006	release_date	March 8, 2006
+112	Violists	Richard McGowan	en	1994	release_date	March 1, 1994
+119	A Tramp Abroad	Mark Twain	en	2004	release_date	June 19, 2004
+120	Treasure Island	Robert Louis Stevenson	en	2006	release_date	February 26, 2006
+121	Northanger Abbey	Jane Austen	en	1994	release_date	April 1, 1994
+122	The Return of the Native	Thomas Hardy	en	2006	release_date	March 8, 2006
+123	At the Earth's Core	Edgar Rice Burroughs	en	1994	release_date	April 1, 1994
+125	A Girl of the Limberlost	Gene Stratton-Porter	en	2006	release_date	March 8, 2006
+126	The Poison Belt	Arthur Conan Doyle	en	1994	release_date	April 1, 1994
+131	The Pilgrim's Progress from this world to that which is to come	John Bunyan	en	1994	release_date	May 1, 1994
+133	The Damnation of Theron Ware	Harold Frederic	en	2006	release_date	March 8, 2006
+134	Maria; Or, The Wrongs of Woman	Mary Wollstonecraft	en	2006	release_date	March 8, 2006
+135	Les Misérables	Victor Hugo	en	2008	release_date	June 22, 2008
+139	The Lost World	Arthur Conan Doyle	en	1994	release_date	June 1, 1994
+140	The Jungle	Upton Sinclair	en	2006	release_date	March 11, 2006
+141	Mansfield Park	Jane Austen	en	1994	release_date	June 1, 1994
+142	The $30,000 Bequest, and Other Stories	Mark Twain	en	2004	release_date	September 14, 2004
+143	The Mayor of Casterbridge	Thomas Hardy	en	2006	release_date	March 11, 2006
+144	The Voyage Out	Virginia Woolf	en	2006	release_date	January 12, 2006
+145	Middlemarch	George Eliot	en	1994	release_date	July 1, 1994
+149	The Lost Continent	Edgar Rice Burroughs	en	1994	release_date	July 1, 1994
+152	Wild Justice	Ruth M. Sprague	en	1994	release_date	August 1, 1994
+153	Jude the Obscure	Thomas Hardy	en	1994	release_date	August 1, 1994
+154	The Rise of Silas Lapham	William Dean Howells	en	1994	release_date	August 1, 1994
+155	The Moonstone	Wilkie Collins	en	2006	release_date	January 12, 2006
+157	Daddy-Long-Legs	Jean Webster	en	1994	release_date	August 1, 1994
+158	Emma	Jane Austen	en	1994	release_date	August 1, 1994
+159	The island of Doctor Moreau	H. G. Wells	en	2004	release_date	October 14, 2004
+160	The Awakening, and Selected Short Stories	Kate Chopin	en	2006	release_date	March 11, 2006
+161	Sense and Sensibility	Jane Austen	en	1994	release_date	September 1, 1994
+164	Twenty Thousand Leagues under the Sea	Jules Verne	en	1994	release_date	September 1, 1994
+165	McTeague: A Story of San Francisco	Frank Norris	en	2006	release_date	March 12, 2006
+166	Summer	Edith Wharton	en	2006	release_date	March 12, 2006
+169	The Well at the World's End: A Tale	William Morris	en	1994	release_date	October 1, 1994
+170	The Haunted Hotel: A Mystery of Modern Venice	Wilkie Collins	en	1994	release_date	October 1, 1994
+171	Charlotte Temple	Mrs. Rowson	en	2006	release_date	March 12, 2006
+172	The Haunted Bookshop	Christopher Morley	en	1994	release_date	October 1, 1994
+173	The Insidious Dr. Fu Manchu	Sax Rohmer	en	1994	release_date	October 1, 1994
+174	The Picture of Dorian Gray	Oscar Wilde	en	1994	release_date	October 1, 1994
+175	The Phantom of the Opera	Gaston Leroux	en	1994	release_date	October 1, 1994
+176	Roderick Hudson	Henry James	en	2006	release_date	March 12, 2006
+177	The American	Henry James	en	2006	release_date	March 12, 2006
+204	The innocence of Father Brown	G. K. Chesterton	en	2008	release_date	July 9, 2008
+209	The Turn of the Screw	Henry James	en	1995	release_date	February 1, 1995
+221	The Return of Sherlock Holmes	Arthur Conan Doyle	en	1995	release_date	February 1, 1995
+223	The wisdom of Father Brown	G. K. Chesterton	en	1995	release_date	February 1, 1995
+224	A pair of blue eyes	Thomas Hardy	en	2008	release_date	July 11, 2008
+244	A Study in Scarlet	Arthur Conan Doyle	en	1995	release_date	April 1, 1995
+245	Life on the Mississippi	Mark Twain	en	2004	release_date	July 10, 2004
+345	Dracula	Bram Stoker	en	1995	release_date	October 1, 1995
+393	The Blue Lagoon: A Romance	H. De Vere Stacpoole	en	1996	release_date	January 1, 1996
+468	Manon Lescaut	abbé Prévost	en	1996	release_date	March 1, 1996
+564	The Mystery of Edwin Drood	Charles Dickens	en	1996	release_date	June 1, 1996
+589	Catriona	Robert Louis Stevenson	en	1996	release_date	July 1, 1996
+601	The Monk: A Romance	M. G. Lewis	en	1996	release_date	July 1, 1996
+831	Four Arthurian Romances	active 12th century de Troyes Chrétien	en	1997	release_date	February 1, 1997
+834	The Memoirs of Sherlock Holmes	Arthur Conan Doyle	en	1997	release_date	March 1, 1997
+863	The Mysterious Affair at Styles	Agatha Christie	en	1997	release_date	March 1, 1997
+921	De Profundis	Oscar Wilde	en	1997	release_date	May 1, 1997
+1063	The Cask of Amontillado	Edgar Allan Poe	en	2010	release_date	June 6, 2010
+1080	A Modest Proposal	Jonathan Swift	en	1997	release_date	October 1, 1997
+1112	Romeo and Juliet	William Shakespeare	en	1997	release_date	November 1, 1997
+1184	The Count of Monte Cristo	Alexandre Dumas	en	1998	release_date	January 1, 1998
+1212	Love and Freindship [sic]	Jane Austen	en	1998	release_date	February 1, 1998
+1259	Twenty years after	Alexandre Dumas	en	1998	release_date	March 1, 1998
+1260	Jane Eyre: An Autobiography	Charlotte Brontë	en	1998	release_date	March 1, 1998
+1342	Pride and Prejudice	Jane Austen	en	1998	release_date	June 1, 1998
+1513	Romeo and Juliet	William Shakespeare	en	1998	release_date	November 1, 1998
+1523	As You Like It	William Shakespeare	en	1998	release_date	November 1, 1998
+1608	Camille (La Dame aux Camilias)	Alexandre Dumas	en	1999	release_date	January 1, 1999
+1661	The Adventures of Sherlock Holmes	Arthur Conan Doyle	en	1999	release_date	March 1, 1999
+1695	The Man Who Was Thursday: A Nightmare	G. K. Chesterton	en	1999	release_date	April 1, 1999
+1727	The Odyssey	Homer	en	1999	release_date	April 1, 1999
+1952	The Yellow Wallpaper	Charlotte Perkins Gilman	en	1999	release_date	November 1, 1999
+2002	Sonnets from the Portuguese	Elizabeth Barrett Browning	en	1999	release_date	December 1, 1999
+2097	The Sign of the Four	Arthur Conan Doyle	en	2000	release_date	March 1, 2000
+2147	The Works of Edgar Allan Poe — Volume 1	Edgar Allan Poe	en	2000	release_date	April 1, 2000
+2148	The Works of Edgar Allan Poe — Volume 2	Edgar Allan Poe	en	2000	release_date	April 1, 2000
+2465	Carmen	Prosper Mérimée	en	2006	release_date	March 28, 2006
+2542	A Doll's House : a play	Henrik Ibsen	en	2001	release_date	March 1, 2001
+2554	Crime and Punishment	Fyodor Dostoyevsky	en	2006	release_date	March 28, 2006
+2620	The Home Book of Verse — Volume 2	Burton Egbert Stevenson	en	2001	release_date	May 1, 2001
+2641	A Room with a View	E. M. Forster	en	2001	release_date	May 1, 2001
+2680	Meditations	Emperor of Rome Marcus Aurelius	en	2001	release_date	June 1, 2001
+2701	Moby Dick; Or, The Whale	Herman Melville	en	2001	release_date	July 1, 2001
+2825	Undine	Freiherr de Friedrich Heinrich Karl La Motte-Fouqué	en	2001	release_date	September 1, 2001
+2852	The Hound of the Baskervilles	Arthur Conan Doyle	en	2001	release_date	October 1, 2001
+2868	The Green Mummy	Fergus Hume	en	2001	release_date	October 1, 2001
+3011	The Lady of the Lake	Walter Scott	en	2002	release_date	January 1, 2002
+3268	The Mysteries of Udolpho	Ann Ward Radcliffe	en	2002	release_date	June 1, 2002
+3296	The Confessions of St. Augustine	Saint of Hippo Augustine	en	2002	release_date	June 1, 2002
+3922	The Red Lily — Complete	Anatole France	en	2004	release_date	October 30, 2004
+4499	Complete Short Works of George Meredith	George Meredith	en	2004	release_date	November 5, 2004
+5197	My Life — Volume 1	Richard Wagner	en	2004	release_date	February 1, 2004
+6133	The Extraordinary Adventures of Arsène Lupin, Gentleman-Burglar	Maurice Leblanc	en	2004	release_date	July 1, 2004
+7326	The Yeoman Adventurer	George W. Gough	en	2005	release_date	January 1, 2005
+7889	Erotica Romana	Johann Wolfgang von Goethe	en	2005	release_date	April 1, 2005
+8492	The King in Yellow	Robert W. Chambers	en	2005	release_date	July 1, 2005
+14244	The Romance of Tristan and Iseult	Joseph Bédier	en	2004	release_date	December 3, 2004
+17460	Lorna Doone: A Romance of Exmoor	R. D. Blackmore	en	2006	release_date	January 4, 2006
+18459	Hypnerotomachia: The Strife of Loue in a Dreame	Francesco Colonna	en	2006	release_date	May 27, 2006
+19476	A Honeymoon in Space	George Chetwynd Griffith	en	2006	release_date	October 5, 2006
+20203	Autobiography of Benjamin Franklin	Benjamin Franklin	en	2006	release_date	December 28, 2006
+21839	Sense and Sensibility	Jane Austen	en	2007	release_date	June 15, 2007
+22541	The Misplaced Battleship	Harry Harrison	en	2007	release_date	September 8, 2007
+23784	The History of Sir Richard Calmady: A Romance	Lucas Malet	en	2007	release_date	December 9, 2007
+24739	Bidwell's Travels, from Wall Street to London Prison: Fifteen Years in Solitude	Austin Bidwell	en	2008	release_date	March 2, 2008
+24793	Blow The Man Down: A Romance Of The Coast	Holman Day	en	2008	release_date	March 9, 2008
+27827	The Kama Sutra of Vatsyayana	Vatsyayana	en	2009	release_date	January 18, 2009
+28203	Moods	Louisa May Alcott	en	2009	release_date	February 27, 2009
+31100	The Complete Project Gutenberg Works of Jane Austen	Jane Austen	en	2010	release_date	January 25, 2010
+31472	Cynthia's Chauffeur	Louis Tracy	en	2010	release_date	March 2, 2010
+31635	The Silent Barrier	Louis Tracy	en	2010	release_date	March 14, 2010
+32155	The Love Letters of Henry VIII to Anne Boleyn; With Notes	King of England Henry VIII	en	2010	release_date	April 27, 2010
+34413	The Love Letters of Mary Wollstonecraft to Gilbert Imlay	Mary Wollstonecraft	en	2010	release_date	November 23, 2010
+35548	Doctor Cupid: A Novel	Rhoda Broughton	en	2011	release_date	March 11, 2011
+36223	The Boy with Wings	Berta Ruck	en	2011	release_date	May 27, 2011
+36462	King Arthur and the Knights of the Round Table	Sir Thomas Malory	en	2011	release_date	June 18, 2011
+36725	On the Cross: A Romance of the Passion Play at Oberammergau	Wilhelmine von Hillern	en	2011	release_date	July 15, 2011
+37106	Little Women; Or, Meg, Jo, Beth, and Amy	Louisa May Alcott	en	2011	release_date	August 16, 2011
+38177	The Passionate Elopement	Compton MacKenzie	en	2011	release_date	November 30, 2011
+38311	What Will People Say? A Novel	Rupert Hughes	en	2011	release_date	December 15, 2011
+40284	The Sex Life of the Gods	M. E. Knerr	en	2012	release_date	July 20, 2012
+42389	The Pirate	Walter Scott	en	2013	release_date	March 23, 2013
+42671	Pride and Prejudice	Jane Austen	en	2013	release_date	May 9, 2013
+42681	The Hero of the People: A Historical Romance of Love, Liberty and Loyalty	Alexandre Dumas	en	2013	release_date	May 10, 2013
+45839	Dracula	Bram Stoker	en	2014	release_date	May 30, 2014
+46276	The Treasure of Pearls: A Romance of Adventures in California	Gustave Aimard	en	2014	release_date	July 14, 2014
+47530	Oliver Twist, Vol. 2 (of 3)	Charles Dickens	en	2014	release_date	December 4, 2014
+48296	Linnet: A Romance	Grant Allen	en	2015	release_date	February 17, 2015
+49987	Forest Days: A Romance of Old Times	G. P. R. James	en	2015	release_date	September 16, 2015
+51252	The Book of the Thousand Nights and a Night — Volume 01 (of 10)	\N	en	2016	release_date	February 20, 2016
+51428	That Which Hath Wings: A Novel of the Day	Richard Dehan	en	2016	release_date	March 12, 2016
+53154	Cameron of Lochiel	Philippe Aubert de Gaspé	en	2016	release_date	September 27, 2016
+53416	Only a girl's love	Charles Garvice	en	2016	release_date	October 31, 2016
+53874	Under the Red Dragon: A Novel	James Grant	en	2017	release_date	January 2, 2017
+55179	One of the Six Hundred: A Novel	James Grant	en	2017	release_date	July 23, 2017
+57641	One Woman: Being the Second Part of a Romance of Sussex	Alfred Ollivant	en	2018	release_date	August 5, 2018
+59828	The String of Pearls; Or, The Barber of Fleet Street. A Domestic Romance.	James Malcolm Rymer	en	2019	release_date	June 28, 2019
+65238	The Secret of Chimneys	Agatha Christie	en	2021	release_date	May 3, 2021
+67979	The Blue Castle: a novel	L. M. Montgomery	en	1926	original_publication	May 3, 2022
+68283	The call of Cthulhu	H. P. Lovecraft	en	1928	original_publication	June 10, 2022
+69087	The murder of Roger Ackroyd	Agatha Christie	en	1926	original_publication	October 2, 2022
+70854	The Countess of Pembroke's Arcadia	Philip Sidney	en	1907	original_publication	May 24, 2023
+71046	Modern English biography, volume 2 (of 6), I-Q	Frederic Boase	en	1892	original_publication	June 26, 2023
+75201	A farewell to arms	Ernest Hemingway	en	1929	original_publication	January 24, 2025
+76178	I am a woman	Ann Bannon	en	1959	original_publication	May 29, 2025
+76639	Eloisa	Jean-Jacques Rousseau	en	1761	original_publication	August 6, 2025
+76668	Trial by water	Sewell Peaslee Wright	en	1929	original_publication	August 10, 2025
