@@ -140,7 +140,9 @@ not the book's fault: otherwise one outage would fail every book in flight.
   rejected where it matters (`CURRENT`, ADR 0003 "Who checks the token").
 - `LEADER_LEASE_SECONDS` (default 15); the holder renews every third of it and stops acting as
   soon as a renewal fails.
-- A `WRITER` role is not defined: open in ADR 0003 (Daniel R.).
+- **No `WRITER` role.** `IndexWriter` is idempotent and design B writes from several indexers at
+  once; in design A the version artifact is built by the publisher, which already holds
+  `PUBLISHER` (decided by Daniel R., closing the open question of ADR 0003).
 
 ## 7. What happens when a node is lost (statement §7.2)
 
