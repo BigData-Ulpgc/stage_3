@@ -47,13 +47,16 @@ jar=$DEPLOY_DIR/../apps/worker/target/worker.jar
 host=${host:-$(this_host)}
 node_id=${node_id:-$(hostname -s)}
 
+IFS=, read -ra members <<<"$HZ_MEMBERS"
+min_members=$((${#members[@]} / 2 + 1))       # the majority
+
 docker rm -f "$name" >/dev/null 2>&1 || true
 docker run -d --name "$name" --restart on-failure -p "$port:$port" \
     -v "$(cd "$(dirname "$jar")" && pwd)/worker.jar:/app/worker.jar:ro" -v "stage3-index-$port:/data/index" \
     --env-file "$DEPLOY_DIR/design-$(tr '[:upper:]' '[:lower:]' <<<"$design")/worker.env" \
     -e NODE_ID="$node_id" -e WORKER_ROLES="$roles" -e ADVERTISE_HOST="$host" -e WORKER_HTTP_PORT="$port" \
     -e CONSUL_ADDR="http://$GATEWAY_HOST:8500" -e MONGO_URI="$(mongo_uri)" \
-    -e HZ_MEMBERS="$HZ_MEMBERS" -e HZ_CLUSTER_NAME="${HZ_CLUSTER_NAME:-search-engine}" -e RUN_ID="${RUN_ID:-}" \
+    -e HZ_MEMBERS="$HZ_MEMBERS" -e HZ_MIN_MEMBERS="$min_members" -e HZ_CLUSTER_NAME="${HZ_CLUSTER_NAME:-search-engine}" -e RUN_ID="${RUN_ID:-}" \
     eclipse-temurin:17-jre java -jar /app/worker.jar >/dev/null
 
 for _ in $(seq 60); do
