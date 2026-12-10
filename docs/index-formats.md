@@ -1,11 +1,34 @@
 # Index formats: what the writers leave and the readers read
 
 The index adapters cannot depend on each other, so this is their contract: Daniel R. writes
-(DR-08, DR-09), Daniel P. reads (DP-04, DP-05). **Proposed in DP-04/DP-05; Daniel R. confirms.**
+(DR-07, DR-08, DR-09), Daniel P. reads (DP-04, DP-05, DP-07). Proposed in DP-04/DP-05 and
+confirmed by Daniel R. in the reviews of #8 and #9.
 
-Both readers get the version to serve from `IndexPublisher.current()` (the manifest CURRENT
-points to), so the collections `index_manifests` and `index_meta` (plan §7.3) are known only to
-the publishers.
+## The versions: manifests in MongoDB (both designs)
+
+Written by `MongoIndexPublisher` (`adapters/index-local`, DR-07), the publisher of both designs;
+read by `MongoManifests` (`adapters/search-local`, DP-07) until the workers read through
+`IndexPublisher.current()`. `apps/worker`'s `SearchReadsWhatThePublisherWritesTest` checks that
+one reads what the other writes.
+
+```
+index_manifests  {_id: 42, books: [84, 2701, ...], books_digest: "sha256:…", token: 17,
+                  artifact: {file_id: ObjectId, sha256: "sha256:…", bytes: 48211932}   (design A only),
+                  published_by: "lab-pc08", published_at: Date}
+index_meta       {_id: "CURRENT", version: 42, token: 17}
+```
+
+- `_id` and `version` are `long`; `books` are the ids, ascending; `books_digest` is
+  `Manifest.digestOf(books)`, and a reader rejects a manifest whose books do not match it.
+- Version 0 has no document: it is `Manifest.EMPTY`. CURRENT starts at `{version: 0, token: 0}`.
+- `index_meta.CURRENT.token` is the newest PUBLISHER token seen. `fence(t)` raises it to `t`
+  (or fails if it is higher); the publication of V+1 inserts the manifest and then moves CURRENT
+  with `{_id: CURRENT, version: V, token ≤ t}`.
+- **A manifest is never modified, and search only follows CURRENT.** The only manifest ever
+  deleted is an orphan: number V+1 while CURRENT is V, left by an older token (fenced out, it can
+  never become current) or by a crash of the same token more than 30 s ago. CURRENT never pointed
+  to it.
+- Writes are `w: majority`; reads are `majority` from the primary.
 
 ## Design A: the artifact of a version (GridFS)
 
