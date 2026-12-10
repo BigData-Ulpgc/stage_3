@@ -29,6 +29,12 @@
             <groupId>com.hazelcast</groupId>
             <artifactId>hazelcast</artifactId>
         </dependency>
+        <!-- The log of every transition (coordination contract v2, principle 3); the worker binds it -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>${slf4j.version}</version>
+        </dependency>
         <dependency>
             <groupId>es.ulpgc.bigdata</groupId>
             <artifactId>core-application</artifactId>
