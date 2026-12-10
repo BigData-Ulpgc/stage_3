@@ -1,0 +1,100 @@
+% Section 4 of the Stage 3 report: experimental method (DP-10). Everything in \pending{} needs the lab.
+\section{Experimental method}
+\label{sec:method}
+
+\subsection{Question}
+
+Both designs answer the same searches over the same index. They differ in \emph{where the index
+is}: in design~A each search worker has a complete copy, and in design~B it is split among the
+members of a Hazelcast cluster. The question is:
+
+\begin{quote}
+For our corpus and load, what does a shared index cost in search latency and throughput, and what
+does it give back in memory, in the time until an update can be searched, and in recovery from the
+loss of a machine?
+\end{quote}
+
+Before measuring we expected A to answer faster, since it never leaves its own memory, and B to
+need less memory per worker and nothing to copy when a version is published.
+
+\subsection{Machines}
+
+\pending{Table of the 4 machines: CPU, memory, disk, system, network, Docker version.}
+
+\begin{tabularx}{\linewidth}{@{}lXXXX@{}}
+\toprule
+ & Backend 1 & Backend 2 & Frontend 1 & Frontend 2 \\
+\midrule
+Worker, roles & ingest, index & ingest, index & search & search \\
+MongoDB replica set & primary & secondary & secondary & --- \\
+Hazelcast member & yes & yes & yes & yes \\
+Consul & --- & --- & yes & --- \\
+nginx & --- & --- & main & second \\
+\bottomrule
+\end{tabularx}
+
+The load is sent from another computer, so that it takes no resources from the cluster.
+Versions: Java~17, MongoDB~8.2.12, Hazelcast~5.7.0, Consul~1.20.
+
+\subsection{Controls}
+
+Equal in both designs: machines, corpus, tokenizer, queries, limits of memory, HTTP threads, load
+generator and gateway. Before any measure of speed, the script checks that every instance in the
+pool answers from the same index (by its digest), and that the answers to all the queries are
+those recorded at the beginning. If they are not, it does not measure.
+
+Differences that cannot be avoided: the Hazelcast members hold the index only in design~B, but
+they also coordinate the work in both, so they run in both. No design has a cache of results.
+
+\subsection{Search load}
+
+A closed loop: each simulated client sends a query, waits for the answer and sends the next. When
+the system saturates the clients wait, so the latencies under saturation are lower than those that
+users arriving at their own pace would see.
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Corpus & \pending{number of books, size} \\
+Queries & the 10 of \code{shared/queries.txt}, at random with a fixed seed \\
+Configurations & 1, 2, 3 and 4 search instances, each on its own machine; 1 is the baseline \\
+Concurrent clients & 1, 8 and 32 \\
+Warm-up and window & 10 s discarded, then 20 s measured \\
+Repetitions & 3; the tables show mean and standard deviation \\
+\bottomrule
+\end{tabularx}
+
+Only right answers count as successful. Errors, timeouts (10~s) and answers that are wrong or
+older than one already received are counted apart, and their times are not part of the latencies.
+
+\subsection{Interference between indexing and search}
+
+In Stage~2 we said that search was slower while indexing because of the capacity of MongoDB,
+without having isolated it. Here we compare a constant load of searches without and with indexing
+in three variants: (a)~in the same workers; (b)~in workers on different machines; (c)~as (b), with
+search reading from a MongoDB secondary. From (a) to (b), what changes is the sharing of the
+machine; from (b) to (c), the use of the primary.
+
+\subsection{Failures}
+
+A constant load of 20 searches a second runs before, during and after each failure, independently
+of whether the system answers, so an outage does not hide itself. An outage goes from the first
+request without a right answer to the next one that has it: its precision is 50~ms.
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+One machine & A process is killed on a machine with active roles. Expected: no interruption \\
+Two machines & One backend and one frontend at the same time. Expected: search goes on; ingestion
+and indexing need the MongoDB majority \\
+Restore and repeat & Back to the initial state between runs \\
+\bottomrule
+\end{tabularx}
+
+\pending{CF-09: the failure actually induced in each run (process stopped or network cut), and the
+declared limit of each design.}
+
+\subsection{How to repeat it}
+
+Every measure comes from \code{runs/<run\_id>/}, with the commit it was made on, its configuration
+and its raw data. Deployment: \code{deploy/README.md}. Search and failures:
+\code{benchmarks/search/cluster/README.md}. The figures are made from the raw data by
+\code{analyze\_search.py}, which also lists the runs each comes from.
