@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 
 import analyze_watch
+import compare_phases
 import runs
 
 
@@ -71,6 +72,19 @@ class AWholeRun(unittest.TestCase):
                 found = {(x["scope"], x["metric"]): x["value"] for x in csv.DictReader(f)}
             self.assertEqual("2", found["fault b", "timeout"])
             self.assertEqual("5", found["baseline", "ok"])
+
+
+class Phases(unittest.TestCase):
+    def test_each_run_is_compared_with_its_own_baseline(self):
+        with tempfile.TemporaryDirectory() as d:
+            for run, base, indexing in (("r1", 10, 20), ("r2", 100, 110)):
+                folder = Path(d) / run
+                folder.mkdir()
+                runs.save(folder, {}, [dict(experiment="interference-a", design="A", scope=s, run_id=run,
+                                            metric="latency_p95", value=v) for s, v in (("baseline", base), ("indexing", indexing))])
+            lines, sources = compare_phases.table(d, "interference")
+        self.assertEqual(["r1", "r2"], sources)
+        self.assertIn("55.0 ± 63.6 %", lines[-1])
 
 
 if __name__ == "__main__":
