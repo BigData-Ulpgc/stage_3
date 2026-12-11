@@ -103,9 +103,23 @@ public final class HazelcastWorkCoordinator implements WorkCoordinator {
         List<BookId> distinct = new ArrayList<>(new LinkedHashSet<>(ids));
         int added = 0;
         for (List<BookId> batch : batches(distinct)) {
-            added += guarded(() -> Transactions.run(hazelcast, tx -> seedBatch(tx, batch, now())));
+            List<BookId> unknown = guarded(() -> unknownIn(batch));
+            if (!unknown.isEmpty()) {
+                added += guarded(() -> Transactions.run(hazelcast, tx -> seedBatch(tx, unknown, now())));
+            }
         }
         return added;
+    }
+
+    /**
+     * The books of a batch that the cluster does not know, in one read: the coordinator seeds at
+     * every check (CF-10), and a seed that adds nothing must not write. The transaction still uses
+     * {@code putIfAbsent}, for a book seeded meanwhile by another coordinator.
+     */
+    private List<BookId> unknownIn(List<BookId> batch) {
+        Set<Integer> keys = batch.stream().map(BookId::value).collect(Collectors.toSet());
+        Set<Integer> known = books.getAll(keys).keySet();
+        return batch.stream().filter(id -> !known.contains(id.value())).toList();
     }
 
     private static int seedBatch(TransactionContext tx, List<BookId> batch, long now) {

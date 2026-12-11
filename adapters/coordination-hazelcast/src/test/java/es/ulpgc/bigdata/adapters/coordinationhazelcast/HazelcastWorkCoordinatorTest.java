@@ -91,6 +91,19 @@ class HazelcastWorkCoordinatorTest {
         assertInstanceOf(InterruptedException.class, e.getCause());
     }
 
+    /** CF-10: seeding again writes only the books the cluster forgot, and queues only those. */
+    @Test
+    void seedingAgainAddsOnlyTheForgottenBooks() {
+        List<BookId> books = IntStream.rangeClosed(1, 5).mapToObj(BookId::new).toList();
+        coordinator.seed(books);
+        cluster.member(0).getMap(CoordinationNames.BOOK_STATE).remove(3);
+        cluster.member(0).getQueue(CoordinationNames.INGEST_QUEUE).clear();
+
+        assertEquals(1, coordinator.seed(books));
+        assertEquals(List.of(3), List.copyOf(cluster.member(0).getQueue(CoordinationNames.INGEST_QUEUE)));
+        assertEquals(Optional.of(BookState.PENDING), coordinator.state(new BookId(3)));
+    }
+
     /** CF-02: with one backup of each entry, losing a member loses no book and no claim. */
     @Test
     void losingAMemberLosesNoBook() throws InterruptedException {

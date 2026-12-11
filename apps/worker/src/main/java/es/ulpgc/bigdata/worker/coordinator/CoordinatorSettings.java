@@ -12,9 +12,9 @@ import java.util.Map;
 /**
  * The settings of the role {@code coordinator}.
  *
- * @param seed        SEED_BOOKS: the books seeded when a worker is elected, e.g. {@code 1-500,1342};
- *                    empty: it only requeues
- * @param checkEvery  LEASE_CHECK_SECONDS: how often the expired claims are requeued
+ * @param seed        SEED_BOOKS, e.g. {@code 1-500,1342}: seeded when a worker is elected and again at
+ *                    every check (CF-10); empty: it only requeues
+ * @param checkEvery  LEASE_CHECK_SECONDS: how often the books are seeded and the expired claims requeued
  * @param leaderLease LEADER_LEASE_SECONDS: how long the COORDINATOR role lasts unless renewed
  */
 public record CoordinatorSettings(List<BookId> seed, Duration checkEvery, Duration leaderLease) {

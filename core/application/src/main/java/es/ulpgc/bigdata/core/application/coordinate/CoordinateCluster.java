@@ -21,10 +21,14 @@ import java.util.function.Supplier;
  *
  * <ul>
  *   <li>each turn asks for the lease: the holder gets it renewed, the others get nothing;</li>
- *   <li>once elected, it seeds the books (idempotent, so a new holder seeds again safely); a seed
- *       that fails is retried on the next turn;</li>
- *   <li>every {@code checkEvery} it requeues the claims whose lease expired.</li>
+ *   <li>at once when elected, and then every {@code checkEvery}, it seeds the books and requeues
+ *       the claims whose lease expired. A check that fails is retried on the next turn.</li>
  * </ul>
+ *
+ * Seeding at every check, not only when elected, is what brings back the books of a cluster that
+ * lost its state (every Hazelcast member at once, CF-10): seeding adds only the books the cluster
+ * does not know, which go through the pipeline again. Their documents are already ready, and
+ * publishing them changes nothing, since they are already in the current version.
  *
  * A holder that is not renewed in time loses the role to another worker: its next turn says so
  * and it stops acting. Two coordinators overlapping for a moment do no harm (ADR 0003): seeding
@@ -61,13 +65,17 @@ public final class CoordinateCluster {
     private final Clock clock;
     private final Duration checkEvery;
 
+    /** What one check did. */
+    private record Check(int seeded, int requeued) {
+        static final Check NOT_DUE = new Check(0, 0);
+    }
+
     private FencingToken held;
-    private boolean seedPending;
     private Instant nextCheck = Instant.MIN;
 
     /**
-     * @param books      the books to seed when elected (read again on each election)
-     * @param checkEvery LEASE_CHECK_SECONDS: how often the expired claims are requeued
+     * @param books      the books to seed (read again on each check)
+     * @param checkEvery LEASE_CHECK_SECONDS: how often the books are seeded and the expired claims requeued
      */
     public CoordinateCluster(LeaderLease leases, WorkCoordinator coordinator, Supplier<? extends Collection<BookId>> books,
                              NodeId node, Clock clock, Duration checkEvery) {
@@ -89,12 +97,10 @@ public final class CoordinateCluster {
         boolean elected = !token.get().equals(held);
         if (elected) {
             held = token.get();
-            seedPending = true;
-            nextCheck = Instant.MIN;
+            nextCheck = Instant.MIN;                    // a new holder checks at once
         }
-        int seeded = seedIfPending();
-        int requeued = requeueIfDue();
-        return new Turn(elected ? Turn.Status.ELECTED : Turn.Status.LEADER, token, seeded, requeued);
+        Check check = checkIfDue();
+        return new Turn(elected ? Turn.Status.ELECTED : Turn.Status.LEADER, token, check.seeded(), check.requeued());
     }
 
     /** Orderly stop: gives the role up, so another worker takes it without waiting for the lease. */
@@ -105,22 +111,13 @@ public final class CoordinateCluster {
         }
     }
 
-    private int seedIfPending() {
-        if (!seedPending) {
-            return 0;
-        }
-        int seeded = coordinator.seed(books.get());
-        seedPending = false;
-        return seeded;
-    }
-
-    private int requeueIfDue() {
+    private Check checkIfDue() {
         Instant now = clock.instant();
         if (now.isBefore(nextCheck)) {
-            return 0;
+            return Check.NOT_DUE;
         }
-        int requeued = coordinator.requeueExpired();
+        Check check = new Check(coordinator.seed(books.get()), coordinator.requeueExpired());
         nextCheck = now.plus(checkEvery);              // only once it went through: a failure is retried next turn
-        return requeued;
+        return check;
     }
 }

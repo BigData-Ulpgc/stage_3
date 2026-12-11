@@ -14,6 +14,7 @@ import es.ulpgc.bigdata.core.domain.task.Stage;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -103,6 +104,21 @@ class CoordinateClusterTest {
 
         assertEquals(Status.LEADER, turn.status());
         assertEquals(3, turn.seeded());
+    }
+
+    /** CF-10: a cluster that lost its state gets back, at the next check, the books it forgot. */
+    @Test
+    void booksTheClusterDoesNotKnowAreSeededAtEveryCheck() {
+        List<BookId> books = new ArrayList<>(BOOKS);
+        CoordinateCluster leader = new CoordinateCluster(leases, coordinator, () -> books, NODE_1, clock, CHECK_EVERY);
+        leader.runOnce();
+        books.add(new BookId(7));                                     // unknown to the cluster, like a lost one
+
+        clock.advance(Duration.ofSeconds(5));
+        assertEquals(0, leader.runOnce().seeded(), "not due yet");
+        clock.advance(CHECK_EVERY);
+        assertEquals(1, leader.runOnce().seeded());
+        assertEquals(Optional.of(BookState.PENDING), coordinator.state(new BookId(7)));
     }
 
     @Test

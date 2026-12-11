@@ -111,7 +111,8 @@ stateDiagram-v2
   `leaseUntil`, while nobody has requeued the book.
 - **Expired leases:** the holder of `COORDINATOR` calls `requeueExpired` every
   `LEASE_CHECK_SECONDS` (default 10 s): the books `INGESTING` or `INDEXING` with
-  `leaseUntil <= now` count a failed attempt, `LEASE_EXPIRED`.
+  `leaseUntil <= now` count a failed attempt, `LEASE_EXPIRED`. In the same check it seeds
+  `SEED_BOOKS` again, which adds only the books the cluster does not know (§7, last row).
 - **Clocks:** `leaseUntil` is written with the clock of the claiming node and compared with the
   clock of the coordinator: the machines need NTP, and `LEASE_SECONDS` covers the skew.
 
@@ -154,7 +155,7 @@ not the book's fault: otherwise one outage would fail every book in flight.
 | The holder of a leader lease dies | Its lease expires; another worker of that role takes it with `token + 1` | `LeaderLease`, within `LEADER_LEASE_SECONDS` |
 | One Hazelcast member (machine) | Nothing is lost: each entry has a backup on another machine (partition groups by host, ADR 0002) | Hazelcast |
 | Hazelcast loses its majority | Split-brain protection: the minority side stops answering instead of deciding alone | Restart the members |
-| The whole Hazelcast cluster | `book-state` and the queues are lost. The persistent truth is in MongoDB (ready books, manifests, `CURRENT`); rebuilding the state from it is CF-10, not written yet | — |
+| The whole Hazelcast cluster | `book-state` and the queues are lost; the persistent truth stays in MongoDB (ready books, manifests, `CURRENT`), and search keeps serving its version. At its next check the coordinator seeds again the books the cluster forgot: they go through the pipeline once more, without harm (their documents are ready and immutable, and publishing them again changes nothing). `GET /ops/integrity` shows them `LOST` until then | `coordinator`, within `LEASE_CHECK_SECONDS` once Hazelcast answers |
 
 ## 8. Configuration
 
