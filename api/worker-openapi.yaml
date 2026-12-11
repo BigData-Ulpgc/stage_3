@@ -316,6 +316,50 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '503': { $ref: '#/components/responses/StorageUnavailable' }
 
+  /ops/integrity:
+    get:
+      tags: [ops]
+      operationId: integrity
+      x-owner: Carlos Falcón (CF-08)
+      summary: Integrity check of the cluster, before and after a failure test
+      description: >-
+        Reads the coordination state, the document store and the version CURRENT points to, in that
+        order, and says what does not agree. A store that does not answer gives 503 with verdict
+        UNREACHABLE: out of reach for now, never data lost.
+      parameters:
+        - name: books
+          in: query
+          required: false
+          description: The seeded books, as in SEED_BOOKS, to find the ones the cluster lost.
+          schema: { type: string, example: '1-500,1342' }
+        - name: sample
+          in: query
+          required: false
+          description: Stored books read back and compared with their sha256.
+          schema: { type: integer, minimum: 0, maximum: 10000, default: 50 }
+      responses:
+        '200':
+          description: The report, whatever its verdict.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IntegrityReport' }
+              example:
+                checked_at: '2026-12-11T12:30:00Z'
+                verdict: BROKEN
+                unreachable: null
+                books: { PENDING: 0, INGESTING: 0, DOWNLOADED: 0, INDEXING: 0, INDEXED: 0, PUBLISHED: 498, FAILED: 1 }
+                current_version: 12
+                current_books: 498
+                content_checked: 50
+                problems:
+                  - { kind: LOST, broken: true, meaning: 'seeded, but the cluster does not know the book', count: 1, examples: [77] }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '503':
+          description: A store did not answer; the body is the report with verdict UNREACHABLE.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IntegrityReport' }
+
 components:
   schemas:
     LiveStatus:
@@ -385,6 +429,32 @@ components:
               node_id: { type: string }
               token: { type: integer }
         current_version: { type: integer }
+
+    IntegrityReport:
+      type: object
+      required: [checked_at, verdict, unreachable, books, current_version, current_books, content_checked, problems]
+      properties:
+        checked_at: { type: string, format: date-time }
+        verdict:
+          type: string
+          enum: [OK, SETTLING, BROKEN, UNREACHABLE]
+          description: OK, nothing in flight; SETTLING, books still moving; BROKEN, see problems; UNREACHABLE, a store did not answer.
+        unreachable: { type: string, nullable: true, description: The store that did not answer. }
+        books: { type: object, additionalProperties: { type: integer }, description: Books per state, every state included. }
+        current_version: { type: integer }
+        current_books: { type: integer }
+        content_checked: { type: integer, description: Stored books compared with their sha256. }
+        problems:
+          type: array
+          items:
+            type: object
+            required: [kind, broken, meaning, count, examples]
+            properties:
+              kind: { type: string, enum: [LOST, NOT_STORED, CORRUPT_CONTENT, CORRUPT_MANIFEST, MISSING_FROM_INDEX, IN_INDEX_WITHOUT_STATE, REPROCESSING, NOT_MARKED_YET] }
+              broken: { type: boolean, description: 'false: it passes by itself (REPROCESSING, NOT_MARKED_YET).' }
+              meaning: { type: string }
+              count: { type: integer }
+              examples: { type: array, maxItems: 20, items: { type: integer }, description: The first book ids, ascending. }
 
     BookTasks:
       type: object

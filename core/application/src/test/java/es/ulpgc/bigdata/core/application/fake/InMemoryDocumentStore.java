@@ -36,4 +36,9 @@ public final class InMemoryDocumentStore implements DocumentStore {
     public synchronized Optional<StoredBook> findReady(BookId id) {
         return ready.contains(id) ? Optional.of(books.get(id)) : Optional.empty();
     }
+
+    @Override
+    public synchronized Set<BookId> readyIds() {
+        return Set.copyOf(ready);
+    }
 }

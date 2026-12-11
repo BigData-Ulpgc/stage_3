@@ -19,6 +19,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
@@ -113,6 +114,11 @@ class IngestionLoopTest {
 
         @Override
         public Optional<StoredBook> findReady(BookId id) {
+            throw new StorageUnavailableException("document store");
+        }
+
+        @Override
+        public Set<BookId> readyIds() {
             throw new StorageUnavailableException("document store");
         }
     }
