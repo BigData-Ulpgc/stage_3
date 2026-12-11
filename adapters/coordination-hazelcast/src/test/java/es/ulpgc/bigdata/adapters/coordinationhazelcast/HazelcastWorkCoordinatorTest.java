@@ -3,6 +3,7 @@ package es.ulpgc.bigdata.adapters.coordinationhazelcast;
 import es.ulpgc.bigdata.core.application.fake.MutableClock;
 import es.ulpgc.bigdata.core.domain.book.BookId;
 import es.ulpgc.bigdata.core.domain.cluster.NodeId;
+import es.ulpgc.bigdata.core.domain.error.StorageUnavailableException;
 import es.ulpgc.bigdata.core.domain.task.BookState;
 import es.ulpgc.bigdata.core.domain.task.Claim;
 import es.ulpgc.bigdata.core.domain.task.Stage;
@@ -105,6 +106,21 @@ class HazelcastWorkCoordinatorTest {
             assertEquals(199, survivor.idsIn(BookState.PENDING).size());
             survivor.complete(claim);
             assertEquals(Optional.of(BookState.DOWNLOADED), survivor.state(claim.bookId()));
+        }
+    }
+
+    /** Contract §5: a cluster that does not answer is an outage of the port, not a bug. */
+    @Test
+    void aClusterThatIsGoneIsStorageUnavailable() {
+        try (EmbeddedCluster gone = new EmbeddedCluster(1)) {
+            HazelcastWorkCoordinator orphan = new HazelcastWorkCoordinator(gone.member(0), new MutableClock(), LEASE, 3);
+            gone.member(0).getLifecycleService().terminate();
+
+            assertThrows(StorageUnavailableException.class, () -> orphan.seed(List.of(BOOK)));
+            assertThrows(StorageUnavailableException.class, () -> orphan.claim(Stage.INGESTION, NODE, Duration.ZERO));
+            assertThrows(StorageUnavailableException.class, () -> orphan.idsIn(BookState.PENDING));
+            assertThrows(StorageUnavailableException.class, () -> orphan.state(BOOK));
+            assertThrows(StorageUnavailableException.class, orphan::requeueExpired);
         }
     }
 

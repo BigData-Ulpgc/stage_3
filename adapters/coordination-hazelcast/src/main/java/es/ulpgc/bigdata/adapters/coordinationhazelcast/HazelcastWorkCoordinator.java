@@ -33,6 +33,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
+import static es.ulpgc.bigdata.adapters.coordinationhazelcast.Outages.guarded;
+
 /**
  * The coordination contract v2 on Hazelcast (from the {@code Coordination} of Stage 2): the IMap
  * {@code book-state} holds the truth, one {@link BookTask} per book, and two queues hold the work
@@ -49,6 +51,9 @@ import java.util.stream.Collectors;
  *   <li>A claim is in force while the entry is in the working state with the claim's task id: a
  *       requeue or a newer claim makes it lost ({@link LeaseLostException}).</li>
  * </ul>
+ *
+ * <p>A cluster that does not answer is {@link es.ulpgc.bigdata.core.domain.error.StorageUnavailableException}
+ * ({@link Outages}), as the port says.
  *
  * <p>Thread-safe: one instance per process, shared by all its workers. Times come from the
  * {@link Clock}, so the leases of every node must use synchronised clocks (NTP, plan §12).
@@ -98,7 +103,7 @@ public final class HazelcastWorkCoordinator implements WorkCoordinator {
         List<BookId> distinct = new ArrayList<>(new LinkedHashSet<>(ids));
         int added = 0;
         for (List<BookId> batch : batches(distinct)) {
-            added += Transactions.run(hazelcast, tx -> seedBatch(tx, batch, now()));
+            added += guarded(() -> Transactions.run(hazelcast, tx -> seedBatch(tx, batch, now())));
         }
         return added;
     }
@@ -126,7 +131,7 @@ public final class HazelcastWorkCoordinator implements WorkCoordinator {
         long deadline = System.nanoTime() + wait.toNanos();
         while (true) {
             long slice = Math.min(Math.max(deadline - System.nanoTime(), 0), MAX_POLL.toNanos());
-            Polled polled = Transactions.run(hazelcast, tx -> pollAndClaim(tx, stage, node, slice));
+            Polled polled = guarded(() -> Transactions.run(hazelcast, tx -> pollAndClaim(tx, stage, node, slice)));
             if (polled.claim().isPresent()) {
                 return polled.claim();
             }
@@ -188,6 +193,10 @@ public final class HazelcastWorkCoordinator implements WorkCoordinator {
      */
     @Override
     public int requeueExpired() {
+        return guarded(this::requeueExpiredNow);
+    }
+
+    private int requeueExpiredNow() {
         long now = now();
         Predicate<Integer, BookTask> expired = Predicates.and(
                 Predicates.in("state", BookState.INGESTING.name(), BookState.INDEXING.name()),
@@ -205,6 +214,10 @@ public final class HazelcastWorkCoordinator implements WorkCoordinator {
 
     @Override
     public int markPublished(Collection<BookId> ids) {
+        return guarded(() -> markPublishedNow(ids));
+    }
+
+    private int markPublishedNow(Collection<BookId> ids) {
         List<BookId> distinct = new ArrayList<>(new HashSet<>(ids));
         int marked = 0;
         for (List<BookId> batch : batches(distinct)) {
@@ -220,14 +233,14 @@ public final class HazelcastWorkCoordinator implements WorkCoordinator {
 
     @Override
     public Set<BookId> idsIn(BookState state) {
-        return books.keySet(Predicates.equal("state", state.name())).stream()
+        return guarded(() -> books.keySet(Predicates.equal("state", state.name())).stream()
                 .map(BookId::new)
-                .collect(Collectors.toUnmodifiableSet());
+                .collect(Collectors.toUnmodifiableSet()));
     }
 
     @Override
     public Optional<BookState> state(BookId book) {
-        return Optional.ofNullable(books.get(book.value())).map(BookTask::bookState);
+        return guarded(() -> Optional.ofNullable(books.get(book.value())).map(BookTask::bookState));
     }
 
     /**
@@ -238,6 +251,10 @@ public final class HazelcastWorkCoordinator implements WorkCoordinator {
      * @return the new value; empty if the claim is no longer in force
      */
     private Optional<BookTask> transition(Claim claim, UnaryOperator<BookTask> change) {
+        return guarded(() -> transitionNow(claim, change));
+    }
+
+    private Optional<BookTask> transitionNow(Claim claim, UnaryOperator<BookTask> change) {
         while (true) {
             BookTask current = books.get(claim.bookId().value());
             if (current == null || !current.isHeldBy(claim)) {
