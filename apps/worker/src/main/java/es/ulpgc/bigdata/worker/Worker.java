@@ -27,8 +27,9 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
- * A running worker: its HTTP server, its registration and the search role if it has it. Stopping
- * goes in the opposite order of starting: first out of the pool, last the connections.
+ * A running worker: its HTTP server, its registration, the search role if it has it and the roles
+ * that work in their own threads. Stopping goes in the opposite order of starting: first the
+ * background roles, then out of the pool, last the search resources.
  */
 public final class Worker implements AutoCloseable {
 
@@ -42,10 +43,11 @@ public final class Worker implements AutoCloseable {
 
     /**
      * @param search     the parts of the search role; null without it
+     * @param background the roles that work in their own threads, started once the server runs
      * @param registries the registry for the service whose health is at a path; null without Consul
      * @param port       0 for any free one
      */
-    Worker(WorkerConfig config, WorkerSettings settings, SearchParts search,
+    Worker(WorkerConfig config, WorkerSettings settings, SearchParts search, List<BackgroundRole> background,
            Function<String, ServiceRegistry> registries, int port) {
         try {
             Clock clock = Clock.systemUTC();
@@ -83,6 +85,10 @@ public final class Worker implements AutoCloseable {
                 if (books != null) {
                     announce(registries.apply("/health/ready"), instance(config, settings, "search"), readiness);
                 }
+            }
+            for (BackgroundRole role : background) {
+                onStop.push(role::close);
+                role.start();
             }
         } catch (RuntimeException e) {
             close();
