@@ -44,7 +44,8 @@ contract v2, §5) already compare the clocks of different machines, so the lab n
 (plan §12, risk "relojes distintos"). A skew of a few seconds shortens or lengthens one lease; the
 token still protects the writes.
 
-**Durations:** `LEADER_LEASE_SECONDS` (default 15); the holder renews every third of it and the
+**Durations:** `LEADER_LEASE_SECONDS` (default 15) for `COORDINATOR` and `PUBLISHER_LEASE_SECONDS`
+(default 15) for `PUBLISHER`, apart because design A holds `PUBLISHER` while it builds a version; the holder renews every third of it and the
 other workers retry `tryAcquire` at the same pace, so a dead leader is replaced within
 lease + one third (≈ 20 s), the "done when" of CF-04.
 
