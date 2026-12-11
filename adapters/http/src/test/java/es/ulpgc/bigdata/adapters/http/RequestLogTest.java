@@ -36,10 +36,14 @@ class RequestLogTest {
     void start() {
         stderr = System.err;
         System.setErr(new PrintStream(log, true, StandardCharsets.UTF_8));
-        app = WorkerHttpServer.create(NODE, WorkerHttpServer.MIN_THREADS, Optional::empty);
-        app.get("/search", ctx -> ctx.result("ok"));
-        app.get("/health/ready", ctx -> ctx.result("ready"));
-        app.start(0);
+        app = serve(true);
+    }
+
+    static Javalin serve(boolean logRequests) {
+        Javalin server = WorkerHttpServer.create(NODE, WorkerHttpServer.MIN_THREADS, Optional::empty, logRequests);
+        server.get("/search", ctx -> ctx.result("ok"));
+        server.get("/health/ready", ctx -> ctx.result("ready"));
+        return server.start(0);
     }
 
     @AfterEach
@@ -69,6 +73,16 @@ class RequestLogTest {
         get("/health/ready", "probe-1");
 
         assertFalse(log.toString(StandardCharsets.UTF_8).contains("probe-1"), log.toString());
+    }
+
+    @Test
+    void turnedOffNoRequestIsLogged() throws Exception {
+        app.stop();
+        app = serve(false);
+
+        get("/search?q=river", "quiet-1");
+
+        assertFalse(log.toString(StandardCharsets.UTF_8).contains("quiet-1"), log.toString());
     }
 
     void get(String path, String requestId) throws Exception {
