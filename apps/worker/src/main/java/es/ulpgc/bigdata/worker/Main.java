@@ -2,6 +2,8 @@ package es.ulpgc.bigdata.worker;
 
 import es.ulpgc.bigdata.adapters.registryconsul.ConsulServiceRegistry;
 import es.ulpgc.bigdata.core.application.port.ServiceRegistry;
+import es.ulpgc.bigdata.worker.index.IndexRole;
+import es.ulpgc.bigdata.worker.index.IndexSettings;
 import es.ulpgc.bigdata.worker.search.SearchParts;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,9 +31,11 @@ public final class Main {
     public static void main(String[] args) {
         WorkerConfig config;
         WorkerSettings settings;
+        IndexSettings indexSettings;
         try {
             config = WorkerConfig.fromEnv(System.getenv(), Main::hostname);
             settings = WorkerSettings.fromEnv(System.getenv(), hostname());
+            indexSettings = IndexSettings.fromEnv(System.getenv());
         } catch (ConfigException e) {
             // Fail fast with the variable in the message (plan §4.5, §10)
             System.err.println("worker: invalid configuration: " + e.getMessage());
@@ -40,11 +44,15 @@ public final class Main {
         }
         LOG.info("worker node_id={} roles={} design={}", config.nodeId(), config.rolesAsConfig(),
                 config.design());
-        config.roles().stream().filter(role -> role != WorkerRole.SEARCH).forEach(role ->
+        config.roles().stream().filter(role -> role != WorkerRole.SEARCH && role != WorkerRole.INDEX).forEach(role ->
                 LOG.warn("role {} is not mounted yet: this worker does nothing for it", role.configName()));
 
         Worker worker;
+        IndexRole index = null;
         try {
+            if (config.has(WorkerRole.INDEX)) {
+                index = IndexRole.connect(config, settings, indexSettings);
+            }
             worker = new Worker(config, settings,
                     config.has(WorkerRole.SEARCH) ? SearchParts.connect(config, settings) : null,
                     settings.consul().<Function<String, ServiceRegistry>>map(consul -> healthPath ->
@@ -52,10 +60,23 @@ public final class Main {
                     settings.httpPort());
         } catch (RuntimeException e) {
             LOG.error("the worker cannot start", e);
+            if (index != null) {
+                index.close();
+            }
             System.exit(1);
             return;
         }
-        Runtime.getRuntime().addShutdownHook(new Thread(worker::close, "shutdown"));
+        IndexRole indexRole = index;
+        if (indexRole != null) {
+            indexRole.start();
+        }
+        // The index role first: it finishes its batches and gives up the PUBLISHER lease.
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            if (indexRole != null) {
+                indexRole.close();
+            }
+            worker.close();
+        }, "shutdown"));
         LOG.info("worker {} listens on {}:{}", config.nodeId(), settings.advertiseHost(), worker.port());
     }
 
