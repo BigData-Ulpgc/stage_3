@@ -3,6 +3,7 @@ package es.ulpgc.bigdata.core.application.port;
 import es.ulpgc.bigdata.core.domain.book.BookId;
 import es.ulpgc.bigdata.core.domain.book.StoredBook;
 import es.ulpgc.bigdata.core.domain.error.DocumentNotReadyException;
+import es.ulpgc.bigdata.core.domain.error.InvalidBookException;
 import es.ulpgc.bigdata.core.domain.error.StorageUnavailableException;
 
 import java.util.Optional;
@@ -22,6 +23,9 @@ public interface DocumentStore {
     /**
      * Stores a book, not ready yet. Idempotent: saving the same book again changes nothing. A
      * book that is already ready is immutable: saving it again is ignored.
+     *
+     * @throws InvalidBookException the book is larger than the store accepts (16 MB for a MongoDB
+     *                              document): retrying would give the same result
      */
     void save(StoredBook book);
 
