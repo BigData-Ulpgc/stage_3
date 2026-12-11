@@ -30,14 +30,22 @@ jobs:
           sparse-checkout: .github/scripts
       # Bootstrap only: while the base branch has no check yet (the PR that adds it, and PRs
       # stacked on branches older than it), the PR's own script is used, and the log says so.
+      # If the PR has none either (a stack started before DR-04), the check is skipped with a
+      # warning. That is not a hole: such a PR cannot be merged into develop without first being
+      # retargeted to it, and retargeting runs this workflow again ("edited") with develop's script.
       - name: Script of the PR if the base has none yet
+        id: script
         run: |
           if [[ ! -x .github/scripts/shared-approvals.sh ]]; then
             echo "::notice::The base branch has no shared-approvals check yet: using the PR's script."
             git fetch --depth 1 origin "${{ github.event.pull_request.head.sha }}"
-            git checkout FETCH_HEAD -- .github/scripts/shared-approvals.sh
+            if ! git checkout FETCH_HEAD -- .github/scripts/shared-approvals.sh 2>/dev/null; then
+              echo "::warning::Neither the base nor the PR has the shared-approvals script (a branch older than DR-04): skipped. It runs when the PR is retargeted to develop."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+            fi
           fi
       - name: Two approvals if a shared zone is touched
+        if: steps.script.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: .github/scripts/shared-approvals.sh "${{ github.repository }}" "${{ github.event.pull_request.number }}"
