@@ -91,8 +91,7 @@ path twice.
 
 **Completion** says what a successful answer means: *done* (the work is finished when the
 response arrives) or *accepted* (the work continues in the background; the row says how to
-follow it). Rows marked *501 until DR-xx* already have their route and final contract, but
-answer 501 `NOT_IMPLEMENTED` until that task. Every service answers errors with the same `Error`
+follow it). Every route is implemented. Every service answers errors with the same `Error`
 schema, also for a route that does not exist (404 `NOT_FOUND`).
 
 Only nginx (port 8080) and the Control Module (port 7000) are published outside Docker; the
