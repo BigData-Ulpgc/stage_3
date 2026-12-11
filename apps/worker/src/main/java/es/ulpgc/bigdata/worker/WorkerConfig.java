@@ -1,6 +1,6 @@
 package es.ulpgc.bigdata.worker;
 
-import es.ulpgc.bigdata.core.domain.NodeId;
+import es.ulpgc.bigdata.core.domain.cluster.NodeId;
 
 import java.util.Arrays;
 import java.util.Collections;

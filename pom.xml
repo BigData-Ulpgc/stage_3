@@ -91,6 +91,12 @@
         <shade-plugin.version>3.5.1</shade-plugin.version>
         <exec-plugin.version>3.1.0</exec-plugin.version>
         <jar-plugin.version>3.4.2</jar-plugin.version>
+        <!-- Pinned too (DR-04): unpinned, each Maven picks its own default and CI downloads it
+             again; Maven Central answered 429 Too Many Requests twice for resources 3.4.0 -->
+        <clean-plugin.version>3.4.1</clean-plugin.version>
+        <resources-plugin.version>3.3.1</resources-plugin.version>
+        <install-plugin.version>3.1.2</install-plugin.version>
+        <deploy-plugin.version>3.1.2</deploy-plugin.version>
     </properties>
 
     <!-- Versions only: a module gets a dependency when it declares it (without <version>). -->
@@ -245,6 +251,26 @@
 
         <pluginManagement>
             <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-clean-plugin</artifactId>
+                    <version>${clean-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-resources-plugin</artifactId>
+                    <version>${resources-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-install-plugin</artifactId>
+                    <version>${install-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-deploy-plugin</artifactId>
+                    <version>${deploy-plugin.version}</version>
+                </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>

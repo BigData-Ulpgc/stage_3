@@ -1,0 +1,465 @@
+openapi: 3.0.3
+info:
+  title: Stage 3 Search Engine — Worker Internal API (health and operations)
+  version: 1.0.0
+  description: |
+    The routes of a worker that the gateway does NOT publish (statement §3.3: internal
+    operations and health stay outside the public search API). Reached at
+    `http://<worker-host>:7070` (`WORKER_HTTP_PORT`) from inside the lab network only: by Consul
+    (health checks), by the operators and by the experiment and validation scripts.
+
+    Every worker serves all of them, whatever its roles: `/health/*` describe the worker itself,
+    and `/ops/*` read or change the shared state (Hazelcast and MongoDB), so any worker can answer
+    for the cluster. Each route has an owner (`x-owner`), who reviews any change to it.
+
+    **Common rules.** JSON answers; the same `Error` schema and the same `X-Request-Id` and
+    `X-Served-By` headers as the public API (`search-openapi.yaml`). Every `/ops` write is
+    idempotent or says how to follow it.
+
+    **Readiness (statement §3.3).** `GET /health/ready` must reflect the ability to serve the
+    current index state. The rules of `ReadyStatus` are the contract between the worker
+    (DP-03/DP-06), Consul and nginx: a worker that is not ready leaves the routing pool instead
+    of answering wrong. Being alive and being ready are different questions: `/health/live`
+    never depends on MongoDB, Hazelcast or the index.
+  contact:
+    name: Daniel Perdomo (worker HTTP adapter, health and routing)
+
+servers:
+  - url: http://localhost:7070
+    description: one worker (replace localhost with the worker host in the lab)
+
+tags:
+  - name: health
+    description: Consumed by Consul (checks), by the scripts that trace join, leave and recovery, and by operators.
+  - name: ops
+    description: Operations on the cluster's work and index, for operators and experiment scripts.
+
+paths:
+  /health/live:
+    get:
+      tags: [health]
+      operationId: live
+      x-owner: Daniel Perdomo (DP-03)
+      summary: Is the process up?
+      description: |
+        200 while the process runs and its HTTP server answers. It does not touch any store, so
+        an outage of MongoDB or Hazelcast does not make Consul think the process died. Consul
+        uses it for the `worker` service (every worker); a worker that stops answering it is
+        removed from the catalogue after `deregister_critical_service_after`.
+      responses:
+        '200':
+          description: The process is up.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LiveStatus' }
+              example:
+                node_id: lab-pc07
+                host: 10.22.146.37
+                roles: [ingest, search]
+                design: A
+                status: up
+                started_at: '2026-12-10T09:12:03Z'
+                build: 1a2b3c4
+
+  /health/ready:
+    get:
+      tags: [health]
+      operationId: ready
+      x-owner: Daniel Perdomo (DP-06)
+      summary: Can this worker serve searches with the current index version?
+      description: |
+        Consul checks it every 2 s for the `search` service; consul-template puts in the nginx
+        upstream only the workers whose check passes. 200 = ready, 503 = not ready, with the
+        same body: `reasons` says what is missing, for the routing trace.
+
+        A worker **without the search role** answers 503 with reason `no search role` (it is
+        never registered as `search`, so it is never routed).
+
+        A worker with the search role is **ready** when ALL hold:
+        1. It has loaded a snapshot (`index_version` not null) and that version is the one
+           `CURRENT` points to, or a newer one has existed for at most `READY_STALE_GRACE_S`
+           (default 30 s). Without this grace, every publication would
+           empty the pool at once.
+        2. Design B: the Hazelcast cluster has at least `HZ_MIN_MEMBERS` members (quorum) and
+           has lost no data.
+        3. Design A: the loaded copy passed its sha256 check.
+
+        **MongoDB** not answering is only told in `checks`: the worker keeps serving the version
+        it has loaded. Without MongoDB nothing can be published, and leaving would empty the
+        pool of both designs at once.
+
+        **Never** part of readiness: Hazelcast partition migrations, the length of the work
+        queues, or which worker holds a lease. Those change when a node is lost; tying
+        readiness to them would remove every search worker from the pool at the same moment,
+        exactly during a fault test.
+      responses:
+        '200':
+          description: Ready to serve.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReadyStatus' }
+              example:
+                node_id: lab-pc07
+                design: A
+                ready: true
+                reasons: []
+                index_version: 7
+                current_version: 7
+                snapshot_digest: 'sha256:3f1c9a0e5b7d2c4f8a6e1b0d9c3a5f7e2b4d6c8a0e1f3b5d7c9a2e4f6b8d0c1a'
+                books: 187
+                checks: { mongodb: ok, hazelcast: ok, index: ok }
+        '503':
+          description: Not ready; `reasons` says why.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReadyStatus' }
+              examples:
+                loading:
+                  summary: Recovered worker still loading the current version
+                  value:
+                    node_id: lab-pc08
+                    design: A
+                    ready: false
+                    reasons: ['index version 7 not loaded yet (serving none)']
+                    index_version: null
+                    current_version: 7
+                    snapshot_digest: null
+                    books: null
+                    checks: { mongodb: ok, hazelcast: ok, index: loading }
+                noQuorum:
+                  summary: Design B, the Hazelcast cluster lost its quorum
+                  value:
+                    node_id: lab-pc07
+                    design: B
+                    ready: false
+                    reasons: ['hazelcast cluster has 1 member(s), needs 2']
+                    index_version: 7
+                    current_version: 7
+                    snapshot_digest: 'sha256:3f1c9a0e5b7d2c4f8a6e1b0d9c3a5f7e2b4d6c8a0e1f3b5d7c9a2e4f6b8d0c1a'
+                    books: 187
+                    checks: { mongodb: ok, hazelcast: unavailable, index: ok }
+
+  /ops/node:
+    get:
+      tags: [ops]
+      operationId: node
+      x-owner: Daniel Perdomo (DP-03), with Carlos (CF-06)
+      summary: What this worker is and what it is doing
+      description: Identity, roles, threads per role and the tasks it holds now. The node-by-task matrix (CF-06) is built from this and the logs.
+      responses:
+        '200':
+          description: This worker.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NodeStatus' }
+              example:
+                node_id: lab-pc07
+                host: 10.22.146.37
+                roles: [ingest, search]
+                design: A
+                threads: { ingest: 4, search: 8 }
+                leases: [coordinator]
+                claims:
+                  - { task_id: t-8f2c, book_id: 1342, stage: ingest, lease_until: '2026-12-10T09:15:30Z' }
+
+  /ops/jobs:
+    post:
+      tags: [ops]
+      operationId: seedJobs
+      x-owner: Carlos Falcón (CF-03)
+      summary: Seed books to ingest, index and publish
+      description: Books already known (in any state) are left alone, so seeding twice duplicates nothing. Accepted, not done; follow `GET /ops/pipeline` and `GET /ops/tasks/{book_id}`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [book_ids]
+              properties:
+                book_ids:
+                  type: array
+                  minItems: 1
+                  maxItems: 100000
+                  items: { type: integer, minimum: 1, maximum: 999999999 }
+            example: { book_ids: [1342, 84, 11] }
+      responses:
+        '202':
+          description: Seeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [requested, new]
+                properties:
+                  requested: { type: integer }
+                  new: { type: integer, description: Books the cluster did not know. }
+              example: { requested: 3, new: 3 }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '503': { $ref: '#/components/responses/CoordinationUnavailable' }
+
+  /ops/pipeline:
+    get:
+      tags: [ops]
+      operationId: pipeline
+      x-owner: Carlos Falcón (CF-03, CF-04)
+      summary: Books per state, queues, lease holders and last publication
+      responses:
+        '200':
+          description: The state of the cluster's work.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PipelineStatus' }
+              example:
+                books: { PENDING: 0, INGESTING: 2, DOWNLOADED: 5, INDEXING: 1, INDEXED: 12, PUBLISHED: 167, FAILED: 0 }
+                queues: { ingest: 0, index: 5 }
+                leases:
+                  coordinator: { node_id: lab-pc07, token: 3 }
+                  publisher: { node_id: lab-pc08, token: 5 }
+                current_version: 7
+        '503': { $ref: '#/components/responses/CoordinationUnavailable' }
+
+  /ops/tasks/{book_id}:
+    get:
+      tags: [ops]
+      operationId: bookTasks
+      x-owner: Carlos Falcón (CF-03, CF-06)
+      summary: State of one book and every task that worked on it
+      description: Each attempt with its task id, stage, node and outcome; evidence for the node-by-task matrix and for the integrity checks.
+      parameters:
+        - name: book_id
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 999999999 }
+      responses:
+        '200':
+          description: The book is known.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BookTasks' }
+              example:
+                book_id: 1342
+                state: PUBLISHED
+                attempts:
+                  - { task_id: t-8f2c, stage: ingest, node_id: lab-pc07, outcome: completed, at: '2026-12-10T09:15:02Z' }
+                  - { task_id: t-91aa, stage: index, node_id: lab-pc08, outcome: completed, at: '2026-12-10T09:15:09Z' }
+                published_in: 7
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/CoordinationUnavailable' }
+
+  /ops/retry-failed:
+    post:
+      tags: [ops]
+      operationId: retryFailed
+      x-owner: Carlos Falcón (CF-03)
+      summary: Put the FAILED books back in the queue of the stage that failed
+      responses:
+        '202':
+          description: The books are back in their queue.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [requeued]
+                properties:
+                  requeued: { type: integer }
+              example: { requeued: 2 }
+        '503': { $ref: '#/components/responses/CoordinationUnavailable' }
+
+  /ops/index:
+    get:
+      tags: [ops]
+      operationId: currentIndex
+      x-owner: Daniel Rodríguez (DR-07)
+      summary: The manifest CURRENT points to
+      description: Version 0 (nothing published yet) is a manifest with no books.
+      responses:
+        '200':
+          description: The current manifest.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Manifest' }
+              example:
+                version: 7
+                books: 187
+                books_digest: 3f1c9a0e5b7d2c4f8a6e1b0d9c3a5f7e2b4d6c8a0e1f3b5d7c9a2e4f6b8d0c1a
+                token: 5
+                published_by: lab-pc08
+                published_at: '2026-12-10T09:15:12Z'
+                artifact: { id: 6757f0c2a1, sha256: 9b2e4d1f0a8c6e3b5d7f9a1c2e4b6d8f0a3c5e7b9d1f2a4c6e8b0d3f5a7c9e1b, bytes: 48211932 }
+        '503': { $ref: '#/components/responses/StorageUnavailable' }
+
+  /ops/index/versions/{version}:
+    get:
+      tags: [ops]
+      operationId: indexVersion
+      x-owner: Daniel Rodríguez (DR-07)
+      summary: One published manifest, with its book ids
+      parameters:
+        - name: version
+          in: path
+          required: true
+          schema: { type: integer, minimum: 0 }
+      responses:
+        '200':
+          description: The manifest and its books.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Manifest'
+                  - type: object
+                    required: [book_ids]
+                    properties:
+                      book_ids: { type: array, items: { type: integer } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/StorageUnavailable' }
+
+components:
+  schemas:
+    LiveStatus:
+      type: object
+      required: [node_id, host, roles, design, status, started_at]
+      properties:
+        node_id: { type: string }
+        host: { type: string }
+        roles: { type: array, items: { type: string, enum: [ingest, index, search, coordinator] } }
+        design: { type: string, enum: [A, B] }
+        status: { type: string, enum: [up] }
+        started_at: { type: string, format: date-time }
+        build: { type: string, description: Short git sha of the running jar. }
+
+    ReadyStatus:
+      type: object
+      required: [node_id, design, ready, reasons, index_version, current_version, snapshot_digest, books, checks]
+      properties:
+        node_id: { type: string }
+        design: { type: string, enum: [A, B] }
+        ready: { type: boolean }
+        reasons: { type: array, items: { type: string }, description: Empty when ready. }
+        index_version: { type: integer, nullable: true, description: Version this worker serves. }
+        current_version: { type: integer, nullable: true, description: Version CURRENT points to; null if MongoDB does not answer. }
+        snapshot_digest: { type: string, nullable: true }
+        books: { type: integer, nullable: true }
+        checks:
+          type: object
+          required: [mongodb, index]
+          properties:
+            mongodb: { type: string, enum: [ok, unavailable, not_used] }
+            hazelcast: { type: string, enum: [ok, unavailable, not_used] }
+            index: { type: string, enum: [ok, loading, stale, none] }
+
+    NodeStatus:
+      type: object
+      required: [node_id, host, roles, design, threads, leases, claims]
+      properties:
+        node_id: { type: string }
+        host: { type: string }
+        roles: { type: array, items: { type: string } }
+        design: { type: string, enum: [A, B] }
+        threads: { type: object, additionalProperties: { type: integer } }
+        leases: { type: array, items: { type: string, enum: [coordinator, publisher, writer] } }
+        claims:
+          type: array
+          items:
+            type: object
+            required: [task_id, book_id, stage, lease_until]
+            properties:
+              task_id: { type: string }
+              book_id: { type: integer }
+              stage: { type: string, enum: [ingest, index] }
+              lease_until: { type: string, format: date-time }
+
+    PipelineStatus:
+      type: object
+      required: [books, queues, leases, current_version]
+      properties:
+        books: { type: object, additionalProperties: { type: integer } }
+        queues: { type: object, additionalProperties: { type: integer } }
+        leases:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              node_id: { type: string }
+              token: { type: integer }
+        current_version: { type: integer }
+
+    BookTasks:
+      type: object
+      required: [book_id, state, attempts]
+      properties:
+        book_id: { type: integer }
+        state: { type: string, enum: [PENDING, INGESTING, DOWNLOADED, INDEXING, INDEXED, PUBLISHED, FAILED] }
+        attempts:
+          type: array
+          items:
+            type: object
+            required: [task_id, stage, node_id, outcome, at]
+            properties:
+              task_id: { type: string }
+              stage: { type: string, enum: [ingest, index] }
+              node_id: { type: string }
+              outcome: { type: string, enum: [running, completed, failed, expired] }
+              at: { type: string, format: date-time }
+        published_in: { type: integer, nullable: true, description: First version that contains the book. }
+
+    Manifest:
+      type: object
+      required: [version, books, books_digest, token, published_by, published_at]
+      properties:
+        version: { type: integer, minimum: 0 }
+        books: { type: integer }
+        books_digest: { type: string }
+        token: { type: integer, description: Fencing token of the publisher (0 for version 0). }
+        published_by: { type: string, nullable: true }
+        published_at: { type: string, format: date-time }
+        artifact:
+          type: object
+          nullable: true
+          description: Design A only, the complete copy of this version in GridFS.
+          properties:
+            id: { type: string }
+            sha256: { type: string }
+            bytes: { type: integer }
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [MISSING_PARAMETER, INVALID_PARAMETER, NOT_FOUND, STORAGE_UNAVAILABLE, COORDINATION_UNAVAILABLE, INTERNAL_ERROR]
+            message: { type: string }
+            field: { type: string, nullable: true }
+
+  responses:
+    BadRequest:
+      description: Malformed body or parameter.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { code: INVALID_PARAMETER, message: 'book_ids must be 1 to 100000 positive integers', field: book_ids } }
+    NotFound:
+      description: The book or version does not exist.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { code: NOT_FOUND, message: 'version 99 was never published', field: version } }
+    CoordinationUnavailable:
+      description: This worker is not connected to the Hazelcast cluster yet, or lost it.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { code: COORDINATION_UNAVAILABLE, message: 'not connected to the hazelcast cluster', field: null } }
+    StorageUnavailable:
+      description: MongoDB did not answer in time.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { code: STORAGE_UNAVAILABLE, message: 'mongodb does not answer', field: null } }
