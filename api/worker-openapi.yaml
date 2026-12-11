@@ -484,8 +484,8 @@ components:
             type: object
             required: [kind, broken, meaning, count, examples]
             properties:
-              kind: { type: string, enum: [LOST, NOT_STORED, CORRUPT_CONTENT, CORRUPT_MANIFEST, MISSING_FROM_INDEX, IN_INDEX_WITHOUT_STATE, NOT_MARKED_YET] }
-              broken: { type: boolean, description: 'false: it passes by itself (NOT_MARKED_YET).' }
+              kind: { type: string, enum: [LOST, NOT_STORED, CORRUPT_CONTENT, CORRUPT_MANIFEST, MISSING_FROM_INDEX, IN_INDEX_WITHOUT_STATE, REPROCESSING, NOT_MARKED_YET] }
+              broken: { type: boolean, description: 'false: it passes by itself (REPROCESSING, NOT_MARKED_YET).' }
               meaning: { type: string }
               count: { type: integer }
               examples: { type: array, maxItems: 20, items: { type: integer }, description: The first book ids, ascending. }

@@ -39,7 +39,14 @@ import java.util.regex.Pattern;
  *   <li>the common error body {@code {"error": {code, message, field}}}: 404 NOT_FOUND for a route
  *       that does not exist, 503 INDEX_UNAVAILABLE and STORAGE_UNAVAILABLE for the errors of the
  *       stores, Javalin's own errors with their status, and 500 INTERNAL_ERROR for anything else
- *       (details only in the log).</li>
+ *       (details only in the log);</li>
+ *   <li>one log line per request, errors included, except the health checks that Consul and the
+ *       gateway send every few seconds:
+ *       {@code request id=<X-Request-Id> node=<node> method=GET path=/search status=200 version=7 ms=3}.
+ *       With the {@code transition} lines of ingestion and the {@code index} lines of indexing, it is
+ *       the evidence of the node-by-task matrix (CF-06, evidence/build-matrix.py). It can be
+ *       turned off for the benchmarks, where writing it on every search would weigh on the
+ *       latency.</li>
  * </ul>
  *
  * Why EndpointNotFound and not {@code app.error(404)}: Javalin runs the latter for every 404,
@@ -56,19 +63,28 @@ public final class WorkerHttpServer {
     public static final int MIN_THREADS = 8;
     private static final int IDLE_TIMEOUT_MS = 60_000;
     private static final Pattern VALID_REQUEST_ID = Pattern.compile("[A-Za-z0-9._-]{1,64}");
+    private static final String HEALTH = "/health";
+    private static final String STARTED = "worker.started";
     private static final Logger LOG = LoggerFactory.getLogger(WorkerHttpServer.class);
     static final Gson GSON = new GsonBuilder().serializeNulls().disableHtmlEscaping().create();
 
     private WorkerHttpServer() {
     }
 
-    /**
-     * @param node       the node id, sent in {@code X-Served-By}
-     * @param maxThreads maximum request threads of the worker (>= {@link #MIN_THREADS})
-     * @param served     the version being served, for the headers of an answer that did not set
-     *                   them (an error); empty while none is loaded. Called once per such answer.
-     */
+    /** A server that logs each request. */
     public static Javalin create(NodeId node, int maxThreads, Supplier<Optional<IndexSnapshot>> served) {
+        return create(node, maxThreads, served, true);
+    }
+
+    /**
+     * @param node        the node id, sent in {@code X-Served-By}
+     * @param maxThreads  maximum request threads of the worker (>= {@link #MIN_THREADS})
+     * @param served      the version being served, for the headers of an answer that did not set
+     *                    them (an error); empty while none is loaded. Called once per such answer.
+     * @param logRequests whether each request leaves its {@code request} log line
+     */
+    public static Javalin create(NodeId node, int maxThreads, Supplier<Optional<IndexSnapshot>> served,
+                                 boolean logRequests) {
         Objects.requireNonNull(node, "node");
         Objects.requireNonNull(served, "served");
         if (maxThreads < MIN_THREADS) {
@@ -84,6 +100,7 @@ public final class WorkerHttpServer {
         });
 
         app.before(ctx -> {
+            ctx.attribute(STARTED, System.nanoTime());
             String requestId = ctx.header(REQUEST_ID);
             if (requestId == null || !VALID_REQUEST_ID.matcher(requestId).matches()) {
                 requestId = UUID.randomUUID().toString();
@@ -95,6 +112,9 @@ public final class WorkerHttpServer {
         app.after(ctx -> {
             if (ctx.res().getHeader(INDEX_VERSION) == null) {
                 served.get().ifPresent(snapshot -> snapshotHeaders(ctx, snapshot));
+            }
+            if (logRequests && !ctx.path().startsWith(HEALTH)) {
+                logRequest(ctx, node);
             }
         });
 
@@ -116,6 +136,16 @@ public final class WorkerHttpServer {
             writeError(ctx, 500, "INTERNAL_ERROR", "internal error", null);
         });
         return app;
+    }
+
+    /** The trace of one answered request: which node answered it, and from which version. */
+    private static void logRequest(Context ctx, NodeId node) {
+        Long started = ctx.attribute(STARTED);
+        long millis = started == null ? -1 : (System.nanoTime() - started) / 1_000_000;
+        String version = ctx.res().getHeader(INDEX_VERSION);
+        LOG.info("request id={} node={} method={} path={} status={} version={} ms={}",
+                ctx.res().getHeader(REQUEST_ID), node.value(), ctx.method(), ctx.path(), ctx.statusCode(),
+                version == null ? "-" : version, millis);
     }
 
     /** The headers of the version an answer was computed from. */

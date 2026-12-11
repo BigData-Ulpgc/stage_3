@@ -22,6 +22,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -136,8 +137,10 @@ class WorkerTest {
     void theSettingsAreCheckedAndNameTheirVariable() {
         assertEquals(URI.create("http://10.0.0.10:8500"), WorkerSettings.fromEnv(
                 Map.of("CONSUL_ADDR", "10.0.0.10:8500"), "pc1").consul().orElseThrow());
+        assertTrue(WorkerSettings.fromEnv(Map.of(), "pc1").requestLog());
+        assertFalse(WorkerSettings.fromEnv(Map.of("REQUEST_LOG", "OFF"), "pc1").requestLog());
         for (Map<String, String> bad : List.of(Map.of("WORKER_HTTP_PORT", "x"), Map.of("HTTP_THREADS", "2"),
-                Map.of("SEARCH_B_MODE", "magic"), Map.of("CONSUL_ADDR", "http://"))) {
+                Map.of("SEARCH_B_MODE", "magic"), Map.of("CONSUL_ADDR", "http://"), Map.of("REQUEST_LOG", "no"))) {
             ConfigException e = assertThrows(ConfigException.class, () -> WorkerSettings.fromEnv(bad, "pc1"));
             assertEquals(bad.keySet().iterator().next(), e.variable());
         }

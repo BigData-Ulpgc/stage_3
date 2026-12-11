@@ -18,11 +18,13 @@ import static es.ulpgc.bigdata.worker.Env.text;
  *
  * @param advertiseHost how the other machines reach this one
  * @param consul        empty: not registered, so it gets no traffic from the gateway
+ * @param requestLog    REQUEST_LOG: whether each request leaves a log line (CF-06); off for the
+ *                      benchmarks, where it would weigh on the latency
  */
 public record WorkerSettings(String advertiseHost, int httpPort, int httpThreads, Optional<URI> consul,
                              String mongoUri, String mongoDatabase, List<String> hzMembers, String hzClusterName,
                              int hzMinMembers, Path indexDir, Duration readyGrace, Duration pollInterval,
-                             boolean remoteRead) {
+                             boolean remoteRead, boolean requestLog) {
 
     public static WorkerSettings fromEnv(Map<String, String> env, String hostname) {
         String mode = text(env, "SEARCH_B_MODE", "executor").toLowerCase(Locale.ROOT);
@@ -43,7 +45,8 @@ public record WorkerSettings(String advertiseHost, int httpPort, int httpThreads
                 Path.of(text(env, "INDEX_DIR", "data/index")),
                 Duration.ofSeconds(number(env, "READY_STALE_GRACE_S", 30, 1, 3_600)),
                 Duration.ofMillis(number(env, "INDEX_POLL_MS", 1_000, 50, 60_000)),
-                mode.equals("remote-read"));
+                mode.equals("remote-read"),
+                Env.onOff(env, "REQUEST_LOG", true));
     }
 
     private static Optional<URI> consul(Map<String, String> env) {
