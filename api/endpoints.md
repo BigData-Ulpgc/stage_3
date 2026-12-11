@@ -52,7 +52,8 @@ Served by every worker (they read and change the shared state), only inside the 
 | Route (worker) | Consumers | Purpose | Completion | Owner |
 |---|---|---|---|---|
 | `GET /ops/node` | matrix script, operators | This worker: host, roles, threads, leases it holds, current claims | done (read-only) | Daniel P. (with CF-06) |
-| `POST /ops/jobs` | operators, benchmarks, validation | Seed books (`{"book_ids": [...]}`) | accepted (202): follow `/ops/pipeline`, `/ops/tasks/{book_id}` | Carlos |
+| `POST /ops/jobs` | operators, benchmarks (DR-10), validation | Seed books (`{"book_ids": [...]}`) | accepted (202): follow it with `GET /ops/jobs` | Carlos (route: Daniel R.) |
+| `GET /ops/jobs?books=` | indexing and freshness benchmarks (DR-10) | The books named, counted by state (`UNKNOWN`: never seen); reads only those books | done (read-only) | Daniel R. |
 | `GET /ops/pipeline` | operators, benchmarks, chaos | Books per state, queue lengths, lease holders and tokens, current version | done (read-only) | Carlos |
 | `GET /ops/tasks/{book_id}` | matrix script, integrity check | State of a book and every attempt (task id, stage, node, outcome) | done (read-only) | Carlos |
 | `POST /ops/retry-failed` | operators | FAILED books back to the queue of the stage that failed | accepted (202) | Carlos |
