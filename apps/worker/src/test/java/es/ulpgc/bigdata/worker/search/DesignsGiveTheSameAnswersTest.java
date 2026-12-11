@@ -89,12 +89,12 @@ class DesignsGiveTheSameAnswersTest {
 
         LocalIndexReader a = new LocalIndexReader(new GridFsArtifactStore(database), dir);
         a.load(manifest);
-        designA = new SearchBooks(a, new QueryTerms());
+        designA = new SearchBooks(a, SearchParts.queryTokenizer());
 
         HazelcastIndexReader b = new HazelcastIndexReader(two, HazelcastIndexReader.Mode.EXECUTOR,
                 Duration.ofSeconds(10), trace -> { });
         b.load(manifest);
-        designB = new SearchBooks(b, new QueryTerms());
+        designB = new SearchBooks(b, SearchParts.queryTokenizer());
     }
 
     static Config config() {
