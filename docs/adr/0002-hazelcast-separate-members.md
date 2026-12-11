@@ -54,7 +54,7 @@ starts it with the jars of the adapters whose classes run inside the members.
 | Discovery | TCP/IP with the fixed list `HZ_MEMBERS`; multicast and auto-detection off | The university network must not join other groups' clusters |
 | Backups | `backup-count: 1` on every map and queue | Losing one machine loses no entry |
 | Partition groups | `HOST_AWARE` | The backup of a partition is always on another machine, even if two members ever share one |
-| Split-brain protection | Minimum cluster size = majority of `HZ_MEMBERS` (3 of 4, 2 of 3) on the coordination and index structures | The minority side of a partition rejects writes instead of diverging |
+| Split-brain protection | Minimum cluster size = majority of `HZ_MEMBERS` (3 of 4, 2 of 3) on the coordination and index structures (`deploy/infra/hazelcast.yaml`) | The minority side of a partition rejects reads and writes instead of diverging: a stale read there could hand out a book again. The workers take it as an outage, not counted |
 | Readiness | `HZ_MIN_MEMBERS` (DP-01) equal to that majority | A search worker in B is ready only on the majority side |
 
 ## Rejected: embedded members
