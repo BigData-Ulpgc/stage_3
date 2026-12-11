@@ -33,6 +33,8 @@ FIELD = re.compile(r"(\w+)=(\S+)")
 
 INGEST, INDEX, SEARCH = "ingest", "index", "search"
 REQUIRED = (INGEST, INDEX, SEARCH)
+# Only the search itself: /search/filters and the other routes under it do not count.
+SEARCH_PATH = "/search"
 
 
 @dataclass(frozen=True)
@@ -85,7 +87,7 @@ def parse(line: str) -> Event | None:
         if f.get("status") == "COMPLETED":
             return Event(f["node"], INDEX, f"book {f['book']}, task `{f['task']}`")
     elif (f := fields_after(line, "request id=")) is not None:
-        if f.get("path", "").startswith("/search") and f.get("status") == "200":
+        if f.get("path") == SEARCH_PATH and f.get("status") == "200":
             return Event(f["node"], SEARCH, f"request `{f['id']}`")
     elif (f := fields_after(line, "publish version=")) is not None:
         return Event(f["node"], "publish", f"v{f['version']} (token {f['token']})")

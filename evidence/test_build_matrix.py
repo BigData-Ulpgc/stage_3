@@ -26,6 +26,8 @@ BOOK_SHOWN = ("[worker-http-32] INFO es.ulpgc.bigdata.adapters.http.WorkerHttpSe
               "node=lab-pc09 method=GET path=/books/1342 status=200 version=7 ms=1")
 SEARCH_FAILED = ("[worker-http-33] INFO es.ulpgc.bigdata.adapters.http.WorkerHttpServer - request id=r3 "
                  "node=lab-pc09 method=GET path=/search status=503 version=- ms=1")
+FILTERS_SHOWN = ("[worker-http-34] INFO es.ulpgc.bigdata.adapters.http.WorkerHttpServer - request id=r4 "
+                 "node=lab-pc09 method=GET path=/search/filters status=200 version=7 ms=1")
 PUBLISHED = ("[publisher] INFO es.ulpgc.bigdata.worker.index.IndexRole - publish version=7 books=120 new=20 "
              "digest=sha256:ab token=3 node=lab-pc08")
 ELECTED = ("[coordinator] INFO es.ulpgc.bigdata.worker.coordinator.CoordinatorRole - coordinator: elected "
@@ -50,7 +52,8 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(matrix.Event("lab-pc07", "coordinator", "`COORDINATOR#2@lab-pc07`"), matrix.parse(ELECTED))
 
     def test_what_is_not_a_finished_task_is_ignored(self):
-        for other in (INGEST_FAILED, BOOK_SHOWN, SEARCH_FAILED, "", "worker node_id=lab-pc07 roles=ingest"):
+        for other in (INGEST_FAILED, BOOK_SHOWN, SEARCH_FAILED, FILTERS_SHOWN, "",
+                      "worker node_id=lab-pc07 roles=ingest"):
             self.assertIsNone(matrix.parse(other), other)
 
 

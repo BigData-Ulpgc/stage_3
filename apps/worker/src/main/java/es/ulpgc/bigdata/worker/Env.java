@@ -1,5 +1,6 @@
 package es.ulpgc.bigdata.worker;
 
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -34,5 +35,15 @@ public final class Env {
             // the same message
         }
         throw new ConfigException(name, "'" + value + "' is not an integer from " + min + " to " + max);
+    }
+
+    /** {@code on} or {@code off}, in any case. */
+    public static boolean onOff(Map<String, String> env, String name, boolean byDefault) {
+        String value = text(env, name, byDefault ? "on" : "off").toLowerCase(Locale.ROOT);
+        return switch (value) {
+            case "on" -> true;
+            case "off" -> false;
+            default -> throw new ConfigException(name, "'" + value + "' is neither on nor off");
+        };
     }
 }

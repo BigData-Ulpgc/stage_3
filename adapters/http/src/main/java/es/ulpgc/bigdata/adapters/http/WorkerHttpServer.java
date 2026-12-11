@@ -44,7 +44,9 @@ import java.util.regex.Pattern;
  *       gateway send every few seconds:
  *       {@code request id=<X-Request-Id> node=<node> method=GET path=/search status=200 version=7 ms=3}.
  *       With the {@code transition} lines of ingestion and the {@code index} lines of indexing, it is
- *       the evidence of the node-by-task matrix (CF-06, evidence/build-matrix.py).</li>
+ *       the evidence of the node-by-task matrix (CF-06, evidence/build-matrix.py). It can be
+ *       turned off for the benchmarks, where writing it on every search would weigh on the
+ *       latency.</li>
  * </ul>
  *
  * Why EndpointNotFound and not {@code app.error(404)}: Javalin runs the latter for every 404,
@@ -69,13 +71,20 @@ public final class WorkerHttpServer {
     private WorkerHttpServer() {
     }
 
-    /**
-     * @param node       the node id, sent in {@code X-Served-By}
-     * @param maxThreads maximum request threads of the worker (>= {@link #MIN_THREADS})
-     * @param served     the version being served, for the headers of an answer that did not set
-     *                   them (an error); empty while none is loaded. Called once per such answer.
-     */
+    /** A server that logs each request. */
     public static Javalin create(NodeId node, int maxThreads, Supplier<Optional<IndexSnapshot>> served) {
+        return create(node, maxThreads, served, true);
+    }
+
+    /**
+     * @param node        the node id, sent in {@code X-Served-By}
+     * @param maxThreads  maximum request threads of the worker (>= {@link #MIN_THREADS})
+     * @param served      the version being served, for the headers of an answer that did not set
+     *                    them (an error); empty while none is loaded. Called once per such answer.
+     * @param logRequests whether each request leaves its {@code request} log line
+     */
+    public static Javalin create(NodeId node, int maxThreads, Supplier<Optional<IndexSnapshot>> served,
+                                 boolean logRequests) {
         Objects.requireNonNull(node, "node");
         Objects.requireNonNull(served, "served");
         if (maxThreads < MIN_THREADS) {
@@ -104,7 +113,7 @@ public final class WorkerHttpServer {
             if (ctx.res().getHeader(INDEX_VERSION) == null) {
                 served.get().ifPresent(snapshot -> snapshotHeaders(ctx, snapshot));
             }
-            if (!ctx.path().startsWith(HEALTH)) {
+            if (logRequests && !ctx.path().startsWith(HEALTH)) {
                 logRequest(ctx, node);
             }
         });
