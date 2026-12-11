@@ -21,6 +21,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import static es.ulpgc.bigdata.core.application.ingest.IngestBookTest.BOOK;
 import static es.ulpgc.bigdata.core.application.ingest.IngestBookTest.NODE;
@@ -169,6 +170,11 @@ class IngestFromQueueTest {
         @Override
         public Optional<StoredBook> findReady(BookId id) {
             return Optional.empty();
+        }
+
+        @Override
+        public Set<BookId> readyIds() {
+            return Set.of();
         }
     }
 }

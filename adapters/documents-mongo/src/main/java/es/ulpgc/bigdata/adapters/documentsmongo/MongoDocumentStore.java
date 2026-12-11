@@ -7,6 +7,7 @@ import com.mongodb.ReadConcern;
 import com.mongodb.WriteConcern;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
+import com.mongodb.client.model.Projections;
 import com.mongodb.client.model.ReplaceOptions;
 import es.ulpgc.bigdata.core.application.port.DocumentStore;
 import es.ulpgc.bigdata.core.domain.book.BookId;
@@ -18,8 +19,10 @@ import org.bson.BsonMaximumSizeExceededException;
 import org.bson.Document;
 import org.bson.conversions.Bson;
 
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Supplier;
 
 import static com.mongodb.client.model.Filters.and;
@@ -78,6 +81,16 @@ public final class MongoDocumentStore implements DocumentStore {
         return Optional.ofNullable(found).map(BookDocuments::toStoredBook);
     }
 
+    @Override
+    public Set<BookId> readyIds() {
+        return guarded(() -> {
+            Set<BookId> ids = new HashSet<>();
+            documents.find(eq(READY, true)).projection(Projections.include(ID))
+                    .forEach(document -> ids.add(new BookId(document.getInteger(ID))));
+            return ids;
+        });
+    }
+
     private void replaceUnlessReady(StoredBook book) {
         try {
             documents.replaceOne(and(byId(book.id()), ne(READY, true)), BookDocuments.notReady(book), UPSERT);
@@ -100,12 +113,19 @@ public final class MongoDocumentStore implements DocumentStore {
         });
     }
 
-    /** The one place where the exceptions of MongoDB become the errors of the port. */
+    /** The errors of the port for an operation on one book: a book too large is permanent. */
     private static <T> T guarded(BookId id, Supplier<T> operation) {
         try {
-            return operation.get();
+            return guarded(operation);
         } catch (BsonMaximumSizeExceededException e) {
             throw new InvalidBookException(id, "larger than the 16 MB of a MongoDB document");
+        }
+    }
+
+    /** The one place where a MongoDB that does not answer becomes the outage of the port. */
+    private static <T> T guarded(Supplier<T> operation) {
+        try {
+            return operation.get();
         } catch (MongoException e) {
             throw new StorageUnavailableException("document store (MongoDB)", e);
         }
