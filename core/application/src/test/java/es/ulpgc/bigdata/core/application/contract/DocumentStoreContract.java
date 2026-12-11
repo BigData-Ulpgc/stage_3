@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -36,6 +37,16 @@ public abstract class DocumentStoreContract {
     @BeforeEach
     void createStore() {
         store = newStore();
+    }
+
+    @Test
+    void readyIdsListsOnlyTheReadyBooks() {
+        assertEquals(Set.of(), store.readyIds());
+        store.save(book(21, "ready"));
+        store.save(book(22, "saved only"));
+        store.markReady(new BookId(21));
+
+        assertEquals(Set.of(new BookId(21)), store.readyIds());
     }
 
     @Test
