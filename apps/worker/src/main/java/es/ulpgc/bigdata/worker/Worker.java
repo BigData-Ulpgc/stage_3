@@ -2,10 +2,12 @@ package es.ulpgc.bigdata.worker;
 
 import es.ulpgc.bigdata.adapters.http.HealthRoutes;
 import es.ulpgc.bigdata.adapters.http.IntegrityRoutes;
+import es.ulpgc.bigdata.adapters.http.JobsRoutes;
 import es.ulpgc.bigdata.adapters.http.SearchRoutes;
 import es.ulpgc.bigdata.adapters.http.WorkerHttpServer;
 import es.ulpgc.bigdata.core.application.integrity.CheckIntegrity;
 import es.ulpgc.bigdata.core.application.port.ServiceRegistry;
+import es.ulpgc.bigdata.core.application.port.WorkCoordinator;
 import es.ulpgc.bigdata.core.application.search.Readiness;
 import es.ulpgc.bigdata.core.application.search.ReadinessCheck;
 import es.ulpgc.bigdata.core.application.search.ReadinessMonitor;
@@ -47,11 +49,13 @@ public final class Worker implements AutoCloseable {
      * @param search     the parts of the search role; null without it
      * @param background the roles that work in their own threads, started once the server runs
      * @param integrity  the integrity check of {@code GET /ops/integrity}; null without it
+     * @param jobs       the coordinator that {@code POST /ops/jobs} seeds books into; null without it
      * @param registries the registry for the service whose health is at a path; null without Consul
      * @param port       0 for any free one
      */
     Worker(WorkerConfig config, WorkerSettings settings, SearchParts search, List<BackgroundRole> background,
-           Supplier<CheckIntegrity> integrity, Function<String, ServiceRegistry> registries, int port) {
+           Supplier<CheckIntegrity> integrity, Supplier<WorkCoordinator> jobs,
+           Function<String, ServiceRegistry> registries, int port) {
         try {
             Clock clock = Clock.systemUTC();
             Supplier<Readiness> readiness = Readiness::notSearch;
@@ -77,6 +81,9 @@ public final class Worker implements AutoCloseable {
             }
             if (integrity != null) {
                 new IntegrityRoutes(integrity).register(app);
+            }
+            if (jobs != null) {
+                new JobsRoutes(jobs).register(app);
             }
             onStop.push(() -> app.stop());
             app.start(port);
