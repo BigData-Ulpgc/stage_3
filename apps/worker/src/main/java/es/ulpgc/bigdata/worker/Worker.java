@@ -1,8 +1,10 @@
 package es.ulpgc.bigdata.worker;
 
 import es.ulpgc.bigdata.adapters.http.HealthRoutes;
+import es.ulpgc.bigdata.adapters.http.IntegrityRoutes;
 import es.ulpgc.bigdata.adapters.http.SearchRoutes;
 import es.ulpgc.bigdata.adapters.http.WorkerHttpServer;
+import es.ulpgc.bigdata.core.application.integrity.CheckIntegrity;
 import es.ulpgc.bigdata.core.application.port.ServiceRegistry;
 import es.ulpgc.bigdata.core.application.search.Readiness;
 import es.ulpgc.bigdata.core.application.search.ReadinessCheck;
@@ -44,11 +46,12 @@ public final class Worker implements AutoCloseable {
     /**
      * @param search     the parts of the search role; null without it
      * @param background the roles that work in their own threads, started once the server runs
+     * @param integrity  the integrity check of {@code GET /ops/integrity}; null without it
      * @param registries the registry for the service whose health is at a path; null without Consul
      * @param port       0 for any free one
      */
     Worker(WorkerConfig config, WorkerSettings settings, SearchParts search, List<BackgroundRole> background,
-           Function<String, ServiceRegistry> registries, int port) {
+           Supplier<CheckIntegrity> integrity, Function<String, ServiceRegistry> registries, int port) {
         try {
             Clock clock = Clock.systemUTC();
             Supplier<Readiness> readiness = Readiness::notSearch;
@@ -71,6 +74,9 @@ public final class Worker implements AutoCloseable {
                     readiness).register(app);
             if (books != null) {
                 new SearchRoutes(books).register(app);
+            }
+            if (integrity != null) {
+                new IntegrityRoutes(integrity).register(app);
             }
             onStop.push(() -> app.stop());
             app.start(port);

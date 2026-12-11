@@ -16,7 +16,9 @@ import java.util.Map;
  *   INDEX_WRITE_TIMEOUT_S   30     design B: how long a batch waits for the Hazelcast members
  *   LEASE_SECONDS           120    how long a claimed book is this worker's
  *   MAX_ATTEMPTS            3      attempts of a book before FAILED
- *   LEADER_LEASE_SECONDS    15     the PUBLISHER lease, renewed on every turn
+ *   PUBLISHER_LEASE_SECONDS 15     the PUBLISHER lease, renewed on every turn; apart from the
+ *                                  COORDINATOR one (LEADER_LEASE_SECONDS), so that a long build of
+ *                                  design A does not slow down replacing a dead coordinator
  *   PUBLISH_INTERVAL_MS     2000   time between two turns of the publisher
  * </pre>
  */
@@ -26,7 +28,7 @@ public record IndexSettings(int threads, int batchSize, Duration claimWait, Dura
 
     public IndexSettings {
         if (!publishInterval.minus(leaderLease.dividedBy(2)).isNegative()) {
-            throw new ConfigException("PUBLISH_INTERVAL_MS", "must be less than half of LEADER_LEASE_SECONDS ("
+            throw new ConfigException("PUBLISH_INTERVAL_MS", "must be less than half of PUBLISHER_LEASE_SECONDS ("
                     + leaderLease.toMillis() + " ms), or the publisher loses its lease between two turns");
         }
     }
@@ -39,7 +41,7 @@ public record IndexSettings(int threads, int batchSize, Duration claimWait, Dura
                 Duration.ofSeconds(number(env, "INDEX_WRITE_TIMEOUT_S", 30, 1, 600)),
                 Duration.ofSeconds(number(env, "LEASE_SECONDS", 120, 5, 3_600)),
                 number(env, "MAX_ATTEMPTS", 3, 1, 20),
-                Duration.ofSeconds(number(env, "LEADER_LEASE_SECONDS", 15, 3, 600)),
+                Duration.ofSeconds(number(env, "PUBLISHER_LEASE_SECONDS", 15, 3, 600)),
                 Duration.ofMillis(number(env, "PUBLISH_INTERVAL_MS", 2_000, 100, 300_000)));
     }
 

@@ -47,7 +47,7 @@ public final class CoordinatorRole implements BackgroundRole {
                 new HazelcastWorkCoordinator(connections.hazelcast(), clock, coordination.lease(),
                         coordination.maxAttempts()),
                 settings::seed, config.nodeId(), clock, settings.checkEvery());
-        LOG.info("coordinator: {} books to seed when elected, leases checked every {} s", settings.seed().size(),
+        LOG.info("coordinator: {} books seeded, and leases checked, every {} s while elected", settings.seed().size(),
                 settings.checkEvery().toSeconds());
         return new CoordinatorRole(cluster, settings.leaderLease().dividedBy(3));
     }
@@ -73,7 +73,7 @@ public final class CoordinatorRole implements BackgroundRole {
             case DEPOSED -> LOG.warn("coordinator: lost the role; it stops coordinating");
             case LEADER, FOLLOWER -> {
                 if (turn.seeded() > 0) {
-                    LOG.info("coordinator: seeded={}", turn.seeded());
+                    LOG.warn("coordinator: seeded={} books the cluster did not know (lost state?)", turn.seeded());
                 }
             }
         }

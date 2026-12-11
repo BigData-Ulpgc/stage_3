@@ -5,8 +5,9 @@
 
 ## Context
 
-Two jobs must be done by one worker at a time: `COORDINATOR` (seeds, requeues expired tasks,
-decides when to publish) and `PUBLISHER` (moves `CURRENT`). Holding a lease is not enough: a
+Two jobs must be done by one worker at a time: `COORDINATOR` (seeds, requeues expired tasks)
+and `PUBLISHER` (at each of its turns publishes every `INDEXED` book and moves `CURRENT`; it alone
+decides when to publish). Holding a lease is not enough: a
 holder can lose it without noticing (a GC pause, a partition) and keep writing. So each
 acquisition gives a **fencing token** that grows, and the store rejects writes with an old one
 (FB-2).
@@ -43,7 +44,8 @@ contract v2, §5) already compare the clocks of different machines, so the lab n
 (plan §12, risk "relojes distintos"). A skew of a few seconds shortens or lengthens one lease; the
 token still protects the writes.
 
-**Durations:** `LEADER_LEASE_SECONDS` (default 15); the holder renews every third of it and the
+**Durations:** `LEADER_LEASE_SECONDS` (default 15) for `COORDINATOR` and `PUBLISHER_LEASE_SECONDS`
+(default 15) for `PUBLISHER`, apart because design A holds `PUBLISHER` while it builds a version; the holder renews every third of it and the
 other workers retry `tryAcquire` at the same pace, so a dead leader is replaced within
 lease + one third (≈ 20 s), the "done when" of CF-04.
 

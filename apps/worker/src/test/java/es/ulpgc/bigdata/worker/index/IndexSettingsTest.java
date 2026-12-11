@@ -23,7 +23,7 @@ class IndexSettingsTest {
     void everyVariableIsRead() {
         IndexSettings settings = IndexSettings.fromEnv(Map.of("INDEX_THREADS", "4", "INDEX_BATCH_SIZE", " 50 ",
                 "INDEX_CLAIM_WAIT_MS", "500", "INDEX_WRITE_TIMEOUT_S", "10", "LEASE_SECONDS", "60",
-                "MAX_ATTEMPTS", "5", "LEADER_LEASE_SECONDS", "30", "PUBLISH_INTERVAL_MS", "5000"));
+                "MAX_ATTEMPTS", "5", "PUBLISHER_LEASE_SECONDS", "30", "PUBLISH_INTERVAL_MS", "5000"));
 
         assertEquals(new IndexSettings(4, 50, Duration.ofMillis(500), Duration.ofSeconds(10), Duration.ofSeconds(60),
                 5, Duration.ofSeconds(30), Duration.ofSeconds(5)), settings);
@@ -40,6 +40,11 @@ class IndexSettingsTest {
     @Test
     void thePublisherMustTakeTurnsWellWithinItsLease() {
         assertEquals("PUBLISH_INTERVAL_MS", assertThrows(ConfigException.class, () -> IndexSettings.fromEnv(
-                Map.of("LEADER_LEASE_SECONDS", "10", "PUBLISH_INTERVAL_MS", "5000"))).variable());
+                Map.of("PUBLISHER_LEASE_SECONDS", "10", "PUBLISH_INTERVAL_MS", "5000"))).variable());
+    }
+
+    @Test
+    void theCoordinatorLeaseDoesNotChangeThePublisherOne() {
+        assertEquals(Duration.ofSeconds(15), IndexSettings.fromEnv(Map.of("LEADER_LEASE_SECONDS", "60")).leaderLease());
     }
 }

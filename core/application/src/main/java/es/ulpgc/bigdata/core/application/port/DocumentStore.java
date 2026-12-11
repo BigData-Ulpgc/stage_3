@@ -7,6 +7,7 @@ import es.ulpgc.bigdata.core.domain.error.InvalidBookException;
 import es.ulpgc.bigdata.core.domain.error.StorageUnavailableException;
 
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * The downloaded books, reachable from every node (statement §2.3: a newly assigned worker
@@ -38,4 +39,7 @@ public interface DocumentStore {
 
     /** The book, only if it is ready: never a half-stored one. */
     Optional<StoredBook> findReady(BookId id);
+
+    /** The ids of every ready book, without their content: what the integrity check (CF-08) compares. */
+    Set<BookId> readyIds();
 }

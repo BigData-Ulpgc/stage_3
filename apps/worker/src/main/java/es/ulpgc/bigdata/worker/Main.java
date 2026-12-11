@@ -8,6 +8,7 @@ import es.ulpgc.bigdata.worker.index.IndexRole;
 import es.ulpgc.bigdata.worker.index.IndexSettings;
 import es.ulpgc.bigdata.worker.ingest.IngestRole;
 import es.ulpgc.bigdata.worker.ingest.IngestSettings;
+import es.ulpgc.bigdata.worker.ops.LazyIntegrity;
 import es.ulpgc.bigdata.worker.search.SearchParts;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,7 +28,8 @@ import java.util.function.Function;
  * Entry point of the worker: the same jar on every machine (plan §4.2).
  *
  * <p>The adapters are wired here, by role and design, as each one is finished (plan §8.2: what is
- * not ready is not connected). Today: the HTTP server, the registration, and the four roles.
+ * not ready is not connected). Today: the HTTP server, the registration, the four roles, and the
+ * integrity check of {@code GET /ops/integrity} (CF-08).
  */
 public final class Main {
 
@@ -81,6 +83,7 @@ public final class Main {
             worker = new Worker(config, settings.worker(),
                     config.has(WorkerRole.SEARCH) ? SearchParts.connect(config, settings.worker(), connections) : null,
                     backgroundRoles(settings, connections),
+                    new LazyIntegrity(settings.coordination(), connections),
                     settings.worker().consul().<Function<String, ServiceRegistry>>map(consul -> healthPath ->
                             new ConsulServiceRegistry(consul, healthPath, HEALTH_INTERVAL)).orElse(null),
                     settings.worker().httpPort());
