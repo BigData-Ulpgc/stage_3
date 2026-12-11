@@ -1,6 +1,6 @@
 # CI of every PR and of develop and main (DR-04). The jobs are the required checks of the branch
-# rules (plan §8.3): build-test and architecture here, shared-approvals in its own workflow,
-# api-examples when DP-02 adds it.
+# rules (plan §8.3): build-test and architecture here, shared-approvals in its own workflow.
+# ci-scripts checks the CI's own scripts and that no document announces a 501 (FB-3).
 name: ci
 
 on:
@@ -68,6 +68,15 @@ jobs:
         run: .github/scripts/test-shared-approvals.sh
       - name: Shell scripts are valid
         run: shellcheck .github/scripts/*.sh
+      # FB-3 (DP-02): no OpenAPI, example, README or validation script announces a 501. The script
+      # comes with #6; until it is merged this step only says it is not there yet.
+      - name: No document announces a 501 (FB-3)
+        run: |
+          if [[ -f scripts/check-api-docs.sh ]]; then
+            bash scripts/check-api-docs.sh
+          else
+            echo "::notice::scripts/check-api-docs.sh is not in this branch yet (DP-02, #6): skipped."
+          fi
 
   architecture:
     name: architecture
