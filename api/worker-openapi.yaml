@@ -80,10 +80,13 @@ paths:
            `CURRENT` points to, or a newer one has existed for at most `READY_STALE_GRACE_S`
            (default 30 s). Without this grace, every publication would
            empty the pool at once.
-        2. The stores it needs answer: MongoDB (both designs: `CURRENT` was read in
-           the last `READY_STALE_GRACE_S`, so the election of a new primary does not count) and, in design B, the Hazelcast
-           cluster with at least `HZ_MIN_MEMBERS` members (quorum).
+        2. Design B: the Hazelcast cluster has at least `HZ_MIN_MEMBERS` members (quorum) and
+           has lost no data.
         3. Design A: the loaded copy passed its sha256 check.
+
+        **MongoDB** not answering is only told in `checks`: the worker keeps serving the version
+        it has loaded. Without MongoDB nothing can be published, and leaving would empty the
+        pool of both designs at once.
 
         **Never** part of readiness: Hazelcast partition migrations, the length of the work
         queues, or which worker holds a lease. Those change when a node is lost; tying

@@ -45,7 +45,7 @@ class DesignsGiveTheSameAnswersTest {
 
         LocalIndexReader a = new LocalIndexReader(artifact -> new ByteArrayInputStream(bytes), dir);
         a.load(manifest);
-        designA = new SearchBooks(a, new QueryTerms());
+        designA = new SearchBooks(a, SearchParts.queryTokenizer());
 
         one = Hazelcast.newHazelcastInstance(config());
         two = Hazelcast.newHazelcastInstance(config());
@@ -54,7 +54,7 @@ class DesignsGiveTheSameAnswersTest {
         HazelcastIndexReader b = new HazelcastIndexReader(two, HazelcastIndexReader.Mode.EXECUTOR,
                 Duration.ofSeconds(10), trace -> { });
         b.load(manifest);
-        designB = new SearchBooks(b, new QueryTerms());
+        designB = new SearchBooks(b, SearchParts.queryTokenizer());
     }
 
     static Config config() {

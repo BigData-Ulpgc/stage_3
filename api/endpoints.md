@@ -41,9 +41,9 @@ worker.
 | `GET /health/ready` | service `search` (workers with the search role), check every 2 s | 200 ready / 503 not ready, with `index_version`, `current_version`, `snapshot_digest`, `reasons` | Daniel P. |
 
 Ready means "can serve the current index version": snapshot loaded (the current one, or the
-previous one for at most `READY_STALE_GRACE_S` while the new one loads), stores reachable and, in
-design B, Hazelcast with quorum. Partition migrations and queue lengths are never part of it, so
-losing a node cannot empty the pool at once. The full rule is in `worker-openapi.yaml`.
+previous one for at most `READY_STALE_GRACE_S` while the new one loads) and, in design B, Hazelcast
+with quorum and no data lost. MongoDB not answering, partition migrations and queue lengths are
+never part of it, so losing a node cannot empty the pool at once. The full rule is in `worker-openapi.yaml`.
 
 ## Internal operations
 
@@ -91,8 +91,7 @@ path twice.
 
 **Completion** says what a successful answer means: *done* (the work is finished when the
 response arrives) or *accepted* (the work continues in the background; the row says how to
-follow it). Rows marked *501 until DR-xx* already have their route and final contract, but
-answer 501 `NOT_IMPLEMENTED` until that task. Every service answers errors with the same `Error`
+follow it). Every route is implemented. Every service answers errors with the same `Error`
 schema, also for a route that does not exist (404 `NOT_FOUND`).
 
 Only nginx (port 8080) and the Control Module (port 7000) are published outside Docker; the

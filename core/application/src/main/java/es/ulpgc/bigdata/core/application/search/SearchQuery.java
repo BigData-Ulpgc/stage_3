@@ -1,6 +1,7 @@
 package es.ulpgc.bigdata.core.application.search;
 
 import es.ulpgc.bigdata.core.domain.book.BookMetadata;
+import es.ulpgc.bigdata.core.domain.metadata.LanguageCodes;
 
 import java.util.List;
 import java.util.Locale;
@@ -8,7 +9,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.SortedSet;
-import java.util.TreeSet;
 
 /**
  * A validated {@code GET /search} (api/search-openapi.yaml). {@link #parse} is the only way to get
@@ -29,9 +29,8 @@ public record SearchQuery(String q, Set<String> terms, String author, String lan
     public static final int MAX_Q_LENGTH = 200;
     public static final int MAX_AUTHOR_LENGTH = 100;
 
-    /** The language codes the metadata parser produces (Stage 2's LanguageCodes); any other is a 400. */
-    public static final SortedSet<String> LANGUAGES = java.util.Collections.unmodifiableSortedSet(new TreeSet<>(
-            List.of("da", "de", "el", "en", "eo", "es", "fi", "fr", "it", "la", "nl", "pt", "ru", "sv", "zh")));
+    /** The language codes the metadata parser produces ({@link LanguageCodes}); any other is a 400. */
+    public static final SortedSet<String> LANGUAGES = LanguageCodes.supportedCodes();
 
     public SearchQuery {
         Objects.requireNonNull(q, "q");
