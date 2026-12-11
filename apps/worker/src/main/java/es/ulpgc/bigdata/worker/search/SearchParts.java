@@ -11,6 +11,7 @@ import es.ulpgc.bigdata.core.application.port.IndexReader;
 import es.ulpgc.bigdata.core.application.search.QueryTokenizer;
 import es.ulpgc.bigdata.core.application.search.VersionLoader;
 import es.ulpgc.bigdata.core.domain.index.Manifest;
+import es.ulpgc.bigdata.core.domain.text.Tokenizer;
 import es.ulpgc.bigdata.worker.Connections;
 import es.ulpgc.bigdata.worker.Design;
 import es.ulpgc.bigdata.worker.WorkerConfig;
@@ -35,6 +36,17 @@ public record SearchParts(IndexReader reader, VersionLoader loader, Supplier<Man
     private static final Logger LOG = LoggerFactory.getLogger(SearchParts.class);
     private static final Duration QUERY_TIMEOUT = Duration.ofSeconds(4);      // less than the gateway's 5 s
 
+    /**
+     * The tokenizer of the indexer, so a query looks up exactly the terms that were written. One
+     * instance for the whole worker: it is immutable.
+     */
+    private static final QueryTokenizer QUERY_TOKENIZER = Tokenizer.standard()::uniqueTerms;
+
+    /** What the search role tokenizes queries with, in both designs (also for the tests). */
+    static QueryTokenizer queryTokenizer() {
+        return QUERY_TOKENIZER;
+    }
+
     /** @param connections shared with the other roles of the worker, which close them */
     public static SearchParts connect(WorkerConfig config, WorkerSettings settings, Connections connections) {
         MongoDatabase database = connections.mongo();
@@ -43,12 +55,12 @@ public record SearchParts(IndexReader reader, VersionLoader loader, Supplier<Man
         if (config.design() == Design.A) {
             LocalIndexReader reader = new LocalIndexReader(new GridFsArtifactStore(database),
                     settings.indexDir().resolve(config.nodeId().value()));
-            return new SearchParts(reader, reader, manifests, Optional.empty(), new QueryTerms(), () -> { });
+            return new SearchParts(reader, reader, manifests, Optional.empty(), queryTokenizer(), () -> { });
         }
         HazelcastIndexReader reader = new HazelcastIndexReader(connections.hazelcast(),
                 settings.remoteRead() ? Mode.REMOTE_READ : Mode.EXECUTOR, QUERY_TIMEOUT, SearchParts::trace);
         return new SearchParts(reader, reader, manifests,
-                Optional.of(() -> reader.problem(settings.hzMinMembers())), new QueryTerms(), reader::close);
+                Optional.of(() -> reader.problem(settings.hzMinMembers())), queryTokenizer(), reader::close);
     }
 
     /** One line per task of a query (statement 3.2), only with the log level debug: it is per query. */
