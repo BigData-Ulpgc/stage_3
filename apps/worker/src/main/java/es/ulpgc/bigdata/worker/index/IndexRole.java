@@ -27,6 +27,7 @@ import es.ulpgc.bigdata.core.application.publish.PublishVersion;
 import es.ulpgc.bigdata.core.domain.cluster.NodeId;
 import es.ulpgc.bigdata.core.domain.lease.FencingToken;
 import es.ulpgc.bigdata.core.domain.text.Tokenizer;
+import es.ulpgc.bigdata.worker.BackgroundRole;
 import es.ulpgc.bigdata.worker.Design;
 import es.ulpgc.bigdata.worker.WorkerConfig;
 import es.ulpgc.bigdata.worker.WorkerSettings;
@@ -59,7 +60,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * <p>Every book of a turn is logged with its node, task and attempt: the node-by-task matrix
  * (CF-06) is built from these lines.
  */
-public final class IndexRole implements AutoCloseable {
+public final class IndexRole implements BackgroundRole {
 
     private static final Logger LOG = LoggerFactory.getLogger(IndexRole.class);
     /** After an error that is not the book's (a store is down), before claiming again. */
@@ -136,6 +137,7 @@ public final class IndexRole implements AutoCloseable {
         return role;
     }
 
+    @Override
     public synchronized void start() {
         if (running) {
             return;

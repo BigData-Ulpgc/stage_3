@@ -9,6 +9,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
+import static es.ulpgc.bigdata.worker.Env.number;
+import static es.ulpgc.bigdata.worker.Env.text;
+
 /**
  * The settings of the web server, the routing and the search of the worker (plan §4.5), next to
  * {@link WorkerConfig}. deploy/README.md says what each variable is for.
@@ -57,29 +60,5 @@ public record WorkerSettings(String advertiseHost, int httpPort, int httpThreads
         } catch (IllegalArgumentException e) {
             throw new ConfigException("CONSUL_ADDR", "'" + value + "' is not an address like http://10.0.0.10:8500");
         }
-    }
-
-    private static String text(Map<String, String> env, String name, String byDefault) {
-        String value = env.get(name);
-        if (value != null && !value.isBlank()) {
-            return value.trim();
-        }
-        if (byDefault == null) {
-            throw new ConfigException(name, "not set");
-        }
-        return byDefault;
-    }
-
-    private static int number(Map<String, String> env, String name, int byDefault, int min, int max) {
-        String value = text(env, name, Integer.toString(byDefault));
-        try {
-            int n = Integer.parseInt(value);
-            if (n >= min && n <= max) {
-                return n;
-            }
-        } catch (NumberFormatException e) {
-            // the same message
-        }
-        throw new ConfigException(name, "'" + value + "' is not an integer from " + min + " to " + max);
     }
 }
