@@ -1,4 +1,4 @@
-# Search on the cluster: load and faults (DP-08, DP-09)
+# Search on the cluster: load and faults (DP-08, DP-09, DP-11)
 
 Run these from a machine that is **not** part of the cluster, over the same network, with Java 17
 and Python 3. Every run leaves `runs/<run_id>/` (plan 7.5): commit it.
@@ -39,6 +39,38 @@ python3 benchmarks/search/cluster/run_watch.py --url http://<gateway>:8080 \
 Write what you do and press Enter, for example `fault backend-2 stopped`, then
 `restored backend-2`, then `end`. `summary.md` says what failed in each phase, for how long, who
 answered, and when the pool changed. CF-08 can write the marks to a file instead (`--marks`).
+
+## Does indexing slow search down? (DP-11, FB-4)
+
+The question left from Stage 2: we said MongoDB alone was to blame, without isolating it. Now the
+same load, with nothing indexing (phase `baseline`) and while indexing (phase `indexing`), in
+three variants, 3 times each, in both designs:
+
+| Variant | Search workers (2) | Indexing workers (2) | What it isolates |
+|---|---|---|---|
+| `interference-a` | backends 1 and 2 | the same two processes | everything is shared |
+| `interference-b` | frontends 1 and 2 | backends 1 and 2 | no CPU, memory or disk shared between workers |
+| `interference-c` | as b, started with `MONGO_READ=secondaryPreferred` | as b | nor the MongoDB primary |
+
+a → b is the effect of sharing the machine; b → c, that of the primary. What remains in c comes
+from the rest: the network, the download of the new version and, in B, the Hazelcast members.
+
+```bash
+# on each machine, meanwhile:  bash scripts/monitor.sh -c stage3-worker-7070 -l interference-b -o runs/monitor
+python3 benchmarks/search/cluster/run_watch.py --url http://<gateway>:8080 --design A \
+    --experiment interference-b --repetition 1 --rate 100
+#   60 s of baseline; start the ingestion and write:  indexing      60 s later:  end
+python3 benchmarks/search/cluster/compare_phases.py --out docs/report/search/interference.md
+```
+
+Always the same names of phase, the same books in each run, and the index back to the same state
+before each one. Two things to say in the report, whatever comes out:
+
+- In Stage 3, search reads the books and the postings from its own memory (A) or from Hazelcast
+  (B). From MongoDB it only reads which version is current, and in A, the new version. So c is
+  expected to change little: if so, the Stage 2 explanation does not apply to this system.
+- Frontend 1 has a MongoDB member (a secondary: `mongo.sh` makes backend 1 the primary) and both
+  frontends a Hazelcast member, so b is not a perfect isolation. Look at their CPU in `monitor`.
 
 ## What the outcomes mean
 

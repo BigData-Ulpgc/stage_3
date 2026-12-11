@@ -113,7 +113,7 @@ public class SearchLoad {
             if (answer.statusCode() != 200) {
                 throw new IllegalStateException(uris.get(q) + " answered " + answer.statusCode() + " " + answer.body());
             }
-            String total = answer.body().replaceFirst("(?s).*?\"total\":(\\d+).*", "$1");
+            String total = answer.body().replaceFirst("(?s).*?\"total\"\\s*:\\s*(\\d+).*", "$1");
             found += Long.parseLong(total);
             lines.append(String.join("\t", header(answer, "X-Snapshot-Digest"), queries.get(q), total,
                     results(answer.body()))).append('\n');
@@ -127,7 +127,7 @@ public class SearchLoad {
     /** The hash of what the answer says, without the number of the version: a republish of the same books is the same. */
     static String results(String body) {
         try {
-            byte[] text = body.replaceFirst("\"index_version\":\\d+,?", "").getBytes(StandardCharsets.UTF_8);
+            byte[] text = body.replaceFirst("\"index_version\"\\s*:\\s*\\d+,?", "").getBytes(StandardCharsets.UTF_8);
             return HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(text), 0, 8);
         } catch (java.security.NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
