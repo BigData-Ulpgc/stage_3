@@ -28,15 +28,20 @@ import java.util.function.Predicate;
 
 /**
  * The integrity check of the cluster (CF-08), run before and after each failure test. It reads
- * the three stores, in the order in which the pipeline writes them, so a book moving during the
- * check is not taken for a lost one:
+ * the three stores, in the order in which the pipeline writes them, so a book moving forward
+ * during the check is not taken for a lost one. A book can also move BACK while the states are
+ * read one by one (an expired claim requeued, a retry): before calling a book lost or out of
+ * place, its state is read again.
  *
  * <ol>
- *   <li>the state of every book (coordination): a seeded book the cluster does not know is LOST;</li>
+ *   <li>the state of every book (coordination): a seeded book the cluster does not know, even when
+ *       asked again, is LOST;</li>
  *   <li>the ready documents: a book DOWNLOADED or later without one is NOT_STORED, and a sample of
  *       them is read back to compare its content with its sha256 (CORRUPT_CONTENT);</li>
  *   <li>the version CURRENT points to: its manifest must match its digest, every PUBLISHED book must
- *       be in it, and every book in it must be INDEXED or PUBLISHED.</li>
+ *       be in it, and every book in it must be INDEXED or PUBLISHED. One that the cluster is
+ *       processing again is REPROCESSING, not broken: the index still serves it, and the pipeline
+ *       is redoing it (after the cluster lost its state, CF-10).</li>
  * </ol>
  *
  * A store that does not answer makes the report UNREACHABLE and says which one: that is a store
@@ -51,6 +56,8 @@ public final class CheckIntegrity {
             BookState.INDEXED, BookState.PUBLISHED);
     private static final Set<BookState> IN_FLIGHT = EnumSet.of(BookState.PENDING, BookState.INGESTING,
             BookState.DOWNLOADED, BookState.INDEXING, BookState.INDEXED);
+    private static final Set<BookState> BEFORE_INDEXED = EnumSet.of(BookState.PENDING, BookState.INGESTING,
+            BookState.DOWNLOADED, BookState.INDEXING);
 
     private final WorkCoordinator coordinator;
     private final DocumentStore documents;
@@ -81,7 +88,7 @@ public final class CheckIntegrity {
     }
 
     private IntegrityReport checkNow(Instant at, Optional<? extends Collection<BookId>> seeded, int contentSample) {
-        Map<BookId, BookState> states = states();
+        Map<BookId, BookState> states = states(seeded);
         List<Problem> problems = new ArrayList<>();
         seeded.ifPresent(books -> add(problems, Kind.LOST, books, book -> !states.containsKey(book)));
 
@@ -101,16 +108,34 @@ public final class CheckIntegrity {
         add(problems, Kind.MISSING_FROM_INDEX, withState(states, EnumSet.of(BookState.PUBLISHED)),
                 book -> !current.contains(book));
         add(problems, Kind.NOT_MARKED_YET, current.books(), book -> states.get(book) == BookState.INDEXED);
-        add(problems, Kind.IN_INDEX_WITHOUT_STATE, current.books(), book -> !indexedOrPublished(states.get(book))
-                && !indexedOrPublished(coordinator.state(book).orElse(null)));   // read again: it may have moved
+        Map<BookId, Optional<BookState>> outOfPlace = statesAgain(current.books().stream()
+                .filter(book -> !indexedOrPublished(states.get(book))).toList());
+        add(problems, Kind.REPROCESSING, outOfPlace.keySet(),
+                book -> outOfPlace.get(book).filter(BEFORE_INDEXED::contains).isPresent());
+        add(problems, Kind.IN_INDEX_WITHOUT_STATE, outOfPlace.keySet(),
+                book -> outOfPlace.get(book).filter(state -> BEFORE_INDEXED.contains(state)
+                        || indexedOrPublished(state)).isEmpty());
         return report(at, states, current, sample.size(), problems);
     }
 
-    private Map<BookId, BookState> states() {
+    /** The state of each book read once more: it may have moved since the states were listed. */
+    private Map<BookId, Optional<BookState>> statesAgain(List<BookId> books) {
+        Map<BookId, Optional<BookState>> again = new HashMap<>();
+        books.forEach(book -> again.put(book, coordinator.state(book)));
+        return again;
+    }
+
+    /**
+     * The state of every book, state by state. A seeded book missing from every list is asked for
+     * once more: it may have moved back to a state already listed.
+     */
+    private Map<BookId, BookState> states(Optional<? extends Collection<BookId>> seeded) {
         Map<BookId, BookState> states = new HashMap<>();
         for (BookState state : BookState.values()) {
             coordinator.idsIn(state).forEach(book -> states.put(book, state));
         }
+        seeded.ifPresent(books -> books.stream().filter(book -> !states.containsKey(book))
+                .forEach(book -> coordinator.state(book).ifPresent(state -> states.put(book, state))));
         return states;
     }
 

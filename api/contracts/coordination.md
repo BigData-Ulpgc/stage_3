@@ -136,11 +136,14 @@ not the book's fault: otherwise one outage would fail every book in flight.
 - `WORKER_ROLES` says what a worker runs: `ingest`, `index`, `search`, `coordinator`. Any number
   of workers run `ingest` and `index`; they compete for the queues.
 - The jobs that one worker must do at a time take a **leader lease** with a **fencing token**
-  (ADR 0003): `COORDINATOR` (seed, `requeueExpired`, decide when to publish) and `PUBLISHER`
-  (move `CURRENT`, then T10). The token grows on every new holder; a write with an old token is
+  (ADR 0003): `COORDINATOR` (seed, `requeueExpired`) and `PUBLISHER` (at each of its turns,
+  publish every `INDEXED` book: move `CURRENT`, then T10). So the publisher alone decides when to
+  publish. The token grows on every new holder; a write with an old token is
   rejected where it matters (`CURRENT`, ADR 0003 "Who checks the token").
-- `LEADER_LEASE_SECONDS` (default 15); the holder renews every third of it and stops acting as
-  soon as a renewal fails.
+- `LEADER_LEASE_SECONDS` (default 15) for `COORDINATOR`, `PUBLISHER_LEASE_SECONDS` (default 15)
+  for `PUBLISHER`: design A raises the second one to build a version, and the first one stays
+  short so that a dead coordinator is replaced soon. The holder renews every third of its lease
+  and stops acting as soon as a renewal fails.
 - **No `WRITER` role.** `IndexWriter` is idempotent and design B writes from several indexers at
   once; in design A the version artifact is built by the publisher, which already holds
   `PUBLISHER` (decided by Daniel R., closing the open question of ADR 0003).
@@ -152,7 +155,7 @@ not the book's fault: otherwise one outage would fail every book in flight.
 | A worker dies between the poll and the claim | The transaction is rolled back: the id goes back to its queue | Hazelcast |
 | A worker dies holding claims | Its books stay `INGESTING` / `INDEXING` until the lease expires; then they are requeued (T4/T8) and redone, idempotently | `coordinator`, within `LEASE_SECONDS + LEASE_CHECK_SECONDS` |
 | A late worker comes back | Its `complete` / `fail` find the claim no longer in force and drop the result | The claim check |
-| The holder of a leader lease dies | Its lease expires; another worker of that role takes it with `token + 1` | `LeaderLease`, within `LEADER_LEASE_SECONDS` |
+| The holder of a leader lease dies | Its lease expires; another worker of that role takes it with `token + 1` | `LeaderLease`, within `LEADER_LEASE_SECONDS` (`PUBLISHER_LEASE_SECONDS` for the publisher) |
 | One Hazelcast member (machine) | Nothing is lost: each entry has a backup on another machine (partition groups by host, ADR 0002) | Hazelcast |
 | Hazelcast loses its majority | Split-brain protection: the minority side stops answering instead of deciding alone | Restart the members |
 | The whole Hazelcast cluster | `book-state` and the queues are lost; the persistent truth stays in MongoDB (ready books, manifests, `CURRENT`), and search keeps serving its version. At its next check the coordinator seeds again the books the cluster forgot: they go through the pipeline once more, without harm (their documents are ready and immutable, and publishing them again changes nothing). `GET /ops/integrity` shows them `LOST` until then | `coordinator`, within `LEASE_CHECK_SECONDS` once Hazelcast answers |
@@ -166,7 +169,8 @@ not the book's fault: otherwise one outage would fail every book in flight.
 | `LEASE_SECONDS` | `120` | `ingest`, `index`, `coordinator` |
 | `MAX_ATTEMPTS` | `3` | `ingest`, `index`, `coordinator` |
 | `LEASE_CHECK_SECONDS` | `10` | `coordinator` |
-| `LEADER_LEASE_SECONDS` | `15` | `coordinator`, publisher |
+| `LEADER_LEASE_SECONDS` | `15` | `coordinator` |
+| `PUBLISHER_LEASE_SECONDS` | `15` (`60` in `deploy/design-*/worker.env`) | publisher (`index` role) |
 
 ## 9. Verified
 
