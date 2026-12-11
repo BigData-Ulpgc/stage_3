@@ -86,7 +86,7 @@ class ReadinessTest {
     }
 
     @Test
-    void aShortOutageOfMongoDoesNotEmptyThePoolALongOneDoes() {
+    void anOutageOfMongoIsToldButDoesNotEmptyThePool() {
         refresher.refresh();
         storeDown = true;
         clock.advance(Duration.ofSeconds(15));
@@ -94,8 +94,35 @@ class ReadinessTest {
         assertTrue(check.evaluate().ready());
         clock.advance(Duration.ofSeconds(16));
         refresher.refresh();
+        Readiness outage = check.evaluate();
+        assertTrue(outage.ready(), outage.reasons().toString());
+        assertEquals("unavailable", outage.checks().get("mongodb"));
+        assertEquals(1L, outage.indexVersion());
+
+        storeDown = false;
+        refresher.refresh();
+        assertEquals("ok", check.evaluate().checks().get("mongodb"));
+    }
+
+    @Test
+    void aWorkerThatStartsWithoutMongoHasNothingToServe() {
+        storeDown = true;
+        refresher.refresh();
         assertFalse(check.evaluate().ready());
-        assertEquals("unavailable", check.evaluate().checks().get("mongodb"));
+        assertTrue(check.evaluate().reasons().get(0).contains("MongoDB"), check.evaluate().reasons().toString());
+    }
+
+    @Test
+    void aVersionKnownBeforeTheOutageIsStillOwed() {
+        refresher.refresh();
+        loadFails = true;
+        current = SnapshotRefresherTest.version(2);
+        refresher.refresh();
+        storeDown = true;
+        clock.advance(Duration.ofSeconds(31));
+        refresher.refresh();
+        assertEquals("stale", check.evaluate().checks().get("index"));
+        assertFalse(check.evaluate().ready());
     }
 
     @Test

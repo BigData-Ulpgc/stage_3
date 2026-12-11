@@ -19,12 +19,13 @@ import java.util.function.Supplier;
  * <ol>
  *   <li>a version is loaded, and it is the current one, or a newer one exists for less than
  *       {@code grace} (without it, every publication would empty the pool);</li>
- *   <li>CURRENT was read less than {@code grace} ago: after that nobody knows if this worker is
- *       up to date. It covers the election of a new MongoDB primary (about 10 s);</li>
  *   <li>design B: the Hazelcast cluster has its quorum and lost nothing.</li>
  * </ol>
  * Never: partition migrations or the length of the queues. They change on every worker at once
- * when a node fails, and would empty the pool exactly during a fault.
+ * when a node fails, and would empty the pool exactly during a fault. For the same reason, MongoDB
+ * not answering is told in {@code checks} and is not a reason to leave: without MongoDB nothing can
+ * be published either, so the loaded version is still the current one. The exception is a worker
+ * that alone has lost MongoDB, and may serve an old version; the version is in every answer.
  */
 public final class ReadinessCheck {
 
@@ -54,10 +55,6 @@ public final class ReadinessCheck {
 
         boolean confirmed = status.confirmedAt() != null && !expired(status.confirmedAt(), now);
         checks.put("mongodb", confirmed ? "ok" : "unavailable");
-        if (!confirmed) {
-            reasons.add("the current index version is unknown: " + (status.storeError() != null
-                    ? status.storeError() : "not read in the last " + grace.toSeconds() + " s"));
-        }
 
         Optional<String> clusterProblem = cluster.flatMap(Supplier::get);
         checks.put("hazelcast", cluster.isEmpty() ? "not_used" : clusterProblem.isEmpty() ? "ok" : "unavailable");
@@ -67,6 +64,7 @@ public final class ReadinessCheck {
         if (snapshot.isEmpty()) {
             checks.put("index", status.currentVersion() == null ? "none" : "loading");
             reasons.add((status.currentVersion() == null ? "no index version loaded"
+                    + (status.storeError() == null ? "" : ": " + status.storeError())
                     : "index version " + status.currentVersion() + " not loaded yet") + loadError);
         } else if (status.behindSince() != null && expired(status.behindSince(), now)) {
             checks.put("index", "stale");
