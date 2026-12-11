@@ -8,6 +8,7 @@ import es.ulpgc.bigdata.worker.index.IndexRole;
 import es.ulpgc.bigdata.worker.index.IndexSettings;
 import es.ulpgc.bigdata.worker.ingest.IngestRole;
 import es.ulpgc.bigdata.worker.ingest.IngestSettings;
+import es.ulpgc.bigdata.worker.ops.LazyCoordinator;
 import es.ulpgc.bigdata.worker.ops.LazyIntegrity;
 import es.ulpgc.bigdata.worker.search.SearchParts;
 import org.slf4j.Logger;
@@ -84,6 +85,7 @@ public final class Main {
                     config.has(WorkerRole.SEARCH) ? SearchParts.connect(config, settings.worker(), connections) : null,
                     backgroundRoles(settings, connections),
                     new LazyIntegrity(settings.coordination(), connections),
+                    new LazyCoordinator(settings.coordination(), connections),
                     settings.worker().consul().<Function<String, ServiceRegistry>>map(consul -> healthPath ->
                             new ConsulServiceRegistry(consul, healthPath, HEALTH_INTERVAL)).orElse(null),
                     settings.worker().httpPort());

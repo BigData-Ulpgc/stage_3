@@ -168,7 +168,7 @@ paths:
       operationId: seedJobs
       x-owner: Carlos Falcón (CF-03)
       summary: Seed books to ingest, index and publish
-      description: Books already known (in any state) are left alone, so seeding twice duplicates nothing. Accepted, not done; follow `GET /ops/pipeline` and `GET /ops/tasks/{book_id}`.
+      description: Books already known (in any state) are left alone, so seeding twice duplicates nothing. Accepted, not done; follow it with `GET /ops/jobs?books=...`.
       requestBody:
         required: true
         content:
@@ -195,6 +195,40 @@ paths:
                   requested: { type: integer }
                   new: { type: integer, description: Books the cluster did not know. }
               example: { requested: 3, new: 3 }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '503': { $ref: '#/components/responses/CoordinationUnavailable' }
+
+    get:
+      tags: [ops]
+      operationId: jobsProgress
+      x-owner: Daniel Rodríguez (DR-10)
+      summary: How many of these books are in each state
+      description: Reads the state of each book named, and nothing else, so a benchmark can poll it while it measures (`GET /ops/integrity` reads every book and every stored document). `UNKNOWN` counts the books the cluster has never seen.
+      parameters:
+        - name: books
+          in: query
+          required: true
+          description: Ids and ranges separated by commas, at most 100000 books.
+          schema: { type: string }
+          example: 2000001-2000300
+      responses:
+        '200':
+          description: The books by state.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [checked_at, requested, books]
+                properties:
+                  checked_at: { type: string, format: date-time }
+                  requested: { type: integer }
+                  books:
+                    type: object
+                    additionalProperties: { type: integer }
+              example:
+                checked_at: '2026-12-12T10:15:03.120Z'
+                requested: 300
+                books: { PENDING: 0, INGESTING: 2, DOWNLOADED: 41, INDEXING: 4, INDEXED: 120, PUBLISHED: 133, FAILED: 0, UNKNOWN: 0 }
         '400': { $ref: '#/components/responses/BadRequest' }
         '503': { $ref: '#/components/responses/CoordinationUnavailable' }
 
