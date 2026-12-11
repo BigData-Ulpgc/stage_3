@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Functional validation of the APIs on the running stack (assignment §3.4), without a front-end.
-# It shows each check as PASS, FAIL or SKIP and ends with exit code 1 if any check failed.
+# It shows each check as PASS or FAIL and ends with exit code 1 if any check failed.
 #
 #   docker compose up -d --build
 #   (load the sample dataset: see http/README.md)
@@ -13,9 +13,9 @@
 # which with nothing new to publish creates no version (the script checks it), and POST
 # /control/retry-failed, which sends any FAILED book back to its queue. No check seeds a book.
 #
-# SKIP means an endpoint declared in its contract that answers 501 (not implemented yet). When it
-# is implemented, the check runs without touching this script. Any other answer is a PASS or a
-# FAIL: a route that disappears must not go unnoticed. Add the checks of an endpoint with it.
+# Every endpoint of the contracts is implemented: any answer other than the expected one is a
+# FAIL, "not implemented" included (FB-3 of Stage 2; scripts/check-api-docs.sh keeps it so). Add
+# the checks of an endpoint with it.
 #
 # COMPOSE selects the command: by default "docker compose", or "docker-compose" if the first is
 # not available.
@@ -29,13 +29,12 @@ if [[ -z "${COMPOSE:-}" ]]; then
 fi
 body_file="$(mktemp)"
 trap 'rm -f "$body_file"' EXIT
-passed=0; failed=0; skipped=0
+passed=0; failed=0
 
-report() {      # report PASS|FAIL|SKIP name detail
+report() {      # report PASS|FAIL name detail
     case "$1" in
         PASS) passed=$((passed + 1)) ;;
         FAIL) failed=$((failed + 1)) ;;
-        SKIP) skipped=$((skipped + 1)) ;;
     esac
     printf '%-5s %-58s %s\n' "$1" "$2" "$3"
 }
@@ -92,19 +91,6 @@ expect_error() {
         report PASS "$name" "HTTP $code $error_code $wanted"
     else
         report FAIL "$name" "HTTP $code, expected $status $error_code $wanted: $(head -c 150 "$body_file")"
-    fi
-}
-
-# pending: like expect, but SKIP if the endpoint is declared and not implemented yet (501).
-pending() {
-    local name="$1" status="$2" text="$3"; shift 3
-    call "$@"
-    if [[ "$code" == 501 ]]; then
-        report SKIP "$name" "not implemented yet (HTTP $code)"
-    elif [[ "$code" == "$status" && "$(cat "$body_file")" == *"$text"* ]]; then
-        report PASS "$name" "HTTP $code $text"
-    else
-        report FAIL "$name" "HTTP $code, expected $status '$text': $(head -c 150 "$body_file")"
     fi
 }
 
@@ -176,7 +162,7 @@ expect       "index status: books published" 200 '"books_published":15,'   GET /
 expect       "index status: books indexed"   200 '"books_indexed":15,'     GET /index/status indexing 7002
 expect_error "update: invalid id"            400 INVALID_PARAMETER book_id POST /index/update/abc indexing 7002
 expect_error "update: a book not in the datalake" 404 NOT_FOUND book_id    POST /index/update/999999 indexing 7002
-pending      "publish with nothing new"      200 '"books_published":0,'    POST /index/publish indexing 7002
+expect       "publish with nothing new"      200 '"books_published":0,'    POST /index/publish indexing 7002
 expect       "publish created no new version" 200 '"published_version":1,' GET /index/status indexing 7002
 
 echo; echo "== Ingestion (internal)"
@@ -233,5 +219,5 @@ for service in indexing control; do
 done
 
 echo
-echo "passed $passed, failed $failed, skipped $skipped"
+echo "passed $passed, failed $failed"
 [[ "$failed" == 0 ]]

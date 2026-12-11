@@ -293,7 +293,7 @@ One command checks every API on the running stack, with the expected results. It
 docker compose -f docker-compose.yml -f docker-compose.validation.yml up -d --build
 mvn -q install -DskipTests -pl common -am
 (cd search-service && mvn -q test-compile exec:java -Dexec.args="../../stage_1/sample_dataset/book")
-bash scripts/validate-api.sh                # PASS, FAIL or SKIP per check; exit code 1 if one failed
+bash scripts/validate-api.sh                # PASS or FAIL per check; exit code 1 if one failed
 ```
 
 ## Tests
