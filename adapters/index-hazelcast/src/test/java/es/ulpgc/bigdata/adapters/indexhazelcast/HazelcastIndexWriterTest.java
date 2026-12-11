@@ -135,6 +135,9 @@ class HazelcastIndexWriterTest extends IndexWriterContract<HazelcastIndexWriter>
             List<IndexedBook> books = IntStream.rangeClosed(1, 100)
                     .mapToObj(id -> book(id, "whale", "word" + id)).toList();
             writer.add(new IndexBatch(books));
+            // One backup survives one failure once the backups are in sync. Killing a member while the
+            // just-formed cluster is still migrating partitions did lose postings (7 of 15 rounds).
+            three.awaitSafe();
 
             three.member(2).getLifecycleService().terminate();
 

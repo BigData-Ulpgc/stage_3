@@ -46,7 +46,10 @@ import java.util.concurrent.TimeoutException;
  *
  * <p>Both maps need at least one backup on another machine, so that killing a member loses nothing:
  * Hazelcast's default is one synchronous backup, and with one member per machine it is always on
- * another machine (plan §4.3).
+ * another machine (plan §4.3). That holds once the cluster is safe (every backup in sync, no
+ * migrations): a member that dies while partitions are still moving, for example just after another
+ * member joined or left, can take postings with it. The failure tests kill one member at a time, and
+ * only when the cluster is safe again.
  */
 public final class HazelcastIndexWriter implements IndexWriter {
 

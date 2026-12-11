@@ -90,6 +90,11 @@ Agreed in #2 (comments of 8 and 9 December).
 - A book of the manifest that is missing from `books` is an error (the version is not served).
 - Both maps need at least one backup: losing a partition makes the reader answer 503, never an
   empty result.
+- One backup survives one failure **once the cluster is safe** (all backups in sync). A member
+  killed while partitions are still migrating, for example just after a member joined or left,
+  can lose postings: in a test on a just-formed 3-member cluster, 7 of 15 kills lost some terms.
+  Waiting until the cluster is safe before each kill lost none in 15. The failure tests kill one
+  member at a time, and only when `PartitionService.isClusterSafe()` is true again.
 - The writer is `HazelcastIndexWriter` in index-hazelcast (DR-09). It puts the metadata of the
   batch with `putAll`, and merges the ids into each posting list on the member that owns the term,
   with an entry processor (`AddPostings`) that receives only the terms of its partition. Two

@@ -58,6 +58,25 @@ final class TestCluster implements AutoCloseable {
         return client;
     }
 
+    /**
+     * Waits until every backup is in sync (no migrations): only then can a member die without losing
+     * data with one backup. A cluster that has just formed is still moving partitions for a while.
+     */
+    void awaitSafe() {
+        long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(30);
+        while (!member(0).getPartitionService().isClusterSafe()) {
+            if (System.nanoTime() > deadline) {
+                throw new AssertionError("the cluster did not become safe in 30 s");
+            }
+            try {
+                Thread.sleep(20);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new AssertionError(e);
+            }
+        }
+    }
+
     void clear() {
         member(0).getMap(HazelcastIndexWriter.POSTINGS).clear();
         member(0).getMap(HazelcastIndexWriter.BOOKS).clear();
