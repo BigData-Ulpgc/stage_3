@@ -136,8 +136,9 @@ not the book's fault: otherwise one outage would fail every book in flight.
 - `WORKER_ROLES` says what a worker runs: `ingest`, `index`, `search`, `coordinator`. Any number
   of workers run `ingest` and `index`; they compete for the queues.
 - The jobs that one worker must do at a time take a **leader lease** with a **fencing token**
-  (ADR 0003): `COORDINATOR` (seed, `requeueExpired`, decide when to publish) and `PUBLISHER`
-  (move `CURRENT`, then T10). The token grows on every new holder; a write with an old token is
+  (ADR 0003): `COORDINATOR` (seed, `requeueExpired`) and `PUBLISHER` (at each of its turns,
+  publish every `INDEXED` book: move `CURRENT`, then T10). So the publisher alone decides when to
+  publish. The token grows on every new holder; a write with an old token is
   rejected where it matters (`CURRENT`, ADR 0003 "Who checks the token").
 - `LEADER_LEASE_SECONDS` (default 15); the holder renews every third of it and stops acting as
   soon as a renewal fails.

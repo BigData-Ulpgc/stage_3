@@ -5,8 +5,9 @@
 
 ## Context
 
-Two jobs must be done by one worker at a time: `COORDINATOR` (seeds, requeues expired tasks,
-decides when to publish) and `PUBLISHER` (moves `CURRENT`). Holding a lease is not enough: a
+Two jobs must be done by one worker at a time: `COORDINATOR` (seeds, requeues expired tasks)
+and `PUBLISHER` (at each of its turns publishes every `INDEXED` book and moves `CURRENT`; it alone
+decides when to publish). Holding a lease is not enough: a
 holder can lose it without noticing (a GC pause, a partition) and keep writing. So each
 acquisition gives a **fencing token** that grows, and the store rejects writes with an old one
 (FB-2).
