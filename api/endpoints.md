@@ -145,5 +145,5 @@ Those contracts are documented separately:
 |---|---|---|
 | `book-state`, `ingest-queue`, `index-queue` (consumed by the Indexing writer that holds `index-writer`), `index-events` (`IndexPublished`), lock `index-writer` (`IMap.lock`, not CP), `coordination-meta` | Control, Ingestion, Indexing, Search | [`api/contracts/coordination.md`](contracts/coordination.md) (CF-02) |
 | Datalake by ranges and `<id>._READY` | Ingestion → Indexing, Control | [`api/contracts/datalake-readiness.md`](contracts/datalake-readiness.md) (CF-07) |
-| Collection `books` (metadata) | Indexing → Search | [`api/contracts/index-publication.md`](contracts/index-publication.md) §3 (DR) |
-| `inverted_index`, `index_log`, `index_books`, `index_meta` (`CURRENT`), `index_publications` | Indexing → Search, Control | [`api/contracts/index-publication.md`](contracts/index-publication.md) (DR) |
+| Book metadata (A: `index_segments` and the artifact; B: IMap `books`) | `index` workers → `PUBLISHER` holder, search workers | [`api/contracts/index-publication.md`](contracts/index-publication.md) §3 (DR) |
+| `index_manifests`, `index_meta` (`CURRENT`), `index_segments`, GridFS `index_artifacts` (A), IMap `postings` (B) | `index` workers → `PUBLISHER` holder → search workers | [`api/contracts/index-publication.md`](contracts/index-publication.md) (DR) |
