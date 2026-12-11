@@ -69,7 +69,7 @@ public final class Worker implements AutoCloseable {
 
             NodeIdentity self = new NodeIdentity(config.nodeId(), settings.advertiseHost());
             Javalin app = WorkerHttpServer.create(config.nodeId(), settings.httpThreads(),
-                    books == null ? Optional::empty : books::currentSnapshot);
+                    books == null ? Optional::empty : books::currentSnapshot, settings.requestLog());
             new HealthRoutes(self, List.of(config.rolesAsConfig().split(",")), config.design().name(), clock.instant(),
                     readiness).register(app);
             if (books != null) {

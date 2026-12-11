@@ -110,6 +110,7 @@ Several processes on one computer are only for trying: the assignment asks for s
 | `INDEX_DIR` | `data/index` | A: where the copies of the index are |
 | `INDEX_POLL_MS` | 1000 | How often it looks for a new version |
 | `READY_STALE_GRACE_S` | 30 | How long it may serve an old version and still be ready |
+| `REQUEST_LOG` | `on` | One log line per request, the evidence of the node-by-task matrix (CF-06). `off` for the benchmarks |
 
 ## Tests
 
