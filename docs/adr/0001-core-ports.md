@@ -75,6 +75,11 @@ class MongoDocumentStoreTest extends DocumentStoreContract {
    `LeaseLostException`, `StaleTokenException`, `IndexUnavailableException`. The names of §7.1
    plus the `Exception` suffix, and `StorageUnavailable` for an outage of a store.
 
+10. **`DocumentStore.readyIds()` (CF-08, #34).** The integrity check must know which books have a
+    ready document. Asking `findReady` for each one would download every book; `readyIds()` reads
+    only the ids (`{ready: true}`, projected to `_id` in MongoDB). Added to the contract test and
+    to the in-memory fake.
+
 ## Consequences
 
 - Changing a port after this PR needs a short ADR and a PR with only that change (plan §7.6).

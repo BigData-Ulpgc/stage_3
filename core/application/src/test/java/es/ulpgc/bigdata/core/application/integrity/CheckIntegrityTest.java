@@ -9,6 +9,7 @@ import es.ulpgc.bigdata.core.application.integrity.IntegrityReport.Problem;
 import es.ulpgc.bigdata.core.application.integrity.IntegrityReport.Verdict;
 import es.ulpgc.bigdata.core.application.port.DocumentStore;
 import es.ulpgc.bigdata.core.application.port.IndexPublisher;
+import es.ulpgc.bigdata.core.application.port.WorkCoordinator;
 import es.ulpgc.bigdata.core.domain.book.BookId;
 import es.ulpgc.bigdata.core.domain.book.RawBook;
 import es.ulpgc.bigdata.core.domain.book.StoredBook;
@@ -22,6 +23,9 @@ import es.ulpgc.bigdata.core.domain.task.Claim;
 import es.ulpgc.bigdata.core.domain.task.Stage;
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
@@ -122,11 +126,40 @@ class CheckIntegrityTest {
     }
 
     @Test
-    void aBookInTheIndexThatTheClusterNeverIndexedIsBroken() {
+    void aBookInTheIndexThatTheClusterDoesNotKnowIsBroken() {
+        index.publish(Set.of(new BookId(4)), TOKEN);
+
+        IntegrityReport report = integrity.check(Optional.empty(), 0);
+
+        assertEquals(Verdict.BROKEN, report.verdict());
+        assertEquals(List.of(problem(Kind.IN_INDEX_WITHOUT_STATE, 4)), report.problems());
+    }
+
+    /** After the cluster lost its state (CF-10): seeded again, while CURRENT still serves the book. */
+    @Test
+    void aBookInTheIndexThatIsBeingProcessedAgainIsSettling() {
         coordinator.seed(List.of(new BookId(4)));
         index.publish(Set.of(new BookId(4)), TOKEN);
 
-        assertEquals(List.of(problem(Kind.IN_INDEX_WITHOUT_STATE, 4)), integrity.check(Optional.empty(), 0).problems());
+        IntegrityReport report = integrity.check(Optional.empty(), 0);
+
+        assertEquals(Verdict.SETTLING, report.verdict());
+        assertEquals(List.of(problem(Kind.REPROCESSING, 4)), report.problems());
+    }
+
+    /** A claim that expires while the states are read one by one: the book goes from INGESTING back to PENDING. */
+    @Test
+    void aBookThatMovesBackDuringTheCheckIsNotLost() {
+        BookId book = new BookId(7);
+        coordinator.seed(List.of(book));
+        claim(Stage.INGESTION);
+        CheckIntegrity racing = new CheckIntegrity(movingBackBefore(BookState.INGESTING), documents, index, clock);
+
+        IntegrityReport report = racing.check(Optional.of(List.of(book)), 0);
+
+        assertEquals(Verdict.SETTLING, report.verdict(), report.problems().toString());
+        assertEquals(List.of(), report.problems());
+        assertEquals(1, report.books().get(BookState.PENDING));
     }
 
     @Test
@@ -183,6 +216,26 @@ class CheckIntegrityTest {
     }
 
     // ---------------------------------------------------------------- the pipeline, by hand
+
+    /**
+     * The coordinator, but just before {@code idsIn(state)} the claims expire and go back to their
+     * queue: what a dead worker causes in the middle of a check.
+     */
+    private WorkCoordinator movingBackBefore(BookState state) {
+        InvocationHandler handler = (proxy, method, args) -> {
+            if (method.getName().equals("idsIn") && args[0] == state) {
+                clock.advance(Duration.ofMinutes(5));
+                coordinator.requeueExpired();
+            }
+            try {
+                return method.invoke(coordinator, args);
+            } catch (InvocationTargetException e) {
+                throw e.getCause();
+            }
+        };
+        return (WorkCoordinator) Proxy.newProxyInstance(WorkCoordinator.class.getClassLoader(),
+                new Class<?>[] {WorkCoordinator.class}, handler);
+    }
 
     private void download(BookId book) {
         coordinator.seed(List.of(book));

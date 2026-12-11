@@ -42,7 +42,8 @@ public record IntegrityReport(Instant checkedAt, Verdict verdict, Optional<Strin
         CORRUPT_CONTENT(true, "the stored content does not match its sha256"),
         CORRUPT_MANIFEST(true, "the manifest of CURRENT does not match its books_digest"),
         MISSING_FROM_INDEX(true, "PUBLISHED, but not in the version CURRENT points to"),
-        IN_INDEX_WITHOUT_STATE(true, "in the version CURRENT points to, but neither INDEXED nor PUBLISHED"),
+        IN_INDEX_WITHOUT_STATE(true, "in the version CURRENT points to, but the cluster does not know it, or it FAILED"),
+        REPROCESSING(false, "in the version CURRENT points to, and being processed again: the index still serves it"),
         NOT_MARKED_YET(false, "in the version CURRENT points to, still INDEXED: the publisher marks it next");
 
         private final boolean broken;
