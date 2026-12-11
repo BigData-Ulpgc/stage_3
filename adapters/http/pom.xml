@@ -39,5 +39,11 @@
             <type>test-jar</type>
             <scope>test</scope>
         </dependency>
+        <!-- Only to read the request log in RequestLogTest: the worker chooses the backend. -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 </project>
