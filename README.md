@@ -11,7 +11,7 @@ two machines, and the comparison of two designs:
 | How a search reads it | From its own memory | The terms are looked up on the members that have them |
 | How a new version arrives | Each worker downloads it and checks it before using it | It is in the shared maps; each worker changes the books it accepts |
 
-**Video:** _pending (DP-12)_ · **Report:** _pending (DR-11)_
+**Video:** _pending (DP-12)_ · **Report:** [`docs/report/stage3/Stage3_BigData-Ulpgc.pdf`](docs/report/stage3/Stage3_BigData-Ulpgc.pdf)
 
 | I want to... | Go to |
 |---|---|

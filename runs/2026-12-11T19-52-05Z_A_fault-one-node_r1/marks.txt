@@ -1,0 +1,2 @@
+2026-12-11T19:52:35.720Z fault b2 worker kill for 60s
+2026-12-11T19:53:35.847Z restored b2 worker after kill

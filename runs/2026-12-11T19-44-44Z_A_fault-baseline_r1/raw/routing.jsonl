@@ -1,0 +1,10 @@
+{"t": "2026-12-11T19:44:44.171+00:00", "event": "pool", "instance": "search-frontend-1", "change": "in", "after_health_s": null}
+{"t": "2026-12-11T19:44:44.171+00:00", "event": "pool", "instance": "search-frontend-2", "change": "in", "after_health_s": null}
+{"t": "2026-12-11T19:44:44.171+00:00", "event": "health", "instance": "search-frontend-1", "from": "absent", "to": "passing"}
+{"t": "2026-12-11T19:44:44.171+00:00", "event": "health", "instance": "search-frontend-2", "from": "absent", "to": "passing"}
+{"t": "2026-12-11T19:44:44.183+00:00", "event": "request", "outcome": "200 v10", "served_by": "frontend-1", "request_id": "trace-000001"}
+{"t": "2026-12-11T19:45:30.426+00:00", "event": "request", "outcome": "200 v11", "served_by": "frontend-1", "request_id": "trace-000455"}
+{"t": "2026-12-11T19:45:30.527+00:00", "event": "request", "outcome": "200 v10", "served_by": "frontend-2", "request_id": "trace-000456"}
+{"t": "2026-12-11T19:45:30.628+00:00", "event": "request", "outcome": "200 v11", "served_by": "frontend-1", "request_id": "trace-000457"}
+{"t": "2026-12-11T19:45:30.730+00:00", "event": "request", "outcome": "200 v10", "served_by": "frontend-2", "request_id": "trace-000458"}
+{"t": "2026-12-11T19:45:30.831+00:00", "event": "request", "outcome": "200 v11", "served_by": "frontend-1", "request_id": "trace-000459"}

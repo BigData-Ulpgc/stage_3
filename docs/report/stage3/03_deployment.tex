@@ -1,0 +1,179 @@
+\section{Deployment and coordination}
+\label{sec:deployment}
+
+\subsection{Machines, processes and threads}
+\label{sec:machines}
+
+The laboratory deployment used four computers, two for the back end and two for the front end. Figures~\ref{fig:design-a}
+and~\ref{fig:design-b} show both designs on them. Only design~A was started on these machines.
+
+\begin{table}[!htb]
+\centering\small
+\caption{Physical hosts of the laboratory and what each one ran (design A, 11 December 2026).}
+\label{tab:hosts}
+\begin{tabularx}{\linewidth}{@{}L{3.2cm}YYYY@{}}
+\toprule
+ & Backend 1 & Backend 2 & Frontend 1 & Frontend 2 \\
+\midrule
+Host & \code{pc-1421} & \code{pc-1420} & \code{pc-1418} & \code{pc-1425} \\
+Address & 10.22.146.85 & 10.22.146.84 & 10.22.146.82 & 10.22.146.89 \\
+Worker identity & \code{backend-1} & \code{backend-2} & \code{frontend-1} & \code{frontend-2} \\
+Worker roles & ingest, index, coordinator & ingest, index, coordinator & search & search \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Supporting infrastructure}} \\
+MongoDB \code{rs0} & primary & secondary & secondary & --- \\
+Hazelcast member & yes & yes & yes & yes \\
+Consul & --- & --- & yes & --- \\
+nginx & --- & --- & main & second \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Process replicas:} one worker process per machine, so each service has two instances on two physical computers. In the simulated scaling
+  runs, search had one to four.
+\item \textbf{Threads inside a worker} are a different number: 64 HTTP threads, and 2 ingestion and 2 indexing threads by default.
+\item \textbf{Data replicas:} every MongoDB document has three copies, and every Hazelcast entry has two on different machines.
+\item \textbf{Why MongoDB and Hazelcast also use the front end:} with two members, losing one machine would leave no majority.
+\end{itemize}
+
+\input{fig_designs}
+
+\subsection{How workers find and own work}
+
+The life of a book is a state machine in a Hazelcast map, \code{book-state}. Two queues, \code{ingest-queue} and \code{index-queue}, hold the books
+waiting for each stage.
+
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\ttfamily, st/.style={draw=muted,rounded corners=2pt,inner sep=4pt,fill=codebg},
+  arr/.style={-{Stealth[length=4pt]},muted}, lab/.style={font=\scriptsize\rmfamily,text=muted}, node distance=6.5mm]
+\node[st] (p) {PENDING}; \node[st,right=of p] (i) {INGESTING}; \node[st,right=of i] (d) {DOWNLOADED};
+\node[st,right=of d] (x) {INDEXING}; \node[st,right=of x] (n) {INDEXED}; \node[st,right=of n] (u) {PUBLISHED};
+\draw[arr] (p)--(i); \draw[arr] (i)--(d); \draw[arr] (d)--(x); \draw[arr] (x)--(n); \draw[arr] (n)--(u);
+\draw[arr,dashed] (i.south) to[bend left=35] node[lab,below]{lease expired or transient error} (p.south);
+\draw[arr,dashed] (x.south) to[bend left=35] node[lab,below]{lease expired or transient error} (d.south);
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+\item \textbf{Find.} The holder of the \code{COORDINATOR} lease seeds the books. A worker with the role \code{ingest} or \code{index} takes the next
+  one from its queue.
+\item \textbf{Claim.} The claim takes the id from the queue and writes the owner, a new task identifier and a lease, all in one transaction. A book that is no
+  longer waiting for that stage is dropped, so two crawlers do not download the same book.
+\item \textbf{Report.} A state is written only after its evidence is durable: \code{DOWNLOADED} when the book is in MongoDB, \code{INDEXED} when
+  its terms are written, and \code{PUBLISHED} when the current version contains it. An indexer therefore only receives documents that are ready.
+\item \textbf{Resume.} A worker that dies keeps its claims until the lease expires. The coordinator checks every 10~s and puts those books back in
+  their queue. Every write can be repeated without harm, so redoing a book is safe. After three failed attempts a book becomes \code{FAILED}. An
+  outage of a store does not count as an attempt.
+\end{itemize}
+
+A worker that receives a new role needs no files copied by hand. Documents, book states and the published version are all in MongoDB and Hazelcast, and
+a search worker of design~A downloads the current version when it starts.
+
+\subsection{Publishing a version, and when a search can see it}
+\label{sec:publication}
+
+\textbf{The visibility rule is the same in both designs: a book is visible if and only if it is in the manifest that \code{CURRENT} points to.}
+
+A manifest is the sorted list of the books of a version and its sha256. It is inserted once and never modified. Every 10~s the holder
+of the \code{PUBLISHER} lease takes the \code{INDEXED} books, writes the next manifest and moves \code{CURRENT} with one compare-and-set that
+carries its fencing token. A publisher that lost its lease without noticing has an older token, and MongoDB rejects its write.
+
+\begin{itemize}
+\item \textbf{Design A.} Before inserting the manifest, the publisher builds the file of the version from the indexed books and uploads it to GridFS. Each
+  search worker looks at \code{CURRENT} every second, downloads the file, checks its size and sha256, and replaces its copy in one step.
+\item \textbf{Design B.} The posting lists are already in the maps and may contain books that are not published yet. A search discards every book
+  that is not in its manifest.
+\end{itemize}
+
+Each worker changes version by itself, so for a moment two workers can serve different versions. Every answer says which one it used, in the
+headers \code{X-Index-Version} and \code{X-Snapshot-Digest}. Section~\ref{sec:fault} measures that moment.
+
+\subsection{Discovery, readiness and routing}
+\label{sec:routing}
+
+A search worker registers itself in Consul when it starts. Consul asks \code{GET /health/ready} every 2~s. The answer is 200 only if the worker
+\emph{can serve the published version}: it has loaded the current one, or it has kept the previous one for less than 30~s while it loads the
+new one. In design~B it also needs a majority of Hazelcast members and no lost partition. When the set of ready workers changes, consul-template
+rewrites the nginx configuration and reloads it.
+
+\begin{tabularx}{\linewidth}{@{}L{4.3cm}L{4.2cm}Y@{}}
+\toprule
+Public route (nginx, port 8080) & Internal route (worker, 7070) & Purpose \\
+\midrule
+\code{GET /api/search} & \code{GET /search} & Keyword search, with filters and pages \\
+\code{GET /api/books/\{id\}} & \code{GET /books/\{id\}} & Metadata of one book \\
+\code{GET /api/search/filters} & \code{GET /search/filters} & Languages and years available \\
+--- & \code{GET /health/live}, \code{/health/ready} & Checks of Consul \\
+--- & \code{/ops/jobs}, \code{/ops/integrity} & Seeding and integrity check \\
+\bottomrule
+\end{tabularx}
+
+nginx removes the prefix \code{/api} and forwards nothing else, so health and operations cannot be reached from outside. It chooses the worker with
+the fewest open connections. If a worker does not answer, it tries another one, which is safe because every public route only reads. The one extra route of
+the gateway, \code{/gateway/pool}, shows the pool that nginx is really using. The routing trace reads it.
+
+\subsection{Node-by-task matrix}
+\label{sec:matrix}
+
+Every worker writes one log line per finished task with its node, book and task identifier. \code{evidence/build-matrix.py} builds the matrix from
+those logs.
+
+\begin{table}[!htb]
+\centering\small
+\caption{Work done by each application worker. Laboratory: 200 books of design A, 4 physical machines.}
+\label{tab:matrix-lab}
+\begin{tabularx}{\linewidth}{@{}L{2.6cm}RRRL{4.9cm}@{}}
+\toprule
+Worker & Ingested & Indexed & Searches & Leader roles \\
+\midrule
+\code{backend-1} & 123 & 136 & --- & Coordinator; published v1 to v7 \\
+\code{backend-2} & 77 & 64 & --- & --- \\
+\code{frontend-1} & --- & --- & 674 & --- \\
+\code{frontend-2} & --- & --- & 180 & --- \\
+\midrule
+Total & 200 & 200 & 854 & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+In the laboratory each machine kept one kind of work. In the simulation we restarted both backends with \code{search} added to their roles, with the
+same program and only a different \code{-{}-roles} argument. Table~\ref{tab:matrix-ids} links each cell to one operation.
+
+\begin{table}[!htb]
+\centering\small
+\caption{One executed operation per worker and task (simulated laboratory). Files in \code{runs/<run ID>/}.}
+\label{tab:matrix-ids}
+\begin{tabularx}{\linewidth}{@{}L{2cm}YYY@{}}
+\toprule
+Worker & Ingestion & Indexing & Search \\
+\midrule
+\code{backend-1} & book 2004011, task \code{da5a5ea7} (run F0) & book 2004009, task \code{4249807d} (run F0) & 233,449 answers with 64 clients (run S4-1) \\
+\code{backend-2} & book 2004008, task \code{c6f18427} (run F0) & book 2004011, task \code{d8e13f40} (run F0) & 233,132 answers with 64 clients (run S4-1) \\
+\code{frontend-1} & \textbf{not shown} & \textbf{not shown} & request \code{trace-000001} (run F0) \\
+\code{frontend-2} & \textbf{not shown} & \textbf{not shown} & request \code{trace-000003} (run F0) \\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+\begin{minipage}{\linewidth}\footnotesize Task identifiers are shortened to their first 8 digits. The short run names are those of Appendix~\ref{sec:runs}. The load
+generator does not record request identifiers, only the time, client and worker of each answer.\end{minipage}
+\end{table}
+
+\textbf{Two of the four workers executed the three tasks.} The frontends can take any role with the same program, but we did not run them as
+crawlers or indexers, so we do not claim it as demonstrated.
+
+\subsection{What the cluster still depends on}
+
+\begin{tabularx}{\linewidth}{@{}L{3.4cm}Y@{}}
+\toprule
+Component & If it is lost \\
+\midrule
+Main nginx & Clients must use the address of the second one. There is no shared address \\
+Consul (one server) & nginx keeps the last pool it knew; changes are not seen until it is back \\
+MongoDB majority (2 of 3) & Nothing new is ingested, indexed or published. Searches continue with the version already loaded \\
+Hazelcast majority (3 of 4) & Ingestion and indexing stop. In A searches continue; in B there is no search \\
+\bottomrule
+\end{tabularx}
+
+This table is the expected behaviour that follows from the design. Section~\ref{sec:fault} says which part of it was tested.

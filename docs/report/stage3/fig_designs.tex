@@ -1,0 +1,60 @@
+% Both designs on the four machines.
+% \machine{id}{x}{title}{worker box style}{worker text}{member box style}{member text}
+\tikzset{
+  box/.style={draw=muted,rounded corners=2pt,fill=white,align=center,font=\scriptsize,text width=3.05cm,minimum height=6mm,inner sep=2pt},
+  idx/.style={box,fill=indexfill,draw=accent},
+  host/.style={draw=rule,fill=codebg,rounded corners=3pt,inner sep=4pt},
+  htitle/.style={font=\footnotesize\bfseries,text=ink},
+  flow/.style={-{Stealth[length=5pt]},muted,semithick},
+  both/.style={{Stealth[length=5pt]}-{Stealth[length=5pt]},accent,semithick},
+  flabel/.style={font=\scriptsize,text=muted,fill=white,inner sep=2pt},
+}
+\newcommand{\machine}[7]{%
+  \node[htitle] (t#1) at (#2,0) {#3};
+  \node[#4,anchor=north] (w#1) at (#2,-0.35) {#5};
+  \node[#6,anchor=north] (h#1) at (#2,-1.85) {#7};}
+\newcommand{\gateways}{%
+  \node[box] (n1) at (8.2,1.15) {nginx + Consul}; \node[box] (n2) at (12.3,1.15) {nginx (second)};
+  \node[box] (db1) at (0,-3.15) {MongoDB}; \node[box] (db2) at (4.1,-3.15) {MongoDB}; \node[box] (df1) at (8.2,-3.15) {MongoDB};
+  \coordinate (df2) at (12.3,-3.48);
+  \begin{scope}[on background layer]
+  \node[host,fit=(tb1)(wb1)(db1)] {}; \node[host,fit=(tb2)(wb2)(db2)] {};
+  \node[host,fit=(n1)(wf1)(df1)] {}; \node[host,fit=(n2)(wf2)(df2)] {};
+  \end{scope}
+  \node[font=\scriptsize] (cl) at (4.1,1.15) {clients}; \draw[flow] (cl)--(n1);
+  \draw[flow] (n1.south) -- ++(0,-2mm) -| ([xshift=-13.5mm]wf1.north);
+  \draw[flow] (n1.south) -- ++(0,-2mm) -| ([xshift=-13.5mm]wf2.north);}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\machine{b1}{0}{Backend 1}{box}{worker: ingest,\\index, coordinator}{box}{Hazelcast member}
+\machine{b2}{4.1}{Backend 2}{box}{worker: ingest,\\index, coordinator}{box}{Hazelcast member}
+\machine{f1}{8.2}{Frontend 1}{idx}{worker: search\\\textbf{the whole index}}{box}{Hazelcast member}
+\machine{f2}{12.3}{Frontend 2}{idx}{worker: search\\\textbf{the whole index}}{box}{Hazelcast member}
+\gateways
+\draw[flow,accent] (db1.south) -- ++(0,-5mm) coordinate (low) -- (low -| 10.25,0) |- ([yshift=-1mm]wf2.west);
+\draw[flow,accent] (low -| 10.25,0) |- ([yshift=-1mm]wf1.east);
+\node[flabel,text=accent] at (5.2,-3.98) {one immutable file per version: each search worker downloads it and checks it};
+\end{tikzpicture}
+\caption{Design A. Each search worker has the whole index (blue) and answers a query from its own memory.}
+\label{fig:design-a}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\machine{b1}{0}{Backend 1}{box}{worker: ingest,\\index, coordinator}{idx}{Hazelcast member\\\textbf{part of the index}}
+\machine{b2}{4.1}{Backend 2}{box}{worker: ingest,\\index, coordinator}{idx}{Hazelcast member\\\textbf{part of the index}}
+\machine{f1}{8.2}{Frontend 1}{box}{worker: search\\metadata, manifest}{idx}{Hazelcast member\\\textbf{part of the index}}
+\machine{f2}{12.3}{Frontend 2}{box}{worker: search\\metadata, manifest}{idx}{Hazelcast member\\\textbf{part of the index}}
+\gateways
+\draw[flow,accent] ([xshift=-6mm]wb1.south)--([xshift=-6mm]hb1.north); \draw[flow,accent] ([xshift=6mm]wb1.south)--([xshift=-8mm]hb2.north);
+\draw[flow,accent] ([xshift=6mm]wb2.south)--([xshift=6mm]hb2.north);
+\draw[both] ([xshift=-6mm]wf1.south)--([xshift=-2mm]hb2.north east); \draw[both] (wf1.south)--(hf1.north); \draw[both] ([xshift=6mm]wf1.south)--([xshift=-8mm]hf2.north);
+\draw[both] ([xshift=6mm]wf2.south)--([xshift=6mm]hf2.north);
+\end{tikzpicture}
+\caption{Design B, implemented but not deployed. The index (blue) is split by term among the four members, with a backup of each part on another
+machine. Indexers merge posting lists on the owner of each term, and a query reads them there. Not all the arrows between machines are drawn.}
+\label{fig:design-b}
+\end{figure}

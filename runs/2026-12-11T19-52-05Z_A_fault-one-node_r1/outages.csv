@@ -1,0 +1,10 @@
+from,to,seconds,requests,what,phase
+19:52:54.083,19:52:54.133,0.05,1,1 stale,fault b2 worker kill for 60s
+19:52:54.183,19:52:54.233,0.05,1,1 stale,fault b2 worker kill for 60s
+19:52:54.283,19:52:54.333,0.05,1,1 stale,fault b2 worker kill for 60s
+19:52:54.383,19:52:54.433,0.05,1,1 stale,fault b2 worker kill for 60s
+19:53:25.983,19:53:26.033,0.05,1,1 stale,fault b2 worker kill for 60s
+19:53:26.083,19:53:26.133,0.05,1,1 stale,fault b2 worker kill for 60s
+19:53:26.183,19:53:26.233,0.05,1,1 stale,fault b2 worker kill for 60s
+19:53:26.283,19:53:26.333,0.05,1,1 stale,fault b2 worker kill for 60s
+19:53:26.383,19:53:26.433,0.05,1,1 stale,fault b2 worker kill for 60s

@@ -1,0 +1,14 @@
+experiment,component,design,scope,hosts,instances,client_concurrency,threads,dataset_size,repetition,run_id,metric,value,unit
+fault-baseline,search,A,baseline,,2,,,,1,2026-12-11T19-44-44Z_A_fault-baseline_r1,throughput,19.934,req/s
+fault-baseline,search,A,baseline,,2,,,,1,2026-12-11T19-44-44Z_A_fault-baseline_r1,latency_mean,2.046,ms
+fault-baseline,search,A,baseline,,2,,,,1,2026-12-11T19-44-44Z_A_fault-baseline_r1,latency_p50,1.789,ms
+fault-baseline,search,A,baseline,,2,,,,1,2026-12-11T19-44-44Z_A_fault-baseline_r1,latency_p95,3.761,ms
+fault-baseline,search,A,baseline,,2,,,,1,2026-12-11T19-44-44Z_A_fault-baseline_r1,latency_p99,4.787,ms
+fault-baseline,search,A,baseline,,2,,,,1,2026-12-11T19-44-44Z_A_fault-baseline_r1,latency_max,31.636,ms
+fault-baseline,search,A,baseline,,2,,,,1,2026-12-11T19-44-44Z_A_fault-baseline_r1,ok,4186,requests
+fault-baseline,search,A,baseline,,2,,,,1,2026-12-11T19-44-44Z_A_fault-baseline_r1,wrong,0,requests
+fault-baseline,search,A,baseline,,2,,,,1,2026-12-11T19-44-44Z_A_fault-baseline_r1,stale,6,requests
+fault-baseline,search,A,baseline,,2,,,,1,2026-12-11T19-44-44Z_A_fault-baseline_r1,http_error,0,requests
+fault-baseline,search,A,baseline,,2,,,,1,2026-12-11T19-44-44Z_A_fault-baseline_r1,timeout,0,requests
+fault-baseline,search,A,baseline,,2,,,,1,2026-12-11T19-44-44Z_A_fault-baseline_r1,connection_error,0,requests
+fault-baseline,search,A,baseline,,2,,,,1,2026-12-11T19-44-44Z_A_fault-baseline_r1,not_sent,0,requests
