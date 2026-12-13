@@ -10,6 +10,7 @@ from pathlib import Path
 
 import analyze_watch
 import compare_phases
+import run_watch
 import runs
 
 
@@ -47,6 +48,26 @@ class Outages(unittest.TestCase):
     def test_phases_split_by_the_time_of_sending(self):
         p = analyze_watch.phases([row(t) for t in range(10)], [(0, "baseline"), (4, "fault"), (7, "restored")])
         self.assertEqual([4, 3, 3], [len(x[3]) for x in p])
+
+
+class MarksFile(unittest.TestCase):
+    def test_the_marks_of_an_earlier_run_do_not_count(self):
+        with tempfile.TemporaryDirectory() as d:
+            marks = Path(d) / "marks.txt"
+            marks.write_text("2026-12-11T10:00:00Z fault b1\n")
+            follower = run_watch.Follower(marks)
+            self.assertEqual([], follower.new())
+            with marks.open("a") as f:
+                f.write("2026-12-11T11:00:00Z fault b2\n")
+            self.assertEqual(["2026-12-11T11:00:00Z fault b2"], follower.new())
+            self.assertEqual([], follower.new())
+
+    def test_the_file_may_appear_later_or_not_be_given(self):
+        with tempfile.TemporaryDirectory() as d:
+            follower = run_watch.Follower(Path(d) / "marks.txt")
+            (Path(d) / "marks.txt").write_text("fault b1\n")
+            self.assertEqual(["fault b1"], follower.new())
+        self.assertEqual([], run_watch.Follower(None).new())
 
 
 class AWholeRun(unittest.TestCase):

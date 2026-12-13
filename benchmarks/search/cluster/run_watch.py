@@ -12,7 +12,8 @@ press Enter: the line is saved with its time, and starts a new PHASE of the resu
     end                               <- finishes, and prints the summary
 
 Scripts can do the same: --marks <file> follows a file where each line is "<ISO time> <text>" or
-just text (CF-08's injector can write to it), and --seconds ends by itself. Leave 30 s or more
+just text (CF-08's injector can write to it), and --seconds ends by itself. Only the lines added
+during the run count: the file may have those of earlier runs. Leave 30 s or more
 before the first mark: that phase, "baseline", is the reference. Everything goes to runs/<run_id>/.
 """
 import argparse
@@ -26,6 +27,22 @@ from pathlib import Path
 
 import analyze_watch
 import runs as r
+
+
+class Follower:
+    """The lines added to a file from now on. It may not exist yet."""
+
+    def __init__(self, path):
+        self.path = path
+        self.read = len(self.lines())
+
+    def lines(self):
+        return self.path.read_text().splitlines() if self.path and self.path.exists() else []
+
+    def new(self):
+        lines = self.lines()
+        fresh, self.read = lines[self.read:], len(lines)
+        return fresh
 
 
 def main():
@@ -54,7 +71,7 @@ def main():
                                  rate=a.rate, note=a.note)
     r.save(folder, manifest)
     raw = folder / "raw"
-    marks = [(r.now(), "baseline")]
+    marks, follower = [(r.now(), "baseline")], Follower(a.marks)
     children = [subprocess.Popen(r.java("watch", url=a.url, queries=a.queries, rate=a.rate, expected=a.expected,
                                         out=raw / "requests.csv"), start_new_session=True)]
     if a.consul:
@@ -69,7 +86,7 @@ def main():
         marks.append((at or r.now(), text))
         print(f"  {marks[-1][0]:%H:%M:%S} UTC  {text}", flush=True)
 
-    read, ending, started, keyboard = 0, False, time.monotonic(), True
+    ending, started, keyboard = False, time.monotonic(), True
     try:
         while not ending and (a.seconds is None or time.monotonic() - started < a.seconds):
             if children[0].poll() is not None:
@@ -85,16 +102,13 @@ def main():
                     mark(line)
             elif not keyboard:
                 time.sleep(0.2)
-            if a.marks and a.marks.exists():
-                lines = a.marks.read_text().splitlines()
-                for line in lines[read:]:
-                    time_text, _, rest = line.partition(" ")
-                    try:
-                        mark(rest, r.when(time_text))
-                    except ValueError:
-                        if line.strip():
-                            mark(line.strip())
-                read = len(lines)
+            for line in follower.new():
+                time_text, _, rest = line.partition(" ")
+                try:
+                    mark(rest, r.when(time_text))
+                except ValueError:
+                    if line.strip():
+                        mark(line.strip())
     except KeyboardInterrupt:
         pass
     for child in children:

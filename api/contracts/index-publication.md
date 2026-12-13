@@ -2,7 +2,7 @@
 
 **Owner:** Daniel Rodríguez. **Writers:** the workers with the `index` role (posting lists) and the
 holder of the `PUBLISHER` lease (versions). **Readers:** the workers with the `search` role, and
-the `/ops/index/*` routes of every worker (`worker-openapi.yaml`). **Implemented by:**
+the integrity check (`GET /ops/integrity`). **Implemented by:**
 `core/application` (`IndexFromQueue`, `PublishVersion`, `SnapshotRefresher`), `adapters/index-local`
 (`MongoSegmentWriter`, `GridFsVersionArtifacts`, `MongoIndexPublisher`),
 `adapters/index-hazelcast` (`HazelcastIndexWriter`), `adapters/search-local` and
@@ -43,8 +43,8 @@ the leases and their fencing tokens are in [ADR 0003](../../docs/adr/0003-leader
 
 | Structure | Store | One entry | Written by | Read by | Design |
 |---|---|---|---|---|---|
-| `index_manifests` | MongoDB | per version: its manifest (§6) | the `PUBLISHER` holder, insert-only | search workers, `/ops/index/*` | A and B |
-| `index_meta` | MongoDB | only `CURRENT` (§6) | the `PUBLISHER` holder, compare-and-set | search workers, `/ops/index/*` | A and B |
+| `index_manifests` | MongoDB | per version: its manifest (§6) | the `PUBLISHER` holder, insert-only | search workers, `/ops/integrity` | A and B |
+| `index_meta` | MongoDB | only `CURRENT` (§6) | the `PUBLISHER` holder, compare-and-set | search workers, `/ops/integrity` | A and B |
 | `index_segments` | MongoDB | per indexed book: metadata and terms (§5) | `index` workers, upsert | the `PUBLISHER` holder | A |
 | `index_artifacts` (GridFS) | MongoDB | per version: the complete copy of the index (§4) | the `PUBLISHER` holder | search workers (download) | A |
 | `postings` | Hazelcast IMap | per term: its posting list (§4) | `index` workers, entry processor | search workers (on the owner member) | B |
