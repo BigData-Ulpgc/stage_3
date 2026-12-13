@@ -138,7 +138,7 @@ Time & Event & Source \\
 19:52:54 & Searches start to see version 12, with the 981 books & \code{requests.csv.gz} \\
 19:53:12 & The coordinator has requeued the 19, and \code{backend-1} has already indexed them & \code{integrity.jsonl}, \code{backend-1.log} \\
 19:53:26 & Searches start to see version 13, with the last 19 & \code{requests.csv.gz} \\
-\textbf{19:53:28} & \textbf{Integrity \code{OK}: 5,100 books published}, 52 s after the fault & \code{integrity.jsonl} \\
+\textbf{19:53:28} & \textbf{Integrity \code{OK}: 5,100 books published}, 52 s after the worker was killed & \code{integrity.jsonl} \\
 19:53:35.8 & Worker of backend 2 restored & \code{marks.txt} \\
 \bottomrule
 \end{tabularx}
@@ -161,7 +161,7 @@ p95 from second 30 to 90 & 3.6 ms & 4.0 ms \\
 \multicolumn{3}{@{}l}{\emph{Data}} \\
 Books before and after & 3,100 and 4,100 & 4,100 and 5,100 \\
 Failed or missing books at the end & 0 & 0 \\
-Time until integrity was \code{OK} again & 16 s & 55 s \\
+From the first \code{SETTLING} check to \code{OK} & 16 s & 55 s (52 s from the kill) \\
 Batch ingested by \code{backend-1} and \code{backend-2} & 503 and 497 & 759 and 241 \\
 Batch indexed by \code{backend-1} and \code{backend-2} & 490 and 510 & 776 and 224 \\
 \bottomrule
