@@ -51,18 +51,12 @@ Served by every worker (they read and change the shared state), only inside the 
 
 | Route (worker) | Consumers | Purpose | Completion | Owner |
 |---|---|---|---|---|
-| `GET /ops/node` | matrix script, operators | This worker: host, roles, threads, leases it holds, current claims | done (read-only) | Daniel P. (with CF-06) |
 | `POST /ops/jobs` | operators, benchmarks (DR-10), validation | Seed books (`{"book_ids": [...]}`) | accepted (202): follow it with `GET /ops/jobs` | Carlos (route: Daniel R.) |
 | `GET /ops/jobs?books=` | indexing and freshness benchmarks (DR-10) | The books named, counted by state (`UNKNOWN`: never seen); reads only those books | done (read-only) | Daniel R. |
-| `GET /ops/pipeline` | operators, benchmarks, chaos | Books per state, queue lengths, lease holders and tokens, current version | done (read-only) | Carlos |
-| `GET /ops/tasks/{book_id}` | matrix script, integrity check | State of a book and every attempt (task id, stage, node, outcome) | done (read-only) | Carlos |
-| `POST /ops/retry-failed` | operators | FAILED books back to the queue of the stage that failed | accepted (202) | Carlos |
-| `GET /ops/index` | operators, freshness benchmark | The manifest `CURRENT` points to | done (read-only) | Daniel R. |
-| `GET /ops/index/versions/{version}` | integrity check | One published manifest and its book ids | done (read-only) | Daniel R. |
 | `GET /ops/integrity` | failure tests (CF-09) | Integrity check: lost books, documents and checksums, CURRENT against the book states; 503 when a store does not answer | done (read-only) | Carlos |
 
-The `/ops` routes are the proposal of DP-01: their owners confirm or change them in the review of
-this PR, and later changes follow plan §7.6 (OpenAPI and `http/` in the same PR).
+The node-by-task matrix does not need a route: `evidence/build-matrix.py` builds it from the logs of the
+workers. A change to these routes goes with its OpenAPI in the same PR (plan §7.6).
 
 ## Interactions that are not HTTP
 
