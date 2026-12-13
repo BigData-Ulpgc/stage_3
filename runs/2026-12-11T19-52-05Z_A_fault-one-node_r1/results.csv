@@ -1,0 +1,40 @@
+experiment,component,design,scope,hosts,instances,client_concurrency,threads,dataset_size,repetition,run_id,metric,value,unit
+fault-one-node,search,A,baseline,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,throughput,19.718,req/s
+fault-one-node,search,A,baseline,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,latency_mean,1.589,ms
+fault-one-node,search,A,baseline,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,latency_p50,1.404,ms
+fault-one-node,search,A,baseline,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,latency_p95,2.492,ms
+fault-one-node,search,A,baseline,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,latency_p99,3.922,ms
+fault-one-node,search,A,baseline,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,latency_max,29.453,ms
+fault-one-node,search,A,baseline,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,ok,592,requests
+fault-one-node,search,A,baseline,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,wrong,0,requests
+fault-one-node,search,A,baseline,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,stale,0,requests
+fault-one-node,search,A,baseline,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,http_error,0,requests
+fault-one-node,search,A,baseline,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,timeout,0,requests
+fault-one-node,search,A,baseline,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,connection_error,0,requests
+fault-one-node,search,A,baseline,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,not_sent,0,requests
+fault-one-node,search,A,fault b2 worker kill for 60s,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,throughput,19.858,req/s
+fault-one-node,search,A,fault b2 worker kill for 60s,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,latency_mean,1.995,ms
+fault-one-node,search,A,fault b2 worker kill for 60s,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,latency_p50,1.479,ms
+fault-one-node,search,A,fault b2 worker kill for 60s,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,latency_p95,3.967,ms
+fault-one-node,search,A,fault b2 worker kill for 60s,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,latency_p99,5.753,ms
+fault-one-node,search,A,fault b2 worker kill for 60s,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,latency_max,28.996,ms
+fault-one-node,search,A,fault b2 worker kill for 60s,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,ok,1194,requests
+fault-one-node,search,A,fault b2 worker kill for 60s,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,wrong,0,requests
+fault-one-node,search,A,fault b2 worker kill for 60s,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,stale,9,requests
+fault-one-node,search,A,fault b2 worker kill for 60s,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,http_error,0,requests
+fault-one-node,search,A,fault b2 worker kill for 60s,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,timeout,0,requests
+fault-one-node,search,A,fault b2 worker kill for 60s,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,connection_error,0,requests
+fault-one-node,search,A,fault b2 worker kill for 60s,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,not_sent,0,requests
+fault-one-node,search,A,restored b2 worker after kill,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,throughput,20.002,req/s
+fault-one-node,search,A,restored b2 worker after kill,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,latency_mean,1.84,ms
+fault-one-node,search,A,restored b2 worker after kill,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,latency_p50,1.603,ms
+fault-one-node,search,A,restored b2 worker after kill,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,latency_p95,3.515,ms
+fault-one-node,search,A,restored b2 worker after kill,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,latency_p99,4.056,ms
+fault-one-node,search,A,restored b2 worker after kill,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,latency_max,4.701,ms
+fault-one-node,search,A,restored b2 worker after kill,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,ok,2398,requests
+fault-one-node,search,A,restored b2 worker after kill,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,wrong,0,requests
+fault-one-node,search,A,restored b2 worker after kill,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,stale,0,requests
+fault-one-node,search,A,restored b2 worker after kill,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,http_error,0,requests
+fault-one-node,search,A,restored b2 worker after kill,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,timeout,0,requests
+fault-one-node,search,A,restored b2 worker after kill,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,connection_error,0,requests
+fault-one-node,search,A,restored b2 worker after kill,,2,,,,1,2026-12-11T19-52-05Z_A_fault-one-node_r1,not_sent,0,requests

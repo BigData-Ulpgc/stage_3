@@ -7,3 +7,5 @@
 *.toc
 /*.pdf
 !/Stage2_SOA_BigData-Ulpgc.pdf
+
+/stage3/report.pdf

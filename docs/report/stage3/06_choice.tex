@@ -1,0 +1,81 @@
+\section{Design choice}
+\label{sec:choice}
+
+\subsection{Recommendation}
+
+\textbf{The comparison is inconclusive, because design~B was not measured. If we had to deploy one of the two today for this workload, we would deploy design~A}:
+a small index, many more reads than updates, and a few seconds of delay accepted. The reasons are of two kinds, and only the first one is evidence.
+
+\textbf{What we measured in A:}
+\begin{itemize}
+\item It ran end to end on four physical machines, with an instance leaving the pool and coming back without a failed search (Section~\ref{sec:trace}).
+\item With 64 clients it answered more than 40,000 searches per second with a p95 of 2.5 to 3.3~ms. We infer that the gateway was the limit, not the search (Section~\ref{sec:search}).
+\item It lost a back-end worker in the middle of a batch with no search errors and no lost books (Section~\ref{sec:fault}).
+\item A published version reached its two search workers in about 1.2~s, against the 10~s between publications (Section~\ref{sec:indexing}).
+\end{itemize}
+
+\textbf{What we reason from the design, without measurements:}
+
+\begin{tabularx}{\linewidth}{@{}L{2.9cm}YYL{1.7cm}@{}}
+\toprule
+Criterion & Design A & Design B & Favours \\
+\midrule
+Network trips per query & None after nginx & One for each term whose owner is on another machine (3 of every 4 terms) & A \\
+Loss of the Hazelcast majority & Search continues & No search & A \\
+Copies of the index & One per search worker & Two in total & B, from 3 workers \\
+Cost of publishing & Build and copy the whole index & Only a manifest & B \\
+Growth of the index & Limited by the memory of one worker & Shared among the members & B \\
+\bottomrule
+\end{tabularx}
+
+The memory argument is weaker than it looks at our scale. The posting lists of 1,000 synthetic books are 3.16 million book ids, about 12.6~MB as plain
+integers. With two search workers, both designs hold two copies. Design~B starts to save memory with the third search worker, and the saving only
+matters when the index is much bigger than ours.
+
+\subsection{What would change the decision}
+
+We would choose design~B if any of these were true:
+\begin{itemize}
+\item the index no longer fits comfortably in the memory of one worker, or building it takes longer than the interval between publications;
+\item updates had to be visible in about a second, so that copying a whole version became the main delay;
+\item its measured p95 on the laboratory network were close to that of A, which would make its other advantages free.
+\end{itemize}
+
+\subsection{The experiment that would settle it}
+
+Everything needed is in the repository: code, deployment scripts, load, faults and expected answers. One session of about four hours on the same four machines would do it:
+\begin{enumerate}
+\item repeat the search benchmark of A and run that of B, with 1 to 4 instances and 3 repetitions, against the same \code{runs/expected.tsv};
+\item in both designs, index batches of 1,000 books with 1 to 4 indexers, measuring freshness and the memory of workers and Hazelcast members;
+\item in both designs, lose a back-end worker, a search worker, a Hazelcast member, and two machines at once;
+\item in both designs, record a worker joining, leaving and coming back.
+\end{enumerate}
+It has to be the laboratory and not the simulation, because the simulated network hides the cost that separates the two designs (Section~\ref{sec:environments}).
+
+\subsection{Limits of this work}
+
+\begin{itemize}
+\item \textbf{Design B was not deployed}, so the requirement of two deployed designs is met in code and not in demonstrated behaviour.
+\item \textbf{One kind of fault, once, in a simulation.} The table states what can be claimed.
+\end{itemize}
+
+\begin{tabularx}{\linewidth}{@{}L{1.8cm}YYY@{}}
+\toprule
+Design & Concurrent losses tested & Runs without interruption of search & Runs without data loss observed \\
+\midrule
+A & 1 (worker process) & F1, with 4,193 searches & F1: 5,100 of 5,100 books \\
+B & None & --- & --- \\
+\bottomrule
+\end{tabularx}
+
+\begin{itemize}
+\item \textbf{Small index.} With 200 books no posting list has more than 200 ids, so each query is cheap. The throughput is not a forecast for a large library.
+\item \textbf{Resources.} We sampled the CPU of workers, gateways and load machine during the search benchmark. We did not record memory or network per node.
+\item \textbf{Single gateway.} It is both the probable limit of throughput and a single point of failure for its clients.
+\end{itemize}
+
+\subsection{Remaining work}
+
+In order of value: the laboratory session above; a shared address for the two gateways, which would remove the single point of failure and allow the bottleneck to be tested; the
+experiment of interference between indexing and search left from Stage~2; and incremental publication in design~A, so that a version does not require
+building the whole file.

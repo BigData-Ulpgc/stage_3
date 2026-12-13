@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The single executable (shared zone, 2 approvals): the same jar runs on every machine.
+  WORKER_ROLES (ingest,index,search,coordinator) and DESIGN (A|B) choose which adapters are
+  mounted, without touching the code (statement §2.2). An invalid value stops the start with a
+  message that names the variable. Fat jar: target/worker.jar, run with java -jar.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>es.ulpgc.bigdata</groupId>
+        <artifactId>stage3</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+        <relativePath>../../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>worker</artifactId>
+    <packaging>jar</packaging>
+
+    <dependencies>
+        <dependency>
+            <groupId>es.ulpgc.bigdata</groupId>
+            <artifactId>core-application</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>es.ulpgc.bigdata</groupId>
+            <artifactId>adapter-http</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>es.ulpgc.bigdata</groupId>
+            <artifactId>adapter-in-queue</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>es.ulpgc.bigdata</groupId>
+            <artifactId>adapter-coordination-hazelcast</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>es.ulpgc.bigdata</groupId>
+            <artifactId>adapter-documents-mongo</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>es.ulpgc.bigdata</groupId>
+            <artifactId>adapter-source-gutenberg</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>es.ulpgc.bigdata</groupId>
+            <artifactId>adapter-source-local</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>es.ulpgc.bigdata</groupId>
+            <artifactId>adapter-index-local</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>es.ulpgc.bigdata</groupId>
+            <artifactId>adapter-index-hazelcast</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>es.ulpgc.bigdata</groupId>
+            <artifactId>adapter-search-local</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>es.ulpgc.bigdata</groupId>
+            <artifactId>adapter-search-hazelcast</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>es.ulpgc.bigdata</groupId>
+            <artifactId>adapter-registry-consul</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+        </dependency>
+    </dependencies>
+
+    <properties>
+        <main.class>es.ulpgc.bigdata.worker.Main</main.class>
+    </properties>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

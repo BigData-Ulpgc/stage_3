@@ -15,3 +15,6 @@ benchmarks/search/results/analysis-smoke/
 benchmarks/search/results/mixed-smoke/
 # Python bytecode (scripts)
 __pycache__/
+
+# Inventory of the machines: each deployment has its own
+deploy/cluster.env

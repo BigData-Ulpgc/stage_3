@@ -1,0 +1,133 @@
+\section{Experimental method}
+\label{sec:method}
+
+\subsection{Two environments}
+\label{sec:environments}
+
+\textbf{Laboratory.} Four Fedora computers on the university network, with Docker 29.6.2. The check script read 8 CPUs and 16~GB on the machine where
+we kept its output. There was no fifth computer, so the load came from backend~2.
+
+\textbf{Simulated laboratory.} One computer with 12 physical cores (24 threads), 32~GB, Windows~11 and Docker 29.10.2 inside WSL2. Each ``machine''
+is a container with its own address and \emph{its own physical cores}. Everything that the machine starts shares only that address and those cores.
+The program and the deployment scripts are those of the laboratory, commit \code{c7b42b1}, without changes.
+
+\begin{table}[!htb]
+\centering\small
+\caption{Machines of the simulated laboratory. Services as in Table~\ref{tab:hosts}.}
+\label{tab:sim}
+\begin{tabularx}{\linewidth}{@{}L{3cm}YYYYY@{}}
+\toprule
+ & Backend 1 & Backend 2 & Frontend 1 & Frontend 2 & Load \\
+\midrule
+Address & 172.30.0.11 & 172.30.0.12 & 172.30.0.13 & 172.30.0.14 & 172.30.0.20 \\
+Cores (threads) & 2 (4) & 2 (4) & 2 (4) & 2 (4) & 4 (8) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{What the simulation is valid for.} It shows functional behaviour and recovery from a killed process, and it compares configurations under the same
+conditions. \textbf{It does not prove deployment across machines}; the laboratory session does. Its scaling figures are
+indicative, because the machines share memory, disk and power limits, and their network is virtual.
+
+We can estimate how different that network is. With one client, going from one search instance to two sends about half of the requests from
+frontend~1 to frontend~2. The mean time per request grew by 0.20~ms in the laboratory (3,302 to 1,979~requests/s) and by 0.03~ms in the
+simulation (3,924 to 3,486). \emph{The simulated network is therefore much cheaper than the real one.} This matters for the missing half of the work: design~B
+crosses the network in most queries, so a simulation would flatter it.
+
+Versions: Java~17, MongoDB~8.2.12, Hazelcast~5.7.0, Consul~1.20 and nginx~1.28.
+
+\subsection{Workloads}
+
+\begin{table}[!htb]
+\centering\small
+\caption{The three experiments of the simulated laboratory.}
+\label{tab:workloads}
+\begin{tabularx}{\linewidth}{@{}L{2.5cm}YYY@{}}
+\toprule
+ & Search & Indexing and freshness & Faults \\
+\midrule
+Books & 200 real ones (\code{shared/book\_ids.txt}) & Batches of 300 to 1,000 synthetic ones (seed 42) & A batch of 1,000 over an index of 3,100 or 4,100 \\
+Load & Closed loop; 1, 8, 32 and 64 clients & One batch at a time & 20 searches per second, at fixed times \\
+Queries & The 10 of \code{shared/queries.txt}, random order, fixed seed & Every book of the batch is requested at the end & The same 10 \\
+Window & 10 s of warm-up and 20 s measured & From 10\,\% to 90\,\% of the batch & 210 s; fault from second 30 to 90 \\
+Configurations & 1 (baseline), 2, 3 and 4 instances, each on its own machine & 1 indexer with 2 threads & Two search workers, two back-end workers \\
+Repetitions & 3 & 1 (calibration) & 1 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Controls}
+
+\begin{itemize}
+\item \textbf{Equivalence before speed.} The search script does not measure until every instance of the pool answers from the same index (same
+  digest) and the 10 queries give the answers of \code{runs/expected.tsv}, written in the first run. A design~B run would have to match the same file.
+\item \textbf{Only right answers count.} Errors, timeouts (10~s), wrong answers and \emph{stale} answers are counted apart. An answer is stale if its
+  version is older than one that the client had already received.
+\item \textbf{No cache of results} in the workers or in nginx.
+\item \textbf{The closed loop has a known bias.} When the system saturates, the clients wait, so latencies under saturation are lower than
+  those of users who arrive at their own pace.
+\item \textbf{The expected result of each fault was written in the run before starting it} (\code{note} in \code{manifest.json}).
+\end{itemize}
+
+The settings were not the same in all the experiments. The file \code{worker.env.diff}, in \code{runs/simulated-lab/}, has them, identical for A and B:
+
+\begin{tabularx}{\linewidth}{@{}L{4.4cm}L{2.1cm}L{2.1cm}Y@{}}
+\toprule
+Setting & Search & Faults & Reason \\
+\midrule
+Java heap & 1 GB & 2 GB & A worker ran out of memory (Section~\ref{sec:problems}) \\
+\code{REQUEST\_LOG} & off & on & One line per request would slow the benchmark down; the matrix needs it \\
+\code{LEASE\_SECONDS} & 120 & 30 & To see a recovery inside the 210 s of a run \\
+\code{INGEST\_THREADS} & 2 & 8 & With 2, the indexers waited for books \\
+\bottomrule
+\end{tabularx}
+
+The calibration runs of indexing were made while these values were being chosen: they had a heap of 1~GB, and 2 ingestion threads in the first run and 8 in the other two.
+
+\subsection{Faults}
+
+\begin{table}[!htb]
+\centering\small
+\caption{Fault plan for each design, with the limit declared before measuring.}
+\label{tab:faultplan}
+\begin{tabularx}{\linewidth}{@{}L{3.5cm}YYL{2.5cm}@{}}
+\toprule
+Loss & Expected in A & Expected in B & Run \\
+\midrule
+None (baseline) & No errors & The same & A: yes. B: no \\
+One worker & No search outage; its books are requeued after the lease & The same & A: yes. B: no \\
+The coordinator & Another one takes over in about 20 s & The same & No \\
+One Hazelcast member & No search outage & Search uses the backups & No \\
+Two machines at once & Ingestion stops without the Hazelcast majority; search continues & \textbf{Beyond the limit}: no service & No \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The fault induced was \code{docker kill} of the worker process of backend~2. MongoDB and Hazelcast on that machine stayed up. It is the loss of an
+application worker, not of a whole computer.
+
+Integrity is checked apart from availability. \code{GET /ops/integrity} reconciles the state of every book, the stored documents and the published
+manifest, and compares a sample of 50 documents with their sha256. It answers \code{OK}, \code{SETTLING} (books still moving), \code{BROKEN} or
+\code{UNREACHABLE}. We called it before the run, every 5~s during it, and after it.
+
+\subsection{How to repeat it}
+
+The deployment steps are in \code{deploy/README.md}. The simulated machines are described in the README of \code{runs/simulated-lab/}. Then, from the load machine:
+
+\begin{lstlisting}
+# Search: once per configuration (3 repetitions each)
+python3 benchmarks/search/cluster/run_search.py --url http://<frontend 1>:8080 --design A --instances 2 --hosts 2 \
+    --clients 1,8,32,64 --warmup 10 --window 20 --books 200 --expected runs/expected.tsv
+
+# Indexing and freshness: one batch
+python3 benchmarks/indexing/cluster/run_indexing.py --worker http://<backend 1>:7070 --gateway http://<frontend 1>:8080 \
+    --corpus ~/dr10/corpus.json --design A --indexers 1 --hosts 1 --threads 2 --poll 0.1
+
+# Faults: the load in one terminal, the fault on the machine of the fault
+python3 benchmarks/search/cluster/run_watch.py --url http://<frontend 1>:8080 --consul http://<frontend 1>:8500 \
+    --design A --experiment fault-one-node --expected runs/expected.tsv --marks runs/marks.txt --seconds 210
+experiments/faults/inject.sh kill worker --for 60
+\end{lstlisting}
+
+\code{runs/simulated-lab/tools/fallo.sh} runs a whole fault experiment, including the batch and the integrity checks. The figures and tables of this
+report come from \code{docs/report/stage3/figures.py}.

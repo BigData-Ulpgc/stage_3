@@ -37,7 +37,7 @@ info:
     - All responses are JSON (`application/json; charset=utf-8`).
     - **Errors** always use the `Error` schema of the Search API, with a machine-readable `code`:
       `INVALID_PARAMETER` (400), `NOT_FOUND` (404), `REBUILD_IN_PROGRESS` (409),
-      `EMPTY_BOOK` (422), `NOT_IMPLEMENTED` (501, no endpoint answers it any more),
+      `EMPTY_BOOK` (422),
       `STORAGE_UNAVAILABLE` (503, MongoDB does not answer; for a rebuild, also Hazelcast not
       connected yet), `INTERNAL_ERROR` (500).
     - **Unknown routes.** A route that does not exist (or a method that a route does not
@@ -587,7 +587,7 @@ components:
           properties:
             code:
               type: string
-              enum: [INVALID_PARAMETER, NOT_FOUND, REBUILD_IN_PROGRESS, EMPTY_BOOK, NOT_IMPLEMENTED, STORAGE_UNAVAILABLE, INTERNAL_ERROR]
+              enum: [INVALID_PARAMETER, NOT_FOUND, REBUILD_IN_PROGRESS, EMPTY_BOOK, STORAGE_UNAVAILABLE, INTERNAL_ERROR]
             message: { type: string, description: Human-readable explanation. }
             field:
               type: string

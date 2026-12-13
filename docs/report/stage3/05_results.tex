@@ -1,0 +1,284 @@
+\section{Results}
+\label{sec:results}
+
+All the results are of \textbf{design~A}. Run IDs are in Appendix~\ref{sec:runs}.
+
+\subsection{Laboratory: deployment on four machines}
+\label{sec:lab-deploy}
+
+\begin{itemize}
+\item \textbf{Infrastructure.} The MongoDB replica set elected backend~1 as primary, with two secondaries. The four Hazelcast members formed one
+  cluster. The check script passed on the four machines.
+\item \textbf{Pipeline.} The 200 books were ingested, indexed and published in seven versions, with no failed books. The integrity check said
+  \code{OK}. Table~\ref{tab:matrix-lab} shows how the two backends shared the work.
+\item \textbf{Search.} The gateways of both frontends gave the same answer. The video shows the start (\video{34}{0:34}) and four searches (\video{88}{1:28}).
+\end{itemize}
+
+The original files of this session stayed on the laboratory computers. The figures here were copied from the terminals during the session and are in
+\code{runs/lab-2026-12-11.md}.
+
+\subsection{Laboratory: an instance leaves the pool and comes back}
+\label{sec:trace}
+
+With a constant load, we stopped the worker of frontend~2 in an orderly way and started it again (video, \video{112}{1:52}). It registered 38~s after leaving. The trace reads the health in
+Consul and the pool that nginx is using.
+
+\begin{table}[!htb]
+\centering\small
+\caption{Routing trace of 11 December, design A (\code{routing-A.jsonl}). Times in UTC.}
+\label{tab:trace}
+\begin{tabularx}{\linewidth}{@{}L{2.4cm}YL{6.2cm}@{}}
+\toprule
+Time & Event & Delay \\
+\midrule
+15:43:28.414 & Consul: \code{passing} to \code{absent} & \\
+15:43:28.444 & nginx: \code{frontend-2} out of the pool & \textbf{0.03 s} after Consul \\
+15:44:06.759 & Consul: registered, \code{critical} & The worker is up and loading the index \\
+15:44:07.568 & Consul: \code{passing} & 0.81 s later it can serve the version \\
+15:44:07.664 & nginx: \code{frontend-2} in the pool & \textbf{0.10 s} after Consul \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{The 949 searches sent during the trace got a 200 answer from version~7.} The worker did not receive traffic while it was registered but not ready, which is
+what the readiness check is for. In an orderly stop the worker leaves Consul by itself before closing. The time to detect a search
+worker that dies without notice was not measured.
+
+\subsection{Search: adding instances}
+\label{sec:search}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/search_scaling.pdf}
+\caption{Search in design A, simulated laboratory, 200 books. Mean of 3 repetitions; the bars are the minimum and the maximum.}
+\label{fig:scaling}
+\end{figure}
+
+\begin{table}[!htb]
+\centering\small
+\caption{Search in design A, simulated laboratory. Mean of 3 repetitions; the maximum is the worst of the three. No errors, timeouts, wrong or stale answers in any run.}
+\label{tab:search}
+\begin{tabularx}{\linewidth}{@{}L{1.6cm}L{1.3cm}RRRRR@{}}
+\toprule
+Instances & Clients & Requests/s & Mean (ms) & p95 (ms) & p99 (ms) & Max. (ms) \\
+\midrule
+1 & 1 & 3,924 & 0.25 & 0.31 & 0.40 & 2.7 \\
+ & 8 & 18,789 & 0.42 & 0.63 & 0.79 & 6.3 \\
+ & 32 & 36,609 & 0.87 & 1.72 & 2.96 & 15.6 \\
+ & 64 & 43,092 & 1.48 & 3.26 & 5.23 & 24.6 \\
+\midrule
+2 & 1 & 3,486 & 0.28 & 0.37 & 0.50 & 3.3 \\
+ & 8 & 17,182 & 0.46 & 0.67 & 0.81 & 7.3 \\
+ & 32 & 36,263 & 0.88 & 1.54 & 2.27 & 8.4 \\
+ & 64 & 42,483 & 1.50 & 2.84 & 4.11 & 13.9 \\
+\midrule
+3 & 1 & 3,734 & 0.26 & 0.32 & 0.42 & 6.0 \\
+ & 8 & 18,209 & 0.43 & 0.62 & 0.74 & 6.8 \\
+ & 32 & 38,334 & 0.83 & 1.37 & 1.90 & 9.9 \\
+ & 64 & 44,634 & 1.43 & 2.51 & 3.62 & 11.1 \\
+\midrule
+4 & 1 & 3,685 & 0.27 & 0.33 & 0.41 & 5.5 \\
+ & 8 & 17,894 & 0.44 & 0.62 & 0.73 & 6.9 \\
+ & 32 & 38,119 & 0.83 & 1.37 & 1.89 & 9.4 \\
+ & 64 & 44,919 & 1.42 & 2.50 & 3.66 & 11.5 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Throughput does not scale with the search instances.} With 64 clients, four instances answer 4\,\% more requests than one (44,919 and 43,092
+per second). \textbf{The slowest answers do improve}: p95 falls by 23\,\%, from 3.26 to 2.50~ms, and p99 by 30\,\%. The ranges of the
+repetitions of one and four instances do not overlap. The third instance already gives all of that gain.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/search_cpu.pdf}
+\caption{CPU during the windows with 64 clients: median of \code{docker stats} samples. MongoDB, Hazelcast and Consul on frontend 1 were not sampled.}
+\label{fig:cpu}
+\end{figure}
+
+Figure~\ref{fig:cpu} suggests why. In the four configurations, nginx and the worker of frontend~1 together use about 3.6 of the 4 threads of that machine, without
+counting its other services. Each new instance takes work away from that worker (1.9 threads with one instance, 0.9 with four), and nginx
+takes up what is freed. \textbf{Our inference is that the single gateway, on a machine it shares, is the limit.} It is an inference for two reasons:
+
+\begin{itemize}
+\item The load machine was also busy. It used 4.8 to 5.3 of its 8 threads (median), with peaks of 7.2, and those 8 threads are 4 physical cores.
+\item We did not run the experiment that would isolate it: the same load against both gateways, or with nginx on a machine of its own.
+\end{itemize}
+
+With one client, two instances are \emph{slower} than one. With one instance, nginx calls a worker on its own machine; with two, about half of the requests
+take an extra trip to frontend~2. The laboratory showed the same effect, and larger (Section~\ref{sec:environments}).
+
+\textbf{In the laboratory} the first runs of this benchmark were discarded. The generator was pinned to 2 cores and was itself the limit, at about 25,000
+requests/s. One run with 6 cores, two instances and 32 clients reached 38,972~requests/s with a p95 of 1.4~ms. It is a single repetition, close to
+the 36,263 of the simulation, and we use it only as a check of the order of magnitude.
+
+\subsection{Loss of a worker under load}
+\label{sec:fault}
+
+Two frontends answered 20 searches per second for 210~s. At second 27 we seeded 1,000 books. At second 30 we killed the worker of backend~2 (video, \video{217}{3:37}), in the middle
+of that work, and restored it 60~s later. The baseline is the same run without the fault.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/fault_one_node.pdf}
+\caption{Loss of the worker of backend 2 (run F1). The shaded band is the fault, and the grey line is the baseline (run F0).}
+\label{fig:fault}
+\end{figure}
+
+\begin{table}[!htb]
+\centering\small
+\caption{Timeline of the fault (run F1, UTC). Integrity states have a precision of 5 s.}
+\label{tab:timeline}
+\begin{tabularx}{\linewidth}{@{}L{2.2cm}YL{4.4cm}@{}}
+\toprule
+Time & Event & Source \\
+\midrule
+19:52:33 & 1,000 books in process; integrity \code{SETTLING} & \code{integrity.jsonl} \\
+\textbf{19:52:35.7} & \textbf{Worker of backend 2 killed} & \code{marks.txt} \\
+19:52:39 & 981 books indexed. 19 remain in claims of the dead worker: 7 in ingestion and 12 in indexing & \code{integrity.jsonl} \\
+19:52:54 & Searches start to see version 12, with the 981 books & \code{requests.csv.gz} \\
+19:53:12 & The coordinator has requeued the 19, and \code{backend-1} has already indexed them & \code{integrity.jsonl}, \code{backend-1.log} \\
+19:53:26 & Searches start to see version 13, with the last 19 & \code{requests.csv.gz} \\
+\textbf{19:53:28} & \textbf{Integrity \code{OK}: 5,100 books published}, 52 s after the worker was killed & \code{integrity.jsonl} \\
+19:53:35.8 & Worker of backend 2 restored & \code{marks.txt} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!htb]
+\centering\small
+\caption{Availability and integrity with and without the fault.}
+\label{tab:fault}
+\begin{tabularx}{\linewidth}{@{}L{6.4cm}YY@{}}
+\toprule
+ & Baseline (run F0) & Worker lost (run F1) \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Availability}} \\
+Searches & 4,192 & 4,193 \\
+Errors and timeouts & 0 & 0 \\
+Stale answers & 6 & 9 \\
+p95 from second 30 to 90 & 3.6 ms & 4.0 ms \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Data}} \\
+Books before and after & 3,100 and 4,100 & 4,100 and 5,100 \\
+Failed or missing books at the end & 0 & 0 \\
+From the first \code{SETTLING} check to \code{OK} & 16 s & 55 s (52 s from the kill) \\
+Batch ingested by \code{backend-1} and \code{backend-2} & 503 and 497 & 759 and 241 \\
+Batch indexed by \code{backend-1} and \code{backend-2} & 490 and 510 & 776 and 224 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Search was not interrupted.} This was expected, because backend~2 does not serve searches. The run shows that losing a back-end worker
+  does not disturb the front end. It does \emph{not} test the loss of a search worker.
+\item \textbf{No acknowledged book was lost, and the work in progress was taken over.} The 19 books waited for their lease to expire. They were back in the queue
+  between 31 and 37~s after the fault, inside the 30 to 40~s that we had written down before the run.
+\item \textbf{The cost was a delay for those 19 books.} The other 981 were published in version~12, with no need to wait for them.
+\item \textbf{The stale answers do not come from the fault}, because they also appear in the baseline. They come at each change of version, when one frontend
+  has already loaded it and the other has not: 0.4 to 0.6~s each time.
+\item \textbf{The difference in p95 cannot be attributed to the fault.} There is one run of each kind, and the same metric moves between 2.5 and 5.1~ms in other windows of
+  these two runs.
+\end{itemize}
+
+Two limits of this check: the integrity sample covers 50 documents, not all of them; and the content of the answers was not compared in these two runs, because the
+file of expected answers belongs to the index of 200 books.
+
+\subsection{Indexing and freshness: calibration}
+\label{sec:indexing}
+
+These three runs were made to choose the size of the batch. \textbf{Each is a single repetition with one indexer, so they are not a scaling result.}
+
+\begin{table}[!htb]
+\centering\small
+\caption{Calibration runs of indexing, design A, one index worker with 2 threads.}
+\label{tab:indexing}
+\begin{tabularx}{\linewidth}{@{}L{6.2cm}RRR@{}}
+\toprule
+ & I1 & I2 & I3 \\
+\midrule
+Books in the batch & 300 & 600 & 1,000 \\
+Ingestion threads & 2 & 8 & 8 \\
+Window with indexers busy & 33\,\% & 86\,\% & 100\,\% \\
+Books indexed per second & 103 & 210 & 211 \\
+Postings indexed per second & 317,972 & 679,234 & 667,608 \\
+Books stored and indexed per second, from the seed & 93 & 167 & 171 \\
+Wait until the batch is published (s) & 38.9 & 8.2 & 8.9 \\
+\textbf{Freshness: last backend serves the batch (s)} & 39.4 & 9.5 & 10.1 \\
+From the publication to the last backend (s) & 0.5 & 1.3 & 1.2 \\
+Failed books; books not served & 0; 0 & 0; 0 & 0; 0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{itemize}
+\item \textbf{One indexer processes about 210 books, or 670,000 postings, per second} when it always has work. I1 is slower because its indexers were idle two
+  thirds of the time. Between I1 and I2 we changed both the batch and the ingestion threads, so we cannot say how much each one contributed.
+\item \textbf{The wait for the next publication dominates freshness.} In I2 and I3 it is close to the interval between publications, 10~s. Once it is published, the
+  two search workers of design~A take 1.2 to 1.3~s to notice the new version, download it and serve it.
+\item \textbf{The 38.9~s of I1 are not explained.} A publisher lease of 60~s still held by a worker stopped just before would produce such a delay, but we did not
+  check it.
+\end{itemize}
+
+The statement asks for ingestion as stored documents per second. We only have the combined rate ``stored and indexed'', whose completion point is
+``the whole batch is \code{INDEXED}''.
+
+\subsection{Design B: what the automatic tests show}
+\label{sec:bevidence}
+
+Design~B has no benchmark or fault runs. What we can show is that it is implemented and behaves correctly in tests, with a real MongoDB and real Hazelcast members on
+one machine. The CI run of the measured code executed 620 tests, with 0 failures and 9 skipped
+(\href{https://github.com/BigData-Ulpgc/stage_3/actions/runs/48790466778}{GitHub Actions, run 48790466778}).
+
+\begin{tabularx}{\linewidth}{@{}Y L{6.6cm}@{}}
+\toprule
+Behaviour & Test \\
+\midrule
+A and B give the same answers to 500 random queries over the same books & \code{DesignsGiveTheSameAnswersTest} \\
+Two index workers publish what is ingested, and one relieves the other as publisher (A and B) & \code{IndexRoleEndToEndTest} \\
+Each term is looked up on the member that owns it & \code{HazelcastIndexReaderTest} \\
+Killing a member loses no postings, and queries go on & \code{HazelcastIndexReaderTest}, \code{HazelcastIndexWriterTest} \\
+A lost partition is an error, never an empty answer & \code{HazelcastIndexReaderTest} \\
+A minority of the members stops answering, once it notices the loss & \code{MemberConfigurationTest} \\
+\bottomrule
+\end{tabularx}
+
+While writing these tests we found a limit of design~B. With one backup, killing a member loses no postings \emph{only if the cluster is safe}, that is, if all the backups
+are in sync. On a cluster of three members that had just formed, 7 of 15 kills lost some terms; waiting until it was safe, none of 15 did. The details are in
+\code{docs/index-formats.md}. These are functional tests: they say nothing about the speed or the memory of design~B.
+
+\subsection{Problems found}
+\label{sec:problems}
+
+\begin{itemize}
+\item \textbf{A worker without memory stayed half alive.} With a heap of 1~GB, \code{backend-1} ran out of memory while it indexed 1,000 books over an index of about
+  2,000. Its Hazelcast client died, but the process went on and answered 503 to everything, so Docker did not restart it. We raised the heap to 2~GB and added
+  \code{-XX:+ExitOnOutOfMemoryError}, so that the process ends and is restarted. The run was discarded and left no data.
+\item \textbf{The load generator can be the bottleneck.} We found it in the laboratory by raising its cores and seeing the throughput rise from 25,000 to 39,000
+  requests/s. Since then we have sampled the CPU of the load machine in every configuration.
+\item \textbf{Design~A needs memory to publish.} The publisher builds the complete file of each version, so the out-of-memory error points to a cost that
+  grows with the whole index and not with the batch. We did not measure it.
+\end{itemize}
+
+\subsection{Video}
+
+The demonstration lasts 4:35 and is at \url{https://www.youtube.com/watch?v=hPsuonWpJaU}. A label on the screen says whether each scene is of the laboratory or of the simulated one. Design~B does not appear, because it was not deployed. Table~\ref{tab:video} has the minute of each scene.
+
+\begin{table}[!htb]
+\centering\small
+\caption{Scenes of the video and the evidence of this report that they show.}
+\label{tab:video}
+\begin{tabularx}{\linewidth}{@{}L{1.4cm}YL{2.4cm}L{4.2cm}@{}}
+\toprule
+Minute & Scene & Recorded in & Evidence \\
+\midrule
+\video{18}{0:18} & Design A and its machines & --- & Table~\ref{tab:hosts}, Figure~\ref{fig:design-a} \\
+\video{34}{0:34} & The workers start on their machines; check of the infrastructure & Laboratory & Section~\ref{sec:lab-deploy} \\
+\video{88}{1:28} & Four searches through the gateway, answered by the two frontends in turn & Laboratory & Section~\ref{sec:lab-deploy} \\
+\video{112}{1:52} & Frontend 2 leaves the pool and comes back & Laboratory & Table~\ref{tab:trace} \\
+\video{164}{2:44} & Node-by-task matrix and load check & Laboratory & Table~\ref{tab:matrix-lab}, Section~\ref{sec:search} \\
+\video{217}{3:37} & The worker of backend 2 is killed while it works & Simulation & Run F1, Table~\ref{tab:timeline} \\
+\video{234}{3:54} & Its books are taken over; integrity check & Simulation & Run F1, Table~\ref{tab:timeline} \\
+\bottomrule
+\end{tabularx}
+\end{table}

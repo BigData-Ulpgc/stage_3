@@ -1,0 +1,26 @@
+{
+  "run_id": "2026-12-11T18-55-31Z_A_search-load-1i1h_r2",
+  "design": "A",
+  "experiment": "search-load-1i1h",
+  "repetition": 2,
+  "git_tag": "v0.3-lab",
+  "git_sha": "c7b42b1f325d22ede9beb3619fc1792fb0012e32",
+  "git_changes": true,
+  "started_at": "2026-12-11T18:55:31.526417+00:00",
+  "url": "http://172.30.0.13:8080",
+  "hosts": 1,
+  "instances": [
+    "frontend-1"
+  ],
+  "snapshot_digest": "sha256:6f9f39f22356abd23c63d692915fdc00466f729ba2bd56eb8f05a52a76f15f46",
+  "clients": [
+    1,
+    8,
+    32,
+    64
+  ],
+  "warmup_s": 10,
+  "window_s": 20,
+  "note": "laboratorio simulado en un ordenador (WSL2, 2 nucleos fisicos por maquina); generador en la maquina carga (4 nucleos fisicos)",
+  "ended_at": "2026-12-11T18:57:44.765396+00:00"
+}

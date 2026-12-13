@@ -8,7 +8,7 @@ package es.ulpgc.bigdata.http;
  * into the response, so a route only has to throw it.
  *
  * Only the factories that every service shares live here. A code that belongs to one service
- * (Search's INDEX_NOT_READY, Indexing's NOT_IMPLEMENTED) is built in that service with the
+ * (Search's INDEX_NOT_READY) is built in that service with the
  * public constructor. The message is part of the public contract, so it is in English.
  */
 public final class ApiException extends RuntimeException {

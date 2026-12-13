@@ -1,0 +1,86 @@
+# Template of consul-template: the function "service" gives only the instances whose checks pass.
+worker_processes auto;
+
+events {
+    worker_connections 4096;
+}
+
+http {
+    # The id of the request: the client's if it is valid, or a new one (search-openapi.yaml).
+    map $http_x_request_id $req_id {
+        "~^[A-Za-z0-9._-]{1,64}$" $http_x_request_id;
+        default                   $request_id;
+    }
+
+    # One JSON line per request: which workers it tried and which one answered.
+    log_format routing escape=json
+        '{"time":"$time_iso8601","msec":$msec,"request_id":"$req_id","method":"$request_method",'
+        '"uri":"$request_uri","status":$status,"upstream":"$upstream_addr",'
+        '"upstream_status":"$upstream_status","served_by":"$upstream_http_x_served_by",'
+        '"index_version":"$upstream_http_x_index_version","seconds":$request_time}';
+    access_log /dev/stdout routing;
+    error_log /dev/stderr warn;
+    server_tokens off;
+
+{{- $pool := service "search" }}
+{{ if $pool }}
+    upstream search {
+        least_conn;
+{{- range $pool }}
+        # {{ .ID }}
+        server {{ .Address }}:{{ .Port }} max_fails=1 fail_timeout=2s;
+{{- end }}
+        keepalive 64;
+    }
+{{ end }}
+    server {
+        listen 8080;
+        default_type application/json;
+
+        # What a worker answers is never replaced (proxy_intercept_errors is off): this is only
+        # for the errors of nginx itself.
+        error_page 502 503 504 @no_backend;
+
+        # The public API and nothing else: health and operations stay inside (statement 3.3).
+        location ~ ^/api/(search|search/filters|books/[^/]+)$ {
+            limit_except GET { deny all; }
+{{- if $pool }}
+            rewrite ^/api(/.*)$ $1 break;
+            proxy_pass http://search;
+            proxy_http_version 1.1;
+            proxy_set_header Connection "";
+            proxy_set_header Host $host;
+            proxy_set_header X-Request-Id $req_id;
+
+            # A worker that has just died is still in the pool for a moment: the request goes to
+            # another one. Safe, because every public route is a GET.
+            proxy_connect_timeout 1s;
+            proxy_read_timeout 5s;
+            proxy_next_upstream error timeout http_502 http_503;
+            proxy_next_upstream_tries 3;
+            proxy_next_upstream_timeout 8s;
+{{- else }}
+            return 503;
+{{- end }}
+        }
+
+        location @no_backend {
+            internal;
+            add_header X-Request-Id $req_id always;
+            add_header X-Served-By gateway always;
+            return 503 '{"error":{"code":"NO_BACKEND","message":"no search worker is available","field":null}}';
+        }
+
+        # The pool nginx is really using, for the routing trace (scripts/trace_routing.py).
+        location = /gateway/pool {
+            access_log off;
+            return 200 '{"pool":[{{ range $i, $s := $pool }}{{ if $i }},{{ end }}{"id":"{{ $s.ID }}","address":"{{ $s.Address }}:{{ $s.Port }}"}{{ end }}]}';
+        }
+
+        location / {
+            add_header X-Request-Id $req_id always;
+            add_header X-Served-By gateway always;
+            return 404 '{"error":{"code":"NOT_FOUND","message":"no such route","field":null}}';
+        }
+    }
+}

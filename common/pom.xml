@@ -14,7 +14,7 @@
 
     <parent>
         <groupId>es.ulpgc.bigdata</groupId>
-        <artifactId>stage2</artifactId>
+        <artifactId>stage3</artifactId>
         <version>0.1.0-SNAPSHOT</version>
     </parent>
 

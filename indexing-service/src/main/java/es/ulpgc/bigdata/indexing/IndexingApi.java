@@ -25,7 +25,7 @@ import java.util.function.Supplier;
  *
  * It only translates (D8): it validates the request, calls IndexingService or Publisher and
  * turns the result into JSON, or the exception into the HTTP code of the contract. ServiceServer already
- * answers ApiException (400, 501), unknown routes (404) and unexpected errors (500, details
+ * answers ApiException (400), unknown routes (404) and unexpected errors (500, details
  * only in the log); here are only the exceptions of this service:
  *  - BookNotFoundException                        404 NOT_FOUND;
  *  - EmptyBookException                           422 EMPTY_BOOK: nothing was written;

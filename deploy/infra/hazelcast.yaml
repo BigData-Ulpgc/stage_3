@@ -1,0 +1,98 @@
+# Configuration of each Hazelcast member of Stage 3 (owner: Carlos Falcón, CF-02; ADR 0002).
+#
+# deploy/infra/hazelcast.sh mounts it in the member of each machine. What differs per machine
+# or per cluster comes from that script:
+#   - as HZ_* environment variables, which Hazelcast applies on top of this file: cluster name,
+#     port, public address and the TCP/IP member list (HZ_MEMBERS);
+#   - as system properties (JAVA_OPTS), replaced in the ${...} below:
+#       search.split.brain.protection  true, or false with one member (Hazelcast wants at least 2)
+#       search.min.members      majority of HZ_MEMBERS: 2 of 3, 3 of 4
+#       search.partition.group  HOST_AWARE in the lab; PER_MEMBER only to try several members
+#                               on ONE machine, where HOST_AWARE would leave no room for backups
+#
+# The names are those of api/contracts/coordination.md (book-state, the two queues) and of
+# api/contracts/index-publication.md (postings, books). Changing one means changing it there and
+# in the adapters.
+
+hazelcast:
+  cluster-name: search-engine
+
+  properties:
+    # Listen on every interface of the container; with a public address set, the member would
+    # otherwise bind only that one.
+    hazelcast.socket.bind.any: true
+
+  network:
+    join:
+      # A fixed member list (HZ_MEMBERS). No multicast nor auto-detection: we must not join the
+      # clusters of other groups on the university network.
+      auto-detection:
+        enabled: false
+      multicast:
+        enabled: false
+      tcp-ip:
+        enabled: true
+    rest-api:
+      enabled: true
+      endpoint-groups:
+        # GET /hazelcast/health: clusterSafe and migrationQueueSize. The failure tests kill a
+        # member only when the cluster is safe again (index-publication.md §9).
+        HEALTH_CHECK:
+          enabled: true
+
+  # The backup of a partition always goes to another machine, also if two members ever share
+  # one (ADR 0002). With one member per machine it changes nothing.
+  partition-group:
+    enabled: true
+    group-type: ${search.partition.group}
+
+  # The side of a network partition without the majority stops answering instead of deciding
+  # alone (coordination.md §7): a claim, a seed or a posting list on it fails, and the workers
+  # take it as an outage (STORAGE_UNAVAILABLE, not counted). The same majority as HZ_MIN_MEMBERS,
+  # the readiness of the search workers of design B.
+  split-brain-protection:
+    majority:
+      enabled: ${search.split.brain.protection}
+      minimum-cluster-size: ${search.min.members}
+      protect-on: READ_WRITE
+
+  # Nothing in the project uses Jet (stream processing, SQL): fewer threads per member.
+  jet:
+    enabled: false
+
+  map:
+    # The state of each book (coordination.md §3). BINARY: replace(id, expected, next) compares
+    # the serialized bytes, so the members need none of our classes. The indexes serve idsIn
+    # (state) and requeueExpired (state and leaseUntil).
+    book-state:
+      in-memory-format: BINARY
+      backup-count: 1
+      async-backup-count: 0
+      split-brain-protection-ref: majority
+      indexes:
+        - type: HASH
+          attributes: [state]
+        - type: SORTED
+          attributes: [leaseUntil]
+    # Design B: term -> posting list, and book id -> metadata (index-publication.md §2, §4).
+    postings:
+      backup-count: 1
+      async-backup-count: 0
+      split-brain-protection-ref: majority
+    books:
+      backup-count: 1
+      async-backup-count: 0
+      split-brain-protection-ref: majority
+
+  queue:
+    # Unbounded: 100,000 ids are a few MB, and a bound would block a seed halfway.
+    ingest-queue:
+      max-size: 0
+      backup-count: 1
+      async-backup-count: 0
+      split-brain-protection-ref: majority
+    index-queue:
+      max-size: 0
+      backup-count: 1
+      async-backup-count: 0
+      split-brain-protection-ref: majority

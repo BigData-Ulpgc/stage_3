@@ -1,0 +1,21 @@
+{
+  "run_id": "2026-12-11T19-44-44Z_A_fault-baseline_r1",
+  "design": "A",
+  "experiment": "fault-baseline",
+  "repetition": 1,
+  "git_tag": "v0.3-lab",
+  "git_sha": "c7b42b1f325d22ede9beb3619fc1792fb0012e32",
+  "git_changes": true,
+  "started_at": "2026-12-11T19:44:44.124152+00:00",
+  "url": "http://172.30.0.13:8080",
+  "instances": [
+    "search-frontend-1",
+    "search-frontend-2"
+  ],
+  "rate": 20,
+  "note": "expected: no errors, no wrong answers; integrity OK at the end with the seeded batch published | laboratorio simulado en un ordenador (WSL2); LEASE_SECONDS=30; -Xmx2g; lote de 1000 libros sembrado a los 27 s; fallo a los 30 s",
+  "ended_at": "2026-12-11T19:48:14.785949+00:00",
+  "marks": [
+    "2026-12-11T19:44:44.129515+00:00 baseline"
+  ]
+}

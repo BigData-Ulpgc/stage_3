@@ -1,0 +1,707 @@
+Picked up JAVA_TOOL_OPTIONS: -Xms512m -Xmx2g -XX:+ExitOnOutOfMemoryError
+[main] INFO es.ulpgc.bigdata.worker.Main - worker node_id=backend-2 roles=ingest,index,coordinator design=A
+[main] INFO es.ulpgc.bigdata.worker.Connections - connecting to Hazelcast cluster search-engine at [172.30.0.11:5701, 172.30.0.12:5701, 172.30.0.13:5701, 172.30.0.14:5701]
+Dec 11, 2026 7:49:08 PM com.hazelcast.client.impl.spi.ClientInvocationService
+INFO: worker-backend-2 [search-engine] [5.7.0] Running with 2 response threads, dynamic=true
+Dec 11, 2026 7:49:08 PM com.hazelcast.core.LifecycleService
+INFO: worker-backend-2 [search-engine] [5.7.0] HazelcastClient 5.7.0 (20260512 - b9df48a) is STARTING
+Dec 11, 2026 7:49:08 PM com.hazelcast.core.LifecycleService
+INFO: worker-backend-2 [search-engine] [5.7.0] HazelcastClient 5.7.0 (20260512 - b9df48a) is STARTED
+Dec 11, 2026 7:49:08 PM com.hazelcast.client.impl.connection.ClientConnectionManager
+INFO: worker-backend-2 [search-engine] [5.7.0] Trying to connect to cluster: search-engine
+Dec 11, 2026 7:49:08 PM com.hazelcast.client.impl.connection.ClientConnectionManager
+INFO: worker-backend-2 [search-engine] [5.7.0] Trying to connect to [172.30.0.14]:5701
+Dec 11, 2026 7:49:08 PM com.hazelcast.client.impl.spi.ClientClusterService
+INFO: worker-backend-2 [search-engine] [5.7.0] Members [4] {
+	Member [172.30.0.11]:5701 - 401547d3-7148-4967-bfa7-0ca1000765ae
+	Member [172.30.0.14]:5701 - 554e04eb-16ce-49ac-9c66-3baf89e0d2ff
+	Member [172.30.0.12]:5701 - d8c74031-fd77-4e44-9a81-d21a2ee49f98
+	Member [172.30.0.13]:5701 - a0ce9ee3-af80-4633-a91c-76252bea696f
+}
+
+Dec 11, 2026 7:49:08 PM com.hazelcast.core.LifecycleService
+INFO: worker-backend-2 [search-engine] [5.7.0] HazelcastClient 5.7.0 (20260512 - b9df48a) is CLIENT_CONNECTED
+Dec 11, 2026 7:49:08 PM com.hazelcast.client.impl.connection.ClientConnectionManager
+INFO: worker-backend-2 [search-engine] [5.7.0] Authenticated with server [172.30.0.14]:5701:554e04eb-16ce-49ac-9c66-3baf89e0d2ff, server version: 5.7.0, local address: /172.30.0.12:37249
+Dec 11, 2026 7:49:08 PM com.hazelcast.internal.diagnostics.Diagnostics
+INFO: worker-backend-2 [search-engine] [5.7.0] Diagnostics service is disabled. You can enable it over Management Center or Operator dynamically.
+Dec 11, 2026 7:49:08 PM com.hazelcast.client.impl.connection.ClientConnectionManager
+INFO: worker-backend-2 [search-engine] [5.7.0] Authenticated with server [172.30.0.11]:5701:401547d3-7148-4967-bfa7-0ca1000765ae, server version: 5.7.0, local address: /172.30.0.12:47275
+Dec 11, 2026 7:49:08 PM com.hazelcast.client.impl.connection.ClientConnectionManager
+INFO: worker-backend-2 [search-engine] [5.7.0] Authenticated with server [172.30.0.12]:5701:d8c74031-fd77-4e44-9a81-d21a2ee49f98, server version: 5.7.0, local address: /172.30.0.12:44681
+Dec 11, 2026 7:49:08 PM com.hazelcast.client.impl.connection.ClientConnectionManager
+INFO: worker-backend-2 [search-engine] [5.7.0] Authenticated with server [172.30.0.13]:5701:a0ce9ee3-af80-4633-a91c-76252bea696f, server version: 5.7.0, local address: /172.30.0.12:57811
+Dec 11, 2026 7:49:08 PM com.hazelcast.client.impl.statistics.ClientStatisticsService
+INFO: Client statistics is enabled with period 5 seconds.
+[main] INFO org.mongodb.driver.cluster - Adding discovered server 172.30.0.11:27017 to client view of cluster
+[main] INFO org.mongodb.driver.cluster - Adding discovered server 172.30.0.12:27017 to client view of cluster
+[main] INFO org.mongodb.driver.cluster - Adding discovered server 172.30.0.13:27017 to client view of cluster
+[main] INFO org.mongodb.driver.client - MongoClient with metadata {"application": {"name": "worker-backend-2"}, "driver": {"name": "mongo-java-driver|sync", "version": "5.13.0"}, "os": {"type": "Linux", "name": "Linux", "architecture": "amd64", "version": "6.18.58.1-microsoft-standard-WSL2"}, "platform": "Java/Eclipse Adoptium/17.0.21.1+2", "env": {"container": {"runtime": "docker"}}} created with settings MongoClientSettings{readPreference=primary, writeConcern=WriteConcern{w=null, wTimeout=null ms, journal=null}, retryWrites=true, retryReads=true, maxAdaptiveRetries=null, enableOverloadRetargeting=false, readConcern=ReadConcern{level=null}, credential=null, transportSettings=null, commandListeners=[], codecRegistry=ProvidersCodecRegistry{codecProviders=[ValueCodecProvider{}, BsonValueCodecProvider{}, DBRefCodecProvider{}, DBObjectCodecProvider{}, DocumentCodecProvider{}, CollectionCodecProvider{}, IterableCodecProvider{}, MapCodecProvider{}, GeoJsonCodecProvider{}, GridFSFileCodecProvider{}, Jsr310CodecProvider{}, JsonObjectCodecProvider{}, BsonCodecProvider{}, com.mongodb.client.model.mql.ExpressionCodecProvider@4cdd2c73, com.mongodb.Jep395RecordCodecProvider@4abf3f0, com.mongodb.KotlinCodecProvider@4e4c3a38, EnumCodecProvider{}]}, loggerSettings=LoggerSettings{maxDocumentLength=1000}, clusterSettings={hosts=[172.30.0.11:27017, 172.30.0.12:27017, 172.30.0.13:27017], srvServiceName=mongodb, mode=MULTIPLE, requiredClusterType=REPLICA_SET, requiredReplicaSetName='rs0', serverSelector='null', clusterListeners='[]', serverSelectionTimeout='5000 ms', localThreshold='15 ms'}, socketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=0, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=<hidden>, password=<hidden>}}, heartbeatSocketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=10000, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=<hidden>, password=<hidden>}}, connectionPoolSettings=ConnectionPoolSettings{maxSize=100, minSize=0, maxWaitTimeMS=120000, maxConnectionLifeTimeMS=0, maxConnectionIdleTimeMS=0, maintenanceInitialDelayMS=0, maintenanceFrequencyMS=60000, connectionPoolListeners=[], maxConnecting=2}, serverSettings=ServerSettings{heartbeatFrequencyMS=10000, minHeartbeatFrequencyMS=500, serverMonitoringMode=AUTO, serverListeners='[]', serverMonitorListeners='[]'}, sslSettings=SslSettings{enabled=false, invalidHostNameAllowed=false, context=null}, applicationName='worker-backend-2', compressorList=[], uuidRepresentation=UNSPECIFIED, serverApi=null, autoEncryptionSettings=null, dnsClient=null, inetAddressResolver=null, contextProvider=null, timeoutMS=null}
+[main] INFO es.ulpgc.bigdata.worker.ingest.IngestRole - ingest: 8 threads from local /data/books
+[main] INFO org.mongodb.driver.cluster - Adding discovered server 172.30.0.11:27017 to client view of cluster
+[main] INFO org.mongodb.driver.cluster - Adding discovered server 172.30.0.12:27017 to client view of cluster
+[main] INFO org.mongodb.driver.cluster - Adding discovered server 172.30.0.13:27017 to client view of cluster
+[main] INFO org.mongodb.driver.client - MongoClient with metadata {"application": {"name": "worker-backend-2-index"}, "driver": {"name": "mongo-java-driver|sync", "version": "5.13.0"}, "os": {"type": "Linux", "name": "Linux", "architecture": "amd64", "version": "6.18.58.1-microsoft-standard-WSL2"}, "platform": "Java/Eclipse Adoptium/17.0.21.1+2", "env": {"container": {"runtime": "docker"}}} created with settings MongoClientSettings{readPreference=primary, writeConcern=WriteConcern{w=null, wTimeout=null ms, journal=null}, retryWrites=true, retryReads=true, maxAdaptiveRetries=null, enableOverloadRetargeting=false, readConcern=ReadConcern{level=null}, credential=null, transportSettings=null, commandListeners=[], codecRegistry=ProvidersCodecRegistry{codecProviders=[ValueCodecProvider{}, BsonValueCodecProvider{}, DBRefCodecProvider{}, DBObjectCodecProvider{}, DocumentCodecProvider{}, CollectionCodecProvider{}, IterableCodecProvider{}, MapCodecProvider{}, GeoJsonCodecProvider{}, GridFSFileCodecProvider{}, Jsr310CodecProvider{}, JsonObjectCodecProvider{}, BsonCodecProvider{}, com.mongodb.client.model.mql.ExpressionCodecProvider@4cdd2c73, com.mongodb.Jep395RecordCodecProvider@4abf3f0, com.mongodb.KotlinCodecProvider@4e4c3a38, EnumCodecProvider{}]}, loggerSettings=LoggerSettings{maxDocumentLength=1000}, clusterSettings={hosts=[172.30.0.11:27017, 172.30.0.12:27017, 172.30.0.13:27017], srvServiceName=mongodb, mode=MULTIPLE, requiredClusterType=REPLICA_SET, requiredReplicaSetName='rs0', serverSelector='null', clusterListeners='[]', serverSelectionTimeout='5000 ms', localThreshold='15 ms'}, socketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=0, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=<hidden>, password=<hidden>}}, heartbeatSocketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=10000, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=<hidden>, password=<hidden>}}, connectionPoolSettings=ConnectionPoolSettings{maxSize=100, minSize=0, maxWaitTimeMS=120000, maxConnectionLifeTimeMS=0, maxConnectionIdleTimeMS=0, maintenanceInitialDelayMS=0, maintenanceFrequencyMS=60000, connectionPoolListeners=[], maxConnecting=2}, serverSettings=ServerSettings{heartbeatFrequencyMS=10000, minHeartbeatFrequencyMS=500, serverMonitoringMode=AUTO, serverListeners='[]', serverMonitorListeners='[]'}, sslSettings=SslSettings{enabled=false, invalidHostNameAllowed=false, context=null}, applicationName='worker-backend-2-index', compressorList=[], uuidRepresentation=UNSPECIFIED, serverApi=null, autoEncryptionSettings=null, dnsClient=null, inetAddressResolver=null, contextProvider=null, timeoutMS=null}
+[main] INFO es.ulpgc.bigdata.worker.index.IndexRole - index role: connecting to Hazelcast cluster search-engine at [172.30.0.11:5701, 172.30.0.12:5701, 172.30.0.13:5701, 172.30.0.14:5701]
+Dec 11, 2026 7:49:08 PM com.hazelcast.client.impl.spi.ClientInvocationService
+INFO: worker-backend-2-index [search-engine] [5.7.0] Running with 2 response threads, dynamic=true
+Dec 11, 2026 7:49:08 PM com.hazelcast.core.LifecycleService
+INFO: worker-backend-2-index [search-engine] [5.7.0] HazelcastClient 5.7.0 (20260512 - b9df48a) is STARTING
+Dec 11, 2026 7:49:08 PM com.hazelcast.core.LifecycleService
+INFO: worker-backend-2-index [search-engine] [5.7.0] HazelcastClient 5.7.0 (20260512 - b9df48a) is STARTED
+[cluster-6b1c53b46a8a1b5ab1fa6b87-172.30.0.13:27017] INFO org.mongodb.driver.cluster - Monitor thread successfully connected to server with description ServerDescription{address=172.30.0.13:27017, type=REPLICA_SET_SECONDARY, cryptd=false, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=27, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=1946279, minRoundTripTimeNanos=0, setName='rs0', canonicalAddress=172.30.0.13:27017, hosts=[172.30.0.12:27017, 172.30.0.11:27017, 172.30.0.13:27017], passives=[], arbiters=[], primary='172.30.0.11:27017', tagSet=TagSet{[]}, electionId=null, setVersion=1, topologyVersion=TopologyVersion{processId=6b1c4b1dc0085e22d89a5fe9, counter=5}, lastWriteDate=Fri Dec 11 19:49:06 UTC 2026, lastUpdateTimeNanos=2202039226687}
+Dec 11, 2026 7:49:08 PM com.hazelcast.client.impl.connection.ClientConnectionManager
+INFO: worker-backend-2-index [search-engine] [5.7.0] Trying to connect to cluster: search-engine
+[cluster-6b1c53b46a8a1b5ab1fa6b86-172.30.0.12:27017] INFO org.mongodb.driver.cluster - Monitor thread successfully connected to server with description ServerDescription{address=172.30.0.12:27017, type=REPLICA_SET_SECONDARY, cryptd=false, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=27, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=11498832, minRoundTripTimeNanos=0, setName='rs0', canonicalAddress=172.30.0.12:27017, hosts=[172.30.0.12:27017, 172.30.0.11:27017, 172.30.0.13:27017], passives=[], arbiters=[], primary='172.30.0.11:27017', tagSet=TagSet{[]}, electionId=null, setVersion=1, topologyVersion=TopologyVersion{processId=6b1c4b1d0d3195e9907473f4, counter=9}, lastWriteDate=Fri Dec 11 19:49:06 UTC 2026, lastUpdateTimeNanos=2202040077489}
+[cluster-6b1c53b46a8a1b5ab1fa6b87-172.30.0.11:27017] INFO org.mongodb.driver.cluster - Monitor thread successfully connected to server with description ServerDescription{address=172.30.0.11:27017, type=REPLICA_SET_PRIMARY, cryptd=false, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=27, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=5223888, minRoundTripTimeNanos=0, setName='rs0', canonicalAddress=172.30.0.11:27017, hosts=[172.30.0.12:27017, 172.30.0.11:27017, 172.30.0.13:27017], passives=[], arbiters=[], primary='172.30.0.11:27017', tagSet=TagSet{[]}, electionId=7fffffff0000000000000004, setVersion=1, topologyVersion=TopologyVersion{processId=6b1c4b1d2f029e15559aaff0, counter=7}, lastWriteDate=Fri Dec 11 19:49:06 UTC 2026, lastUpdateTimeNanos=2202042859540}
+Dec 11, 2026 7:49:08 PM com.hazelcast.client.impl.connection.ClientConnectionManager
+INFO: worker-backend-2-index [search-engine] [5.7.0] Trying to connect to [172.30.0.11]:5701
+[cluster-6b1c53b46a8a1b5ab1fa6b86-172.30.0.13:27017] INFO org.mongodb.driver.cluster - Monitor thread successfully connected to server with description ServerDescription{address=172.30.0.13:27017, type=REPLICA_SET_SECONDARY, cryptd=false, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=27, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=7636561, minRoundTripTimeNanos=0, setName='rs0', canonicalAddress=172.30.0.13:27017, hosts=[172.30.0.12:27017, 172.30.0.11:27017, 172.30.0.13:27017], passives=[], arbiters=[], primary='172.30.0.11:27017', tagSet=TagSet{[]}, electionId=null, setVersion=1, topologyVersion=TopologyVersion{processId=6b1c4b1dc0085e22d89a5fe9, counter=5}, lastWriteDate=Fri Dec 11 19:49:06 UTC 2026, lastUpdateTimeNanos=2202039147728}
+[cluster-6b1c53b46a8a1b5ab1fa6b86-172.30.0.11:27017] INFO org.mongodb.driver.cluster - Monitor thread successfully connected to server with description ServerDescription{address=172.30.0.11:27017, type=REPLICA_SET_PRIMARY, cryptd=false, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=27, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=10551741, minRoundTripTimeNanos=0, setName='rs0', canonicalAddress=172.30.0.11:27017, hosts=[172.30.0.12:27017, 172.30.0.11:27017, 172.30.0.13:27017], passives=[], arbiters=[], primary='172.30.0.11:27017', tagSet=TagSet{[]}, electionId=7fffffff0000000000000004, setVersion=1, topologyVersion=TopologyVersion{processId=6b1c4b1d2f029e15559aaff0, counter=7}, lastWriteDate=Fri Dec 11 19:49:06 UTC 2026, lastUpdateTimeNanos=2202039147673}
+[cluster-6b1c53b46a8a1b5ab1fa6b87-172.30.0.12:27017] INFO org.mongodb.driver.cluster - Monitor thread successfully connected to server with description ServerDescription{address=172.30.0.12:27017, type=REPLICA_SET_SECONDARY, cryptd=false, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=27, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=1764632, minRoundTripTimeNanos=0, setName='rs0', canonicalAddress=172.30.0.12:27017, hosts=[172.30.0.12:27017, 172.30.0.11:27017, 172.30.0.13:27017], passives=[], arbiters=[], primary='172.30.0.11:27017', tagSet=TagSet{[]}, electionId=null, setVersion=1, topologyVersion=TopologyVersion{processId=6b1c4b1d0d3195e9907473f4, counter=9}, lastWriteDate=Fri Dec 11 19:49:06 UTC 2026, lastUpdateTimeNanos=2202042128877}
+[cluster-6b1c53b46a8a1b5ab1fa6b87-172.30.0.11:27017] INFO org.mongodb.driver.cluster - Discovered replica set primary 172.30.0.11:27017 with max election id 7fffffff0000000000000004 and max set version 1
+Dec 11, 2026 7:49:08 PM com.hazelcast.client.impl.spi.ClientClusterService
+INFO: worker-backend-2-index [search-engine] [5.7.0] Members [4] {
+	Member [172.30.0.11]:5701 - 401547d3-7148-4967-bfa7-0ca1000765ae
+	Member [172.30.0.14]:5701 - 554e04eb-16ce-49ac-9c66-3baf89e0d2ff
+	Member [172.30.0.12]:5701 - d8c74031-fd77-4e44-9a81-d21a2ee49f98
+	Member [172.30.0.13]:5701 - a0ce9ee3-af80-4633-a91c-76252bea696f
+}
+
+[cluster-6b1c53b46a8a1b5ab1fa6b86-172.30.0.11:27017] INFO org.mongodb.driver.cluster - Discovered replica set primary 172.30.0.11:27017 with max election id 7fffffff0000000000000004 and max set version 1
+Dec 11, 2026 7:49:08 PM com.hazelcast.core.LifecycleService
+INFO: worker-backend-2-index [search-engine] [5.7.0] HazelcastClient 5.7.0 (20260512 - b9df48a) is CLIENT_CONNECTED
+Dec 11, 2026 7:49:08 PM com.hazelcast.client.impl.connection.ClientConnectionManager
+INFO: worker-backend-2-index [search-engine] [5.7.0] Authenticated with server [172.30.0.11]:5701:401547d3-7148-4967-bfa7-0ca1000765ae, server version: 5.7.0, local address: /172.30.0.12:48761
+Dec 11, 2026 7:49:08 PM com.hazelcast.internal.diagnostics.Diagnostics
+INFO: worker-backend-2-index [search-engine] [5.7.0] Diagnostics service is disabled. You can enable it over Management Center or Operator dynamically.
+Dec 11, 2026 7:49:08 PM com.hazelcast.client.impl.connection.ClientConnectionManager
+INFO: worker-backend-2-index [search-engine] [5.7.0] Authenticated with server [172.30.0.14]:5701:554e04eb-16ce-49ac-9c66-3baf89e0d2ff, server version: 5.7.0, local address: /172.30.0.12:47211
+Dec 11, 2026 7:49:08 PM com.hazelcast.client.impl.connection.ClientConnectionManager
+INFO: worker-backend-2-index [search-engine] [5.7.0] Authenticated with server [172.30.0.12]:5701:d8c74031-fd77-4e44-9a81-d21a2ee49f98, server version: 5.7.0, local address: /172.30.0.12:35831
+Dec 11, 2026 7:49:08 PM com.hazelcast.client.impl.connection.ClientConnectionManager
+INFO: worker-backend-2-index [search-engine] [5.7.0] Authenticated with server [172.30.0.13]:5701:a0ce9ee3-af80-4633-a91c-76252bea696f, server version: 5.7.0, local address: /172.30.0.12:54329
+Dec 11, 2026 7:49:08 PM com.hazelcast.client.impl.statistics.ClientStatisticsService
+INFO: Client statistics is enabled with period 5 seconds.
+[main] INFO es.ulpgc.bigdata.worker.index.IndexRole - index role: design A, 2 indexer(s), batches of 10, publisher every 10000 ms
+[main] INFO es.ulpgc.bigdata.worker.coordinator.CoordinatorRole - coordinator: 200 books seeded, and leases checked, every 10 s while elected
+[main] INFO io.javalin.Javalin - Starting Javalin ...
+[main] INFO org.eclipse.jetty.server.Server - jetty-11.0.20; built: 2024-01-29T21:04:22.394Z; git: 922f8dc188f7011e60d0361de585fd4ac4d63064; jvm 17.0.21.1+2
+[main] INFO org.eclipse.jetty.server.session.DefaultSessionIdManager - Session workerName=node0
+[main] INFO org.eclipse.jetty.server.handler.ContextHandler - Started o.e.j.s.ServletContextHandler@587a1cfb{/,null,AVAILABLE}
+[main] INFO org.eclipse.jetty.server.AbstractConnector - Started ServerConnector@64f1fd08{HTTP/1.1, (http/1.1)}{0.0.0.0:7070}
+[main] INFO org.eclipse.jetty.server.Server - Started Server@4487c0c2{STARTING}[11.0.20,sto=0] @627ms
+[main] INFO io.javalin.Javalin - Javalin started in 68ms \o/
+[main] INFO io.javalin.Javalin - Listening on http://localhost:7070/
+[main] INFO io.javalin.Javalin - You are running Javalin 6.1.3 (released March 2, 2024. Your Javalin version is 1014 days old. Consider checking for a newer version.).
+[main] INFO es.ulpgc.bigdata.worker.Main - worker backend-2 listens on 172.30.0.12:7070
+Dec 11, 2026 7:49:08 PM es.ulpgc.bigdata.core.application.search.ReadinessMonitor tick
+INFO: routing: worker-backend-2 registered, not ready
+Dec 11, 2026 7:49:08 PM es.ulpgc.bigdata.core.application.search.ReadinessMonitor tick
+INFO: routing: worker-backend-2 ready=true, up
+Dec 11, 2026 7:49:18 PM com.hazelcast.client.util.ClientConnectivityLogger
+INFO: worker-backend-2 [search-engine] [5.7.0] 
+
+Client Connectivity [4] {
+	Member [172.30.0.11]:5701 - 401547d3-7148-4967-bfa7-0ca1000765ae - connected
+	Member [172.30.0.14]:5701 - 554e04eb-16ce-49ac-9c66-3baf89e0d2ff - connected
+	Member [172.30.0.12]:5701 - d8c74031-fd77-4e44-9a81-d21a2ee49f98 - connected
+	Member [172.30.0.13]:5701 - a0ce9ee3-af80-4633-a91c-76252bea696f - connected
+}
+
+Dec 11, 2026 7:49:18 PM com.hazelcast.client.util.ClientConnectivityLogger
+INFO: worker-backend-2-index [search-engine] [5.7.0] 
+
+Client Connectivity [4] {
+	Member [172.30.0.11]:5701 - 401547d3-7148-4967-bfa7-0ca1000765ae - connected
+	Member [172.30.0.14]:5701 - 554e04eb-16ce-49ac-9c66-3baf89e0d2ff - connected
+	Member [172.30.0.12]:5701 - d8c74031-fd77-4e44-9a81-d21a2ee49f98 - connected
+	Member [172.30.0.13]:5701 - a0ce9ee3-af80-4633-a91c-76252bea696f - connected
+}
+
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005008 task=98fb362b-3af1-48a7-8ef9-62ece94a9c0b node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005006 task=535eff70-0ab0-46aa-b17b-bcbecdb3a43c node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005003 task=8ad94c99-cd2b-4d9e-9771-a4201bcabf8f node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005010 task=491f32e2-a867-4564-b8c9-7992c768df6e node=backend-2 attempt=1 status=COMPLETED
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005005 task=03734c71-b169-4a52-a61a-26fcd526b6ef node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005007 task=95a28f8e-7567-4caf-9dbd-38ff46fdd654 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005001 task=636f5b4e-6a44-470d-a237-7db5d8b84c67 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005034 task=f6fd4554-6385-4bb6-88e6-8d58ffa4693b node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005035 task=e95c7bec-83c5-4fe5-831b-b5d40b95b08e node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005002 task=4fb41458-69d0-485f-8010-13b74ecad461 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005033 task=f54ecd82-b856-41e9-8073-1c3abefa4c36 node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005015 task=960c585e-16af-4141-9642-e0de21d5b109 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005016 task=59a14de3-35f6-4ec3-9748-4e8519b92bbf node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005012 task=1f0bb75f-addd-4941-aa07-cb1937831b0f node=backend-2 attempt=1 status=COMPLETED
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005004 task=3e875f91-3ebb-4555-9bfd-e2d32eadbc23 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005039 task=79909cee-8665-497a-8b03-80eb2a3f5831 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005037 task=65a22f15-dee8-4d78-9965-086e97ce5a4e node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005038 task=5f7b3f52-7c8c-4d81-a2aa-4e1793ab3645 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005046 task=6086c352-a85d-4fba-bb24-ba5515900dbb node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005048 task=59f87797-9af1-421a-84f3-e200f3f9b00f node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005045 task=a8a010cd-a9c2-4a49-88aa-2f18af4172e2 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005050 task=603ae37c-e003-4960-8ae1-2afb1b36ccb5 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005054 task=dee55a8e-4da2-434c-9b40-04ceecfda630 node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005025 task=bbbd3c7a-a5cc-4d7f-8638-751bca07f0b1 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005005 task=051a2164-94db-4320-970c-dc8490628b6f node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005007 task=72ea5eda-3d3a-4932-86ee-f1945b8e57c0 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005030 task=2a0f2e82-bf2a-44ac-8cb1-178c145b4a65 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005029 task=1395fec5-76ef-4488-8e45-6ecbb690266d node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005032 task=7b4f9b7b-f13b-42ce-98f3-13ca0fdf1f8d node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005026 task=c727b457-687a-4f3d-aa8c-4df794c793bc node=backend-2 attempt=1 status=COMPLETED
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005059 task=9cd59b01-f45a-4b2a-9628-8f176794ab99 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005060 task=8de72a39-2f41-47b2-aaf0-a80cd03ca377 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005058 task=7b155f52-2a74-496c-a8d0-d81bf0985d76 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005063 task=5618d04b-6ffd-4fc4-87b5-a1987c032473 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005065 task=5c52cf9d-0202-4916-b3f7-ff3427ad0d2f node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005064 task=157b9f91-1762-4009-ac96-d7debd089ff7 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005073 task=edd27c27-3037-406c-9558-89a57fab39d4 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005077 task=81ec7029-422b-42b9-95b4-04dcb8a2d224 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005072 task=37ff6d57-e89d-4e3b-a0f5-6c3bb2685716 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005076 task=554a190d-1da8-420c-88d7-452c6d7e0e3d node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005078 task=3363547e-3890-4f26-a4f3-4d34e9797a63 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005080 task=3f89ce84-8269-435e-8a0a-6fc9648d88d8 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005079 task=8c7c4a98-ed3b-49f3-87a6-329505e25897 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005088 task=1aa55fd2-976b-4916-b7ec-6d959a5c2dcc node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005051 task=0b095abb-2e58-45a1-baeb-b676d4e810e4 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005050 task=3495300c-7919-40c7-a78c-55ed365ccfef node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005055 task=53619e92-b2ef-47ba-8167-0d832cb9c8e3 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005062 task=65175eb5-2217-4068-9910-a8e072eaf442 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005058 task=b9306c06-0a47-4b97-a35d-c62cae63ea5f node=backend-2 attempt=1 status=COMPLETED
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005089 task=cebb9d67-0169-4790-9287-fc911bd54da2 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005091 task=abcb8f64-7f49-4710-99ce-5dc30621454d node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005093 task=a0454226-e1bb-4bba-b3f3-f92eb2f45425 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005086 task=40bdacc5-217a-4fb9-98fa-935f60c5187d node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005053 task=7e863d8e-389f-4d7e-98bd-e344cc34cc1d node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005056 task=841289f3-0c2a-4c12-a442-1576bb2c30ef node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005061 task=a514039d-9609-466e-aa9b-afd39794822d node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005060 task=3aa96c36-4204-4420-9117-53e0d4160109 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005065 task=b589c624-92a6-4f45-bfac-4ce16fe9c9bd node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005067 task=0daf5ee1-65b9-47e9-9a56-00a15a67d038 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005069 task=a5a7d809-08a2-4725-be10-badd07481ef6 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005064 task=5374d9ea-51da-49df-b193-bb7f67e4b4b1 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005073 task=8f37ca4d-f741-45c7-a8e7-c4cad112e76b node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005077 task=4df1a927-ae80-4566-9fbe-b765a8f6cd16 node=backend-2 attempt=1 status=COMPLETED
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005100 task=9d03b9c7-cb16-4e8b-b90d-f7aa8e1deb66 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005101 task=3f23cb99-4933-4c91-be2d-a31322c5f86e node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005104 task=5986a4ca-f57f-4893-95bf-bdbae9adb923 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005097 task=4f8c8fc0-b982-49d2-9e82-b57ba904531f node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005105 task=b1657f3a-bc3e-43d7-860c-02a88b7a7b0d node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005107 task=af5639c6-c023-44f4-854f-f87cdff1a466 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005108 task=6dadabef-b8e2-4204-829e-6ee930a91ff5 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005109 task=0f19dca5-dbba-4f15-bb04-c5d7e9e0056a node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005117 task=5e15fd15-0f2d-4c6b-b344-6ca994b66a04 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005118 task=98e9012a-9e85-4028-bf5a-61676caaf4e8 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005115 task=435073eb-1ea4-402f-90fc-b2a68df6b4ee node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005120 task=d823a509-289f-4e6b-a59e-bbf49edbb867 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005124 task=029b9572-a4ca-4abe-a866-65e949c8083c node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005123 task=c71ea1e0-331a-4784-a8bf-dad6aa25022b node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005121 task=02c762c0-543f-4c4c-b5e2-8cd2f39fc427 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005125 task=ca59b948-9658-4c54-834e-3bd2727d4781 node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005094 task=38f5839c-a736-48c3-9d58-cd50f0334c53 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005100 task=0b98aa90-fce6-41c0-b2ca-82e6638745e7 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005103 task=104a0658-9f24-4db7-9558-f0aba79a8cfc node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005101 task=bbe0159f-4fbd-4072-95d1-fad06c0cd726 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005097 task=e7a42066-c865-4768-b46b-8dc87a4bf6e3 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005105 task=b42f43ec-90da-45cc-86d4-0a661d2b654b node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005107 task=863b7028-be04-4c03-849b-61d24bacd4f0 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005076 task=7ac6fe0b-f5e3-4b17-9757-3efde9986b94 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005081 task=02756a41-928d-452f-93cc-e6a80e691fbd node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005079 task=18d36272-d2e7-450e-93d4-578d3bd57b45 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005090 task=a3a1f2ee-f2f4-4d89-a0d0-aa8cc51949c0 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005091 task=c9032f49-9a9d-40a9-b618-b04dbaf95705 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005095 task=fdb36907-2372-4c67-88ad-a32cb0cf93de node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005098 task=8413857e-94e8-48a3-96bc-7ccbb6ebf3a4 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005099 task=db59846c-04cd-4759-892f-a820bf460664 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005096 task=7a5a5e9f-43ce-47da-bb9d-a356312d43f0 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005104 task=31e173c1-a5ac-4bcd-ac62-6177abdc027f node=backend-2 attempt=1 status=COMPLETED
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005135 task=377c24d6-a476-4a78-ab32-55b95a288dfa node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005138 task=34f30f44-96a2-43a7-b0c2-e3b7d35f4b00 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005140 task=ef2c40d1-05be-49ed-a92c-221fab4d26c8 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005134 task=291146da-0bf6-4232-af97-34c5b11df9f8 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005128 task=8c57e71a-4d68-4cbc-a5d5-00612563217c node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005139 task=546904e4-fd1c-4fe1-af35-469038014641 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005136 task=e391409e-fe03-48a2-b65e-4d42d2e73bda node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005141 task=07c0c50f-9367-4993-8ec2-37d52491c8c6 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005154 task=7d1fa052-4df6-4f19-a940-64b992b22bbb node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005150 task=3e779c78-7e45-4472-bbb4-8d0908fa46fa node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005151 task=a50ec065-c566-4a12-9c92-8f6a0af138c7 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005156 task=b2c44d05-9a49-4d3f-a244-538865d73a02 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005153 task=4affcfb3-2bf3-475c-bbec-225a381a0117 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005152 task=1a6b7151-ff03-48aa-aa80-c0d306ee94c9 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005155 task=91126b53-2bd0-46a4-b09f-9ef178b15703 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005158 task=1ffee878-2c7e-4a6e-8dc5-1c96c847abde node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005127 task=fdb0b503-4c81-447d-9267-a341606c29d9 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005137 task=b117a9c8-b6e5-4230-b4d6-49130ce5ef96 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005133 task=4f76c5f7-1b19-4b2e-ae7d-4aeffcdd1a37 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005130 task=99a80a14-a327-492c-b42f-3bb571e4838b node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005134 task=6fb4fad1-d228-409c-a563-9ba5593d17d3 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005142 task=c7fc1ac1-2d97-4682-a90e-57040fd664ef node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005143 task=7a448e36-e95b-4a6d-88b8-b2dd76c30f37 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005132 task=22ee446b-6219-45d6-b5da-dcaca38adfec node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005131 task=3180d848-c566-4b85-b288-bc54b1cc6509 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005129 task=4bf8e8f3-85a9-4c2d-8990-9b3a8b0c8ad6 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005140 task=2cb404e1-eeb8-4c31-8894-e69b412e65ec node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005128 task=22a69249-55e4-43d7-aac0-294c6f41cb6a node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005141 task=6c282e6b-a73c-4465-8298-168d893ed295 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005145 task=72322fd8-bc05-4a89-b39e-f5440a56b11a node=backend-2 attempt=1 status=COMPLETED
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005169 task=ee028627-5c26-40b2-9643-fdc003e4e612 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005168 task=d67b09cb-b557-4b14-9839-64a0ea79d9c5 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005167 task=6a592d9a-f924-4e6b-b594-07497306f342 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005173 task=f083fa61-e71c-4826-8558-3d20859e7e10 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005170 task=f232d83b-cf10-42cb-9014-2f3f6595a394 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005174 task=fbb2d2b6-debd-4b71-9b05-eacb997ec794 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005176 task=ac3ca8f4-5fd8-40f9-b1f4-03402ffc1578 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005171 task=7e51e101-99f5-4065-ab64-acc5b8fa09ee node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005165 task=deab144f-8bc4-41ad-97ee-839b416c88dc node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005161 task=e0fe6d3e-1991-45d3-b2c3-52092021b71c node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005166 task=8d99cfff-d369-443b-9e61-acd6b3555028 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005162 task=d721ca8b-0ebc-4d59-9bb0-f5e7d3a46ee9 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005163 task=787d9473-c9e3-42e0-bab7-fbcf96d5dd4f node=backend-2 attempt=1 status=COMPLETED
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005184 task=be501435-88ca-408b-88b0-c4a3e164f7cf node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005189 task=19fcae5c-4bd5-4da2-bd58-1377d320e7f4 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005188 task=c88201ab-5d5e-44a4-a6d3-6117fe649dc3 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005192 task=89661f30-0632-4a24-9f61-d13ad96252d0 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005191 task=db8bdf85-2a7c-4ee1-9c48-08a4cd0f7e72 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005186 task=663a4477-186b-45fd-9950-df5b4183a2d2 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005190 task=635a62a2-1c59-44d2-83fe-40d553046143 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005187 task=74504331-2e5f-4119-bb71-026356854af9 node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005179 task=e68e94b1-1ac0-4440-bf0d-84f6abe1e190 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005181 task=9189933c-d362-4a1c-9d32-3aa3476aa77d node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005180 task=e64e44f0-a4ac-43cb-bbc8-ec18e91b219a node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005177 task=3f196f60-987a-4342-9a0e-121eba6d932f node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005167 task=146e2103-c5a8-4d99-b955-367fbf2621b9 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005170 task=fda75297-dec6-45bc-93f2-113cbb9db239 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005174 task=f1aae5a9-45b7-4116-be7c-532798cedb9a node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005169 task=8ff0b87b-047a-424c-91b7-0380be6e688b node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005168 task=ee49aef5-2e1d-4936-851d-cd952250f644 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005172 task=02e1649e-eb47-465a-92e5-7c0555ee568f node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005171 task=b369c487-6b5d-4ef4-8f78-f291b97b3a6e node=backend-2 attempt=1 status=COMPLETED
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005201 task=ba0c03f5-fad8-4137-aabe-f2f0872c21b0 node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005190 task=0c591564-857c-40b6-80d9-6ca1ceda9807 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005195 task=3a65cbb6-af49-4c76-a225-a96b483596dd node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005193 task=db5b99f1-e7e5-41e9-a829-0c964e682b5b node=backend-2 attempt=1 status=COMPLETED
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005203 task=81b9522d-83e1-4857-8306-fe276df4f43f node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005202 task=738e193b-fecc-4814-974d-d662d581e2f3 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005208 task=6b9b70df-966b-4009-b7aa-61c48eadb5a7 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005207 task=274374f3-2561-4764-b847-08232a7c14fb node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005204 task=67049c57-e026-400d-ab44-35a8c3b30b01 node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005188 task=28eb1a73-5070-46f4-a148-b007e1f623b3 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005187 task=3ec3021a-7746-41d8-9a83-2e3619a5f26c node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005196 task=0075967f-5b54-412b-9d03-411f08b3ab37 node=backend-2 attempt=1 status=COMPLETED
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005206 task=4557fcef-abea-41e8-9a71-c1e8eab8d570 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005205 task=d9870b77-95c8-4909-bf6d-62c70ae91288 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005216 task=478d2d03-d44b-4951-b9fd-1b94158d820b node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005219 task=1e040b8c-d409-442e-9f80-7a5e89602e5b node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005220 task=d2781090-c6fc-4010-b9cd-6b00c435fde4 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005218 task=0af7d48a-7378-4075-934b-838bb9072a6e node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005221 task=c0c401c9-4594-4f00-a2a7-2e34061103cc node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005209 task=843ea145-1c3d-435f-a1ed-bb494855043d node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005205 task=5edc3377-8b06-44d2-aef1-ce92a671fffe node=backend-2 attempt=1 status=COMPLETED
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005222 task=81e5b3bc-08b2-4946-98bb-8ebca4f77b4c node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005228 task=d5f2484b-2d9e-48f2-a99f-a89c50ff3f29 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005229 task=f8a302a0-4347-42f2-a5dd-41313cd6debd node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005231 task=703b9adc-86ab-4028-9e06-5a744cae80a6 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005235 task=768a03a7-d163-4212-ad63-95a294e85a0b node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005244 task=ad8576b5-ace0-44f5-9ccb-27c4ccac05dc node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005234 task=6dda386b-2bce-4bee-a053-76ecd2441844 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005241 task=ea3eda14-3638-4e30-acdb-604fd74dfb20 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005237 task=3f13d0fb-0dca-4334-aabe-00a1aa5b7910 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005236 task=b880f125-c977-49c9-ac33-6771f8a8ba25 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005246 task=17f51960-396d-4a3b-ad8c-eb01693a00bf node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005200 task=caec0eda-9831-4974-9796-801e731445a8 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005201 task=8ed28a1e-ecd0-46fe-8746-24b29c3a00f2 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005199 task=6e41143d-68c4-42d7-b999-7594df5332e0 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005202 task=3d55d7df-6b04-411d-baa0-6b5066616dca node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005203 task=176c54e1-77d6-4e2e-8cfd-fc7a59eb9850 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005208 task=51e996de-dbae-42ac-9078-35bb53846548 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005213 task=4f13b485-37d1-4e8b-8629-df47199ab71e node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005206 task=6955ad9e-f646-447e-baad-0207d04abd69 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005214 task=733bb1cd-9d2b-4159-8251-e54e08800b16 node=backend-2 attempt=1 status=COMPLETED
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005250 task=1494692a-9649-4aa4-8ecb-ef957243e314 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005249 task=e8186661-db0a-4508-be6e-c39fcc3a8f7a node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005259 task=45f7ac35-3a80-4fa3-b1f1-ac44bd75fb23 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005253 task=34da5f8e-ce77-41ba-b332-e9f01a20d363 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005252 task=0ddbe3a2-267f-41c3-b609-43b892a9ba80 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005257 task=2430bd2b-00a3-4206-80f0-cfbbbff993b0 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005254 task=86b3c1d9-c8a3-4ccc-8e3e-3cc4fa9ca6b7 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005264 task=25d0b1f8-dd9a-4364-9c60-3c5f52524742 node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005215 task=0569ffcb-0294-4bef-a0f3-e9d3b9e00cbf node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005218 task=7fcdcf5d-2d24-463e-98ce-0df4b04d5273 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005223 task=c1744d0f-56d2-4e28-88d4-0ae5f6964df6 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005224 task=0cd5adc2-f7a7-4574-bb67-57ead28f454a node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005228 task=0f2dcfe2-c2b7-497f-b803-e2007ac107a3 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005230 task=0219860f-ebd6-4a34-a51d-c61c0d94307d node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005229 task=d8f5ca05-f2ec-4722-8b8f-838dcfeee5a8 node=backend-2 attempt=1 status=COMPLETED
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005262 task=02cfa55c-0b0a-4f97-9226-c30a310829ac node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005232 task=d0a3e0d8-13ff-45c3-bf82-3391df9711f7 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005235 task=c6030538-e1df-432d-8f94-89171e0d01ea node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005244 task=6c8bcc6c-1173-4a6d-b03e-8f91040e8ecd node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005242 task=fe2353a8-93ca-4b5c-b9aa-4ba7e6cc2ce3 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005240 task=e5464e09-d137-4a02-8692-56f7fb5760f1 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005245 task=620b0a78-6bb6-4dec-846e-67180a25ca3e node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005246 task=8e4d83b0-6fe3-4b52-9b41-57130dad5004 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005250 task=ac683262-7c75-4f03-8469-0311077941ff node=backend-2 attempt=1 status=COMPLETED
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005274 task=81f48749-8686-407f-9166-50497cda72b9 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005273 task=559a263f-9512-4f63-bd5f-f412bbd24923 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005265 task=7c03b508-f0e7-4970-94f6-7a3baa29eb01 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005272 task=c887ae84-8b03-47a6-b6a1-9a2ce445c503 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005275 task=6ffb70ad-5159-4296-9fef-cb69843d90f1 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005276 task=950a4958-6a2d-4623-a23e-b55828adc7f3 node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005261 task=ce42640b-5f53-4f29-b735-8689425b78c7 node=backend-2 attempt=1 status=COMPLETED
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005278 task=a8eb750e-4f70-4b60-91dc-0a2912cf36e4 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005277 task=a219958f-47fc-4e0a-89d6-f4d1bdbd011d node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005249 task=3724ee20-8bbf-4d51-839b-ecd4b852a795 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005248 task=b8da098c-bb34-42e3-89aa-8b3247b6d0d4 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005258 task=a24cef42-dd6a-4bea-8f4f-52d6f46aee95 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005256 task=4d27d26b-8609-4c0a-a56a-c0fefc8988f3 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005257 task=dc743aca-d25f-4712-82e1-0f2dc919d8c4 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005254 task=e7f1ab68-4603-4217-8c3c-f27d8f9c051c node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005264 task=32d83921-340c-47c0-9458-c3252a8ab776 node=backend-2 attempt=1 status=COMPLETED
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005289 task=ee4a2066-5f27-4707-82cd-46e3a4a1c4f1 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005290 task=89a335d8-7908-4354-83c0-3d77d1ab996e node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005285 task=7a6e00f8-5c9d-4b3b-9164-0ae273b71551 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005291 task=1c3f966b-92c0-4743-847b-a6d4da12219a node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005286 task=61f35d17-4ac6-45e2-96e3-cacc192704ca node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005292 task=ecd2add9-761c-4bb5-a4b7-21a85414eee3 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005293 task=f18fb554-5e5a-4a6c-964c-c23e80d9b1c7 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005294 task=53cf15cd-4a05-459d-a5c6-17baf87cbe9a node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005305 task=19f5a8a3-2fe6-464c-9471-86f45c86d34d node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005302 task=d23398b5-ac20-406c-9a19-efb234f2ff6f node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005304 task=829f0519-e7d1-4186-8250-94d9bf9f01a0 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005306 task=c26b39f6-f68f-4330-887b-c77c496b07aa node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005303 task=cbee4562-f53d-45b9-bcf1-c43fe130bb8c node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005308 task=4e04ac5c-7a93-454c-b76f-974f146c9e12 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005311 task=b706eca7-f4f5-4b5b-a5d4-bdd8d53f84cb node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005271 task=9a8d85f2-4da4-44ba-817d-56f256293260 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005268 task=0331d7db-bf1b-4563-9299-c9234cbd12d4 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005267 task=a6c73799-470f-45f6-ac31-6400ae3eee26 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005274 task=25215adf-790d-42f2-b822-b36ac5e43b59 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005273 task=39366fa6-e8bd-4a2c-9773-9d90bd8ffd15 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005266 task=19f7bdb4-39bc-4f77-86ac-e580ba53ac5a node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005269 task=ee72bdd1-fbd7-4f5a-9b6c-5f11993cbcfe node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005275 task=fd109d0c-4115-4564-a244-816ceb10fb7b node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005278 task=db28c527-53d4-4184-9096-d1e212b34991 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005281 task=2438cb91-7954-481a-8409-3564e4ca08f1 node=backend-2 attempt=1 status=COMPLETED
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005312 task=51f419ab-8192-41c9-945e-e7236ce81993 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005317 task=c1eb1baf-4930-4b2b-bbf6-5a69e44e6a7d node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005321 task=b211177c-a3a9-40a7-a856-d884e374f7de node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005322 task=a12a3c3d-477b-4837-915b-244a7c59c335 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005323 task=887d8006-eeb1-425e-a2a8-e6cf0ccd86dd node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005320 task=f4082337-4e41-4c08-953a-85a188cf8e5e node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005319 task=82d08e78-24dd-4bce-b8a0-894cf5889cef node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005265 task=d558ef5b-3b75-438b-a3c4-2a63c29826a4 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005276 task=cc369f68-30cd-4b0e-bae3-4398766290b5 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005277 task=33547c98-2310-432f-92d7-fe8f5bc5390c node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005280 task=35d5b411-4ade-454e-9945-908fc7d0dddf node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005283 task=120cefca-e714-42e8-a52d-8b3a5832fd0a node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005288 task=4090f10c-2d7f-4867-bb5f-468f38472cb3 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005284 task=33906a9e-abf7-442e-b828-91b65d23364d node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005285 task=2a5ad734-81ea-4494-9d2b-39ad314c82bf node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005291 task=7b50117a-8821-48f5-8cb8-7ffb8afb6abc node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005287 task=6c260317-1b26-46ff-86a0-9bd71208d2f5 node=backend-2 attempt=1 status=COMPLETED
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005327 task=227610b4-1295-4403-8e5f-c9ba22aecfee node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005328 task=b6b40429-a9cd-45f4-bca7-f782b2b0b104 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005335 task=2c58f641-9a3c-4a10-8b43-4d870fbd5ba3 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005333 task=96e1c162-1feb-449f-b023-356dea9293f7 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005337 task=b7ab9927-7432-4c10-91ff-dd3cb8480a16 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005339 task=40b010cf-7c79-4fb0-8805-379b534af21c node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005338 task=fd386c66-cca4-49c9-91e7-b1294ce5668b node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005336 task=cb6cccac-f9b8-486f-a43f-0450ad35a831 node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005305 task=91d55a43-2a47-4294-9dd9-1b8106774fe0 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005301 task=7e1684a2-13f9-4e46-a5aa-c876c037d573 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005302 task=832cccbe-fa56-48bd-9ca8-ef3a1c86edd8 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005303 task=642b52e2-1e2d-4c9c-b904-90284237dfa6 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005310 task=06a42ab7-c057-4f03-923a-e49f351abc33 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005307 task=7aa3abda-ce60-4652-90b1-912be17624e5 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005311 task=f780afee-53da-490f-9fd5-73f1742cbd69 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005314 task=a2a182ed-f0d6-4ee7-9c7b-a73407a85dac node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005315 task=0d372a2d-b114-493f-9e81-6bc2324d8fb2 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005317 task=492c812a-0963-442b-a59e-b7ded287cfb9 node=backend-2 attempt=1 status=COMPLETED
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005343 task=2aca25cb-1948-4abd-8f0b-7ecfd491626f node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005344 task=bcfdbdda-108b-4187-b84d-7cc9a8daf034 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005351 task=4242193d-c362-4046-ad98-99eee20376f2 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005350 task=af174ffc-088c-4e5b-ab99-dc36d982b4ab node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005353 task=0976fbc5-cb7c-4784-a142-0a7dc1f866bd node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005320 task=2bfb3992-b701-4256-ba8b-178918caf31e node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005323 task=eaa5ec46-5731-4295-9d0f-40db8d31fbec node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005324 task=365f8ee8-011f-45bc-b2b7-c9684344c1e6 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005325 task=5bdde87d-30e9-414f-b291-e41ed52071bf node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005328 task=4bd1e62b-0ff1-40b4-a1b5-f9c182d71b8d node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005329 task=539ad4bf-61cb-4f9e-944b-128251779614 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005330 task=f10db0c2-f791-46d1-9761-de6e00673f5c node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005331 task=9961bd2d-0c4c-4167-9e70-d74a1202d2ce node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005335 task=2df806dc-1a69-4fab-807c-c0b6a4ecf29f node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005340 task=db16ed7a-8707-4da5-998d-5532e68bfd66 node=backend-2 attempt=1 status=COMPLETED
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005356 task=244e578a-ab57-4ba2-a85c-8d706d52f35d node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005354 task=5ab4ab28-66a2-46f0-8ded-7d978f5bcd87 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005357 task=9c851234-5194-4131-96e6-1f080ed91dc9 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005359 task=9deaa634-5e16-4b2b-a624-5d601625e1b7 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005368 task=145d1913-fa95-4278-8a2b-8ff0c510596a node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005362 task=9c4f0362-ee54-4be0-a74d-8ef51a6736f7 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005365 task=7107df59-8278-4c97-a648-6e9f2c936ec5 node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005349 task=3bd9f05b-69b1-40d1-b24f-9894837482cd node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005353 task=f839679c-c1cc-4d77-835d-f818e315b22f node=backend-2 attempt=1 status=COMPLETED
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005369 task=8c5a95db-b3dd-40aa-b3e7-5ac15b2cad00 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005374 task=0532cf79-f6ec-492f-a7ce-b65d14061dff node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005372 task=d43d05a7-edbe-4ddc-85ba-cd872c246eb1 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005370 task=51fe8883-f13b-44c0-9db8-fd728e7d1df1 node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005339 task=1ff1a27d-f0b6-4fd0-8333-af233fd3bcb9 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005341 task=86b6495e-a0d6-4bed-afda-19e35880eb44 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005342 task=635d3fba-e605-4f7a-8225-9c8cef5cc9b0 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005347 task=b17783d3-8482-44f8-a264-7c54a4090d57 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005346 task=cbfd7e80-e4c1-43bd-8b4b-21ea8fdfe4a1 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005345 task=0b6e59b2-4d72-478d-8b95-ab5dbefa6330 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005348 task=94d0448c-afcc-4515-b3cb-f5dbb9899cd5 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005350 task=d5703208-2b63-46a1-9582-3143b45444f1 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005355 task=ecc5cca7-6248-43bf-8606-d81d403b7387 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005363 task=64c22ac4-48dd-4c8e-b05d-32171ce9c7c8 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005361 task=292ea667-5d49-4758-9bb2-e9510f19eee5 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005368 task=759c2891-0ab0-480d-8b88-80f0e4fdc379 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005362 task=a7e57840-eb0c-4b81-a9c9-06beb49dd719 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005369 task=1fd8bbf2-5756-432c-b35c-e3f659928908 node=backend-2 attempt=1 status=COMPLETED
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005381 task=b40cd405-902a-446b-ab73-b129f643d0ed node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005383 task=3f4d3aed-7360-4d6a-b6c7-507d0ffd6e5f node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005382 task=01c10d08-5ef8-4b62-97b5-b06e96b68b7c node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005375 task=be5708d8-b2a3-4865-a611-ef8fae36fc4d node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005385 task=bceb1f46-6e92-4fd7-8786-e6881ba01034 node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005372 task=6f7966c6-ff36-4ba5-9b7f-9358e871bdf1 node=backend-2 attempt=1 status=COMPLETED
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005388 task=f0bf0ed3-9cd5-4cce-aa6f-ddc3e46ec171 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005389 task=62475ae8-cef2-4b4e-8bb6-31a5b06462a3 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005386 task=b6668b6e-58c1-400f-83d7-0fedbe1e5d73 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005395 task=a102dda8-0bc1-458f-8c23-ce81553ae0ae node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005398 task=0a40f65e-4d2c-4a4b-a174-b4435e22a212 node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005373 task=d1b80775-4a47-4f91-a059-6a2f0e0f2964 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005377 task=12a4d1b7-deca-4539-ba78-9071d50c4590 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005379 task=396183a8-dfa1-4a26-a5ee-f3214678ce92 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005383 task=5a4e5227-78b3-4641-8bad-c01a709b947e node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005385 task=98b1a6b9-9aa3-4540-b5a9-49651b0a5523 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005388 task=71f0d311-ad27-4e65-a75d-e830dd5875f1 node=backend-2 attempt=1 status=COMPLETED
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005396 task=16c3e2e4-8265-4cb0-936c-ab52cf00e196 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005400 task=f983bea1-7933-438d-b929-638d30c0c6df node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005380 task=a974e713-086d-438c-ac42-cc7e3c083e2e node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005381 task=b297a94b-6c5b-4ddb-a1be-09082f59c822 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005378 task=d69710ce-751e-46c9-a573-d270ace03e63 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005384 task=d65e2d32-b780-42d7-a439-b355fb7721b3 node=backend-2 attempt=1 status=COMPLETED
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005403 task=5c54c025-8d6a-42c8-93bc-1669ac1e095d node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005404 task=208f2cc1-948e-47b6-90b5-3d3a140d1eae node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005402 task=4bf22204-9fbb-4d44-a06c-b66109b60228 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005394 task=3cf78f33-539b-4472-94e4-b11d3b3e6075 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005406 task=0ece0b7a-f787-4591-a960-e2a9c8f60eb9 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005408 task=82881c28-6915-4ccd-bee7-a6831e73da5c node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005416 task=2bb9197c-3f69-42db-b996-09f5a418c676 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005407 task=e475512c-293b-46d2-b12e-adf3ebd2da9d node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005412 task=ee9cd29d-2edc-4ec8-86aa-dd3fecfe699f node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005419 task=34633112-c000-4dde-8f69-a34f00fbe301 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005417 task=b598771c-fb5e-499d-b046-02bc54abd5a9 node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005393 task=32070634-1409-43a3-96c7-aab4de837ea5 node=backend-2 attempt=1 status=COMPLETED
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005418 task=1f66b0c5-daf6-4ed3-b8da-3fce0733c2f5 node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005399 task=6cfd5ad6-e773-4934-8bbf-592d5e82be53 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005402 task=963a78c8-b94d-4a55-aa5b-b07809f0d633 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005401 task=19b583ee-c49b-4a89-ad04-d7ece9817ff2 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005398 task=11c00f07-a0c1-4579-9c6e-40649c55e4bd node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005391 task=80d39ecf-b05c-4b1b-9296-54512bad69a8 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005392 task=34226bad-1a4b-48ed-b43a-64141587296d node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005400 task=9f93800b-94a9-41a6-838b-fad62334b5ed node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005403 task=6bac52af-ffb5-4451-83de-a94fdf7cbcb3 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005394 task=d8debf58-c9cb-42f8-950c-bbd2d7f85667 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005405 task=1e03de39-d15b-472a-913e-6728dad6ceec node=backend-2 attempt=1 status=COMPLETED
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005431 task=f66eab83-d06c-4dbb-8123-5adb2e3160dd node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005424 task=9bad69f9-2459-491d-8728-82d1ceafd50f node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005423 task=fb61f7ba-b165-4c47-9c04-c4e58e8b0add node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005427 task=20303f9e-9403-4550-b8e2-36db7e919643 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005432 task=b4433e46-c693-4354-ad61-855dcb81d4a7 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005425 task=506847df-defe-4653-9844-6b9aa5661dcc node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005426 task=71aeea37-0dcf-40c9-b328-520b727d37ba node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005433 task=a58a00f9-ab8e-4f66-9ec1-d7b9ad13c7d2 node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005415 task=da58310f-a350-4e31-8e70-e4f9def4e889 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005410 task=8a98eae4-f69d-486f-abe5-541e190640b9 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005413 task=c0457b4a-d9eb-45eb-b101-87699fb78a46 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005418 task=514ac128-d5e2-441d-808b-44173c43de49 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005409 task=49e82911-7174-4e2a-a135-c50f6c968ac6 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005420 task=8e4eecf3-e3bf-4a24-8c08-c6227dc98e31 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005421 task=b3f4c83b-414f-41bc-afb2-5193f6a7ca88 node=backend-2 attempt=1 status=COMPLETED
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005447 task=786c4768-92b9-4335-a61c-c7b0c05d0e42 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005445 task=b1a2951b-e28b-459f-b002-3d0faf099e24 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005442 task=f170c30b-3c82-4978-a10f-f924ba93a097 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005451 task=da235b07-73f5-4b64-8dac-0d5c30defba4 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005440 task=90675c74-487a-4624-9f68-ec6e7bea9e42 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005443 task=fa6d0b47-85a5-42cc-abc6-77a438947e1e node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005446 task=07cf621c-c7bc-4b13-be0b-fb19908fc71d node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005441 task=152c3f53-4cea-4b26-9140-6c83269d498a node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005439 task=cb33fb6a-d240-468b-bddd-9c2606487d7c node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005425 task=605061a7-e3ae-4c41-8142-82a711fc944e node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005428 task=f2f457b4-063b-4203-a859-5116d4554ff0 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005435 task=ecfbcbb0-3f71-49c3-8f1e-050fd368c7b2 node=backend-2 attempt=1 status=COMPLETED
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005467 task=34353d32-84c4-4eb4-bf88-d1fd96f41f5f node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005460 task=0f7c65cb-a827-410f-9cce-e7b49fbc4b26 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005458 task=0539e4a1-32cf-42e5-9a19-a29ae5e4c697 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005463 task=bf0a723c-6c92-46f6-83b7-679c676d1158 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005464 task=8e3d7a06-95ee-4228-9161-e98e91b47d4f node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005461 task=5c27666d-37ea-40a7-8a87-2ac6b964b0a5 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005465 task=deb8984b-9f70-4c05-a5f8-a864c82424d8 node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005454 task=7f25358a-44b1-4d08-806d-939d76d20c0d node=backend-2 attempt=1 status=COMPLETED
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005457 task=072586f3-e2ab-4131-91e9-eff578fc83b6 node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005442 task=e18d5bff-5734-4d24-933a-0a49e28b3e06 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005448 task=a32fa011-f51f-4c81-baa6-a3064e37f7dc node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005444 task=718e76cd-4f6d-4738-94ec-5a162ba54db9 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005453 task=6f9b3b2e-de4b-4825-8a3e-b9cbd84d0e5a node=backend-2 attempt=1 status=COMPLETED
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005471 task=1a37384e-19fd-4437-8d38-41217efd570a node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005480 task=60dcd917-1c2d-4a9f-a3a3-c6215b352e23 node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005459 task=029a889e-6c6e-41a2-9f5a-f3e04bdff7ec node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005460 task=0c29afb5-5960-47f0-bd59-552f37e1614a node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005464 task=f2eeb365-94d4-4507-929d-9264e42f4bc5 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005469 task=5ea409bd-1fa9-43f0-b864-8de47ce7fef1 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005472 task=12b9dea5-d5f6-443c-8c20-7c4db1506837 node=backend-2 attempt=1 status=COMPLETED
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005475 task=1834d779-488a-4370-bc79-03942787b11f node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005467 task=bfd4d6fd-326f-497e-81b9-bae52f263e5f node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005462 task=25ba94c9-ce11-4f20-95e7-afb6ad797d3a node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005466 task=77a45ad3-0830-49b9-80f1-e04e6e92e8cd node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005457 task=2a5ca05a-be82-4384-815c-9d8d91fc159a node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005471 task=ca7958bb-382a-46a5-b56e-bef852fd48bc node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005473 task=a8333b3a-574d-447a-9a55-c87dfe7acf02 node=backend-2 attempt=1 status=COMPLETED
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005483 task=97109849-7169-45b8-93c9-dc8d1dfdf7c0 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005482 task=41fc2ad1-b8f1-48e4-8922-7c7d312ca5f9 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005487 task=87d3278b-eb90-41b3-b1b4-b46cef3c0bc2 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005481 task=83f76fbe-9218-4374-885e-df267c731de7 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005477 task=19340237-1740-40fb-b58c-ae40c4d68860 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005479 task=42b59c25-682e-4796-a2ed-1db3d0f3b60c node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005480 task=44709379-d850-4fba-9b8d-f6874d5dc39c node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005474 task=29114688-d3f3-4a96-9ad7-b24429e2dfb8 node=backend-2 attempt=1 status=COMPLETED
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005493 task=3eed1643-4caa-4493-919b-690a3173159a node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005492 task=3fd9aa30-edd6-43f3-a53a-75612acc021e node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005498 task=ba0209f8-907f-45d9-b25d-a98e082c8672 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005494 task=f2ed5c96-f1b7-44fe-b2c1-f8f8dee7b0eb node=backend-2 attempt=1 status=COMPLETED error=-
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005482 task=ed1eea87-74b3-4541-9d71-3ef60fd04977 node=backend-2 attempt=1 status=COMPLETED
+[indexer-0] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005481 task=12ee04ec-4b63-45db-a81e-02ac61dfd46b node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005484 task=4125b1c9-916e-4657-a09d-bf112ee67037 node=backend-2 attempt=1 status=COMPLETED
+[indexer-1] INFO es.ulpgc.bigdata.worker.index.IndexRole - index book=2005477 task=6eed4fd6-2a0f-460a-9460-df05822fb426 node=backend-2 attempt=1 status=COMPLETED
+[ingest-3] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005500 task=83bf1465-bd4f-4758-b680-48ce41972e66 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-8] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005499 task=2efca56b-d845-4b34-b99d-f555ad433730 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-1] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005501 task=1ebd4e17-2419-4ae5-a84b-e6f2c092df1f node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-6] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005504 task=d190de50-f05b-4568-ac70-729203fb9968 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-5] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005507 task=55605a3a-c13f-4897-a785-eed689f8d332 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-7] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005506 task=73a0d349-ad4b-414b-beaa-861bcf120393 node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-2] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005510 task=bbe82c70-7a1d-4e3a-bea9-da0fc687b3bb node=backend-2 attempt=1 status=COMPLETED error=-
+[ingest-4] INFO es.ulpgc.bigdata.adapters.inqueue.IngestionLoop - transition stage=INGESTION book=2005512 task=6a1ae067-351b-4312-8fc5-d3028c6d71a3 node=backend-2 attempt=1 status=COMPLETED error=-
+Picked up JAVA_TOOL_OPTIONS: -Xms512m -Xmx2g -XX:+ExitOnOutOfMemoryError
+[main] INFO es.ulpgc.bigdata.worker.Main - worker node_id=backend-2 roles=ingest,index,coordinator design=A
+[main] INFO es.ulpgc.bigdata.worker.Connections - connecting to Hazelcast cluster search-engine at [172.30.0.11:5701, 172.30.0.12:5701, 172.30.0.13:5701, 172.30.0.14:5701]
+Dec 11, 2026 7:53:36 PM com.hazelcast.client.impl.spi.ClientInvocationService
+INFO: worker-backend-2 [search-engine] [5.7.0] Running with 2 response threads, dynamic=true
+Dec 11, 2026 7:53:36 PM com.hazelcast.core.LifecycleService
+INFO: worker-backend-2 [search-engine] [5.7.0] HazelcastClient 5.7.0 (20260512 - b9df48a) is STARTING
+Dec 11, 2026 7:53:36 PM com.hazelcast.core.LifecycleService
+INFO: worker-backend-2 [search-engine] [5.7.0] HazelcastClient 5.7.0 (20260512 - b9df48a) is STARTED
+Dec 11, 2026 7:53:36 PM com.hazelcast.client.impl.connection.ClientConnectionManager
+INFO: worker-backend-2 [search-engine] [5.7.0] Trying to connect to cluster: search-engine
+Dec 11, 2026 7:53:36 PM com.hazelcast.client.impl.connection.ClientConnectionManager
+INFO: worker-backend-2 [search-engine] [5.7.0] Trying to connect to [172.30.0.14]:5701
+Dec 11, 2026 7:53:36 PM com.hazelcast.client.impl.spi.ClientClusterService
+INFO: worker-backend-2 [search-engine] [5.7.0] Members [4] {
+	Member [172.30.0.11]:5701 - 401547d3-7148-4967-bfa7-0ca1000765ae
+	Member [172.30.0.14]:5701 - 554e04eb-16ce-49ac-9c66-3baf89e0d2ff
+	Member [172.30.0.12]:5701 - d8c74031-fd77-4e44-9a81-d21a2ee49f98
+	Member [172.30.0.13]:5701 - a0ce9ee3-af80-4633-a91c-76252bea696f
+}
+
+Dec 11, 2026 7:53:36 PM com.hazelcast.core.LifecycleService
+INFO: worker-backend-2 [search-engine] [5.7.0] HazelcastClient 5.7.0 (20260512 - b9df48a) is CLIENT_CONNECTED
+Dec 11, 2026 7:53:36 PM com.hazelcast.client.impl.connection.ClientConnectionManager
+INFO: worker-backend-2 [search-engine] [5.7.0] Authenticated with server [172.30.0.14]:5701:554e04eb-16ce-49ac-9c66-3baf89e0d2ff, server version: 5.7.0, local address: /172.30.0.12:45453
+Dec 11, 2026 7:53:36 PM com.hazelcast.internal.diagnostics.Diagnostics
+INFO: worker-backend-2 [search-engine] [5.7.0] Diagnostics service is disabled. You can enable it over Management Center or Operator dynamically.
+Dec 11, 2026 7:53:36 PM com.hazelcast.client.impl.connection.ClientConnectionManager
+INFO: worker-backend-2 [search-engine] [5.7.0] Authenticated with server [172.30.0.11]:5701:401547d3-7148-4967-bfa7-0ca1000765ae, server version: 5.7.0, local address: /172.30.0.12:46341
+Dec 11, 2026 7:53:36 PM com.hazelcast.client.impl.connection.ClientConnectionManager
+INFO: worker-backend-2 [search-engine] [5.7.0] Authenticated with server [172.30.0.12]:5701:d8c74031-fd77-4e44-9a81-d21a2ee49f98, server version: 5.7.0, local address: /172.30.0.12:55851
+Dec 11, 2026 7:53:36 PM com.hazelcast.client.impl.connection.ClientConnectionManager
+INFO: worker-backend-2 [search-engine] [5.7.0] Authenticated with server [172.30.0.13]:5701:a0ce9ee3-af80-4633-a91c-76252bea696f, server version: 5.7.0, local address: /172.30.0.12:60533
+Dec 11, 2026 7:53:36 PM com.hazelcast.client.impl.statistics.ClientStatisticsService
+INFO: Client statistics is enabled with period 5 seconds.
+[main] INFO org.mongodb.driver.cluster - Adding discovered server 172.30.0.11:27017 to client view of cluster
+[main] INFO org.mongodb.driver.cluster - Adding discovered server 172.30.0.12:27017 to client view of cluster
+[main] INFO org.mongodb.driver.cluster - Adding discovered server 172.30.0.13:27017 to client view of cluster
+[main] INFO org.mongodb.driver.client - MongoClient with metadata {"application": {"name": "worker-backend-2"}, "driver": {"name": "mongo-java-driver|sync", "version": "5.13.0"}, "os": {"type": "Linux", "name": "Linux", "architecture": "amd64", "version": "6.18.58.1-microsoft-standard-WSL2"}, "platform": "Java/Eclipse Adoptium/17.0.21.1+2", "env": {"container": {"runtime": "docker"}}} created with settings MongoClientSettings{readPreference=primary, writeConcern=WriteConcern{w=null, wTimeout=null ms, journal=null}, retryWrites=true, retryReads=true, maxAdaptiveRetries=null, enableOverloadRetargeting=false, readConcern=ReadConcern{level=null}, credential=null, transportSettings=null, commandListeners=[], codecRegistry=ProvidersCodecRegistry{codecProviders=[ValueCodecProvider{}, BsonValueCodecProvider{}, DBRefCodecProvider{}, DBObjectCodecProvider{}, DocumentCodecProvider{}, CollectionCodecProvider{}, IterableCodecProvider{}, MapCodecProvider{}, GeoJsonCodecProvider{}, GridFSFileCodecProvider{}, Jsr310CodecProvider{}, JsonObjectCodecProvider{}, BsonCodecProvider{}, com.mongodb.client.model.mql.ExpressionCodecProvider@27fde870, com.mongodb.Jep395RecordCodecProvider@2b4c3c29, com.mongodb.KotlinCodecProvider@5ac7aa18, EnumCodecProvider{}]}, loggerSettings=LoggerSettings{maxDocumentLength=1000}, clusterSettings={hosts=[172.30.0.11:27017, 172.30.0.12:27017, 172.30.0.13:27017], srvServiceName=mongodb, mode=MULTIPLE, requiredClusterType=REPLICA_SET, requiredReplicaSetName='rs0', serverSelector='null', clusterListeners='[]', serverSelectionTimeout='5000 ms', localThreshold='15 ms'}, socketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=0, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=<hidden>, password=<hidden>}}, heartbeatSocketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=10000, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=<hidden>, password=<hidden>}}, connectionPoolSettings=ConnectionPoolSettings{maxSize=100, minSize=0, maxWaitTimeMS=120000, maxConnectionLifeTimeMS=0, maxConnectionIdleTimeMS=0, maintenanceInitialDelayMS=0, maintenanceFrequencyMS=60000, connectionPoolListeners=[], maxConnecting=2}, serverSettings=ServerSettings{heartbeatFrequencyMS=10000, minHeartbeatFrequencyMS=500, serverMonitoringMode=AUTO, serverListeners='[]', serverMonitorListeners='[]'}, sslSettings=SslSettings{enabled=false, invalidHostNameAllowed=false, context=null}, applicationName='worker-backend-2', compressorList=[], uuidRepresentation=UNSPECIFIED, serverApi=null, autoEncryptionSettings=null, dnsClient=null, inetAddressResolver=null, contextProvider=null, timeoutMS=null}
+[main] INFO es.ulpgc.bigdata.worker.ingest.IngestRole - ingest: 8 threads from local /data/books
+[main] INFO org.mongodb.driver.cluster - Adding discovered server 172.30.0.11:27017 to client view of cluster
+[main] INFO org.mongodb.driver.cluster - Adding discovered server 172.30.0.12:27017 to client view of cluster
+[main] INFO org.mongodb.driver.cluster - Adding discovered server 172.30.0.13:27017 to client view of cluster
+[main] INFO org.mongodb.driver.client - MongoClient with metadata {"application": {"name": "worker-backend-2-index"}, "driver": {"name": "mongo-java-driver|sync", "version": "5.13.0"}, "os": {"type": "Linux", "name": "Linux", "architecture": "amd64", "version": "6.18.58.1-microsoft-standard-WSL2"}, "platform": "Java/Eclipse Adoptium/17.0.21.1+2", "env": {"container": {"runtime": "docker"}}} created with settings MongoClientSettings{readPreference=primary, writeConcern=WriteConcern{w=null, wTimeout=null ms, journal=null}, retryWrites=true, retryReads=true, maxAdaptiveRetries=null, enableOverloadRetargeting=false, readConcern=ReadConcern{level=null}, credential=null, transportSettings=null, commandListeners=[], codecRegistry=ProvidersCodecRegistry{codecProviders=[ValueCodecProvider{}, BsonValueCodecProvider{}, DBRefCodecProvider{}, DBObjectCodecProvider{}, DocumentCodecProvider{}, CollectionCodecProvider{}, IterableCodecProvider{}, MapCodecProvider{}, GeoJsonCodecProvider{}, GridFSFileCodecProvider{}, Jsr310CodecProvider{}, JsonObjectCodecProvider{}, BsonCodecProvider{}, com.mongodb.client.model.mql.ExpressionCodecProvider@27fde870, com.mongodb.Jep395RecordCodecProvider@2b4c3c29, com.mongodb.KotlinCodecProvider@5ac7aa18, EnumCodecProvider{}]}, loggerSettings=LoggerSettings{maxDocumentLength=1000}, clusterSettings={hosts=[172.30.0.11:27017, 172.30.0.12:27017, 172.30.0.13:27017], srvServiceName=mongodb, mode=MULTIPLE, requiredClusterType=REPLICA_SET, requiredReplicaSetName='rs0', serverSelector='null', clusterListeners='[]', serverSelectionTimeout='5000 ms', localThreshold='15 ms'}, socketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=0, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=<hidden>, password=<hidden>}}, heartbeatSocketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=10000, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=<hidden>, password=<hidden>}}, connectionPoolSettings=ConnectionPoolSettings{maxSize=100, minSize=0, maxWaitTimeMS=120000, maxConnectionLifeTimeMS=0, maxConnectionIdleTimeMS=0, maintenanceInitialDelayMS=0, maintenanceFrequencyMS=60000, connectionPoolListeners=[], maxConnecting=2}, serverSettings=ServerSettings{heartbeatFrequencyMS=10000, minHeartbeatFrequencyMS=500, serverMonitoringMode=AUTO, serverListeners='[]', serverMonitorListeners='[]'}, sslSettings=SslSettings{enabled=false, invalidHostNameAllowed=false, context=null}, applicationName='worker-backend-2-index', compressorList=[], uuidRepresentation=UNSPECIFIED, serverApi=null, autoEncryptionSettings=null, dnsClient=null, inetAddressResolver=null, contextProvider=null, timeoutMS=null}
+[main] INFO es.ulpgc.bigdata.worker.index.IndexRole - index role: connecting to Hazelcast cluster search-engine at [172.30.0.11:5701, 172.30.0.12:5701, 172.30.0.13:5701, 172.30.0.14:5701]
+Dec 11, 2026 7:53:36 PM com.hazelcast.client.impl.spi.ClientInvocationService
+INFO: worker-backend-2-index [search-engine] [5.7.0] Running with 2 response threads, dynamic=true
+[cluster-6b1c54c0682e2d03a67b0f08-172.30.0.11:27017] INFO org.mongodb.driver.cluster - Monitor thread successfully connected to server with description ServerDescription{address=172.30.0.11:27017, type=REPLICA_SET_PRIMARY, cryptd=false, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=27, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=12774659, minRoundTripTimeNanos=0, setName='rs0', canonicalAddress=172.30.0.11:27017, hosts=[172.30.0.12:27017, 172.30.0.11:27017, 172.30.0.13:27017], passives=[], arbiters=[], primary='172.30.0.11:27017', tagSet=TagSet{[]}, electionId=7fffffff0000000000000004, setVersion=1, topologyVersion=TopologyVersion{processId=6b1c4b1d2f029e15559aaff0, counter=7}, lastWriteDate=Fri Dec 11 19:53:34 UTC 2026, lastUpdateTimeNanos=2470036638106}
+Dec 11, 2026 7:53:36 PM com.hazelcast.core.LifecycleService
+INFO: worker-backend-2-index [search-engine] [5.7.0] HazelcastClient 5.7.0 (20260512 - b9df48a) is STARTING
+[cluster-6b1c54c0682e2d03a67b0f08-172.30.0.13:27017] INFO org.mongodb.driver.cluster - Monitor thread successfully connected to server with description ServerDescription{address=172.30.0.13:27017, type=REPLICA_SET_SECONDARY, cryptd=false, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=27, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=12442733, minRoundTripTimeNanos=0, setName='rs0', canonicalAddress=172.30.0.13:27017, hosts=[172.30.0.12:27017, 172.30.0.11:27017, 172.30.0.13:27017], passives=[], arbiters=[], primary='172.30.0.11:27017', tagSet=TagSet{[]}, electionId=null, setVersion=1, topologyVersion=TopologyVersion{processId=6b1c4b1dc0085e22d89a5fe9, counter=5}, lastWriteDate=Fri Dec 11 19:53:34 UTC 2026, lastUpdateTimeNanos=2470036302779}
+[cluster-6b1c54c0682e2d03a67b0f09-172.30.0.11:27017] INFO org.mongodb.driver.cluster - Monitor thread successfully connected to server with description ServerDescription{address=172.30.0.11:27017, type=REPLICA_SET_PRIMARY, cryptd=false, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=27, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=1362079, minRoundTripTimeNanos=0, setName='rs0', canonicalAddress=172.30.0.11:27017, hosts=[172.30.0.12:27017, 172.30.0.11:27017, 172.30.0.13:27017], passives=[], arbiters=[], primary='172.30.0.11:27017', tagSet=TagSet{[]}, electionId=7fffffff0000000000000004, setVersion=1, topologyVersion=TopologyVersion{processId=6b1c4b1d2f029e15559aaff0, counter=7}, lastWriteDate=Fri Dec 11 19:53:34 UTC 2026, lastUpdateTimeNanos=2470036464194}
+[cluster-6b1c54c0682e2d03a67b0f09-172.30.0.11:27017] INFO org.mongodb.driver.cluster - Discovered replica set primary 172.30.0.11:27017 with max election id 7fffffff0000000000000004 and max set version 1
+[cluster-6b1c54c0682e2d03a67b0f08-172.30.0.12:27017] INFO org.mongodb.driver.cluster - Monitor thread successfully connected to server with description ServerDescription{address=172.30.0.12:27017, type=REPLICA_SET_SECONDARY, cryptd=false, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=27, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=12708348, minRoundTripTimeNanos=0, setName='rs0', canonicalAddress=172.30.0.12:27017, hosts=[172.30.0.12:27017, 172.30.0.11:27017, 172.30.0.13:27017], passives=[], arbiters=[], primary='172.30.0.11:27017', tagSet=TagSet{[]}, electionId=null, setVersion=1, topologyVersion=TopologyVersion{processId=6b1c4b1d0d3195e9907473f4, counter=9}, lastWriteDate=Fri Dec 11 19:53:34 UTC 2026, lastUpdateTimeNanos=2470035994576}
+[cluster-6b1c54c0682e2d03a67b0f09-172.30.0.12:27017] INFO org.mongodb.driver.cluster - Monitor thread successfully connected to server with description ServerDescription{address=172.30.0.12:27017, type=REPLICA_SET_SECONDARY, cryptd=false, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=27, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=2343304, minRoundTripTimeNanos=0, setName='rs0', canonicalAddress=172.30.0.12:27017, hosts=[172.30.0.12:27017, 172.30.0.11:27017, 172.30.0.13:27017], passives=[], arbiters=[], primary='172.30.0.11:27017', tagSet=TagSet{[]}, electionId=null, setVersion=1, topologyVersion=TopologyVersion{processId=6b1c4b1d0d3195e9907473f4, counter=9}, lastWriteDate=Fri Dec 11 19:53:34 UTC 2026, lastUpdateTimeNanos=2470037270699}
+[cluster-6b1c54c0682e2d03a67b0f08-172.30.0.11:27017] INFO org.mongodb.driver.cluster - Discovered replica set primary 172.30.0.11:27017 with max election id 7fffffff0000000000000004 and max set version 1
+[cluster-6b1c54c0682e2d03a67b0f09-172.30.0.13:27017] INFO org.mongodb.driver.cluster - Monitor thread successfully connected to server with description ServerDescription{address=172.30.0.13:27017, type=REPLICA_SET_SECONDARY, cryptd=false, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=27, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=3424771, minRoundTripTimeNanos=0, setName='rs0', canonicalAddress=172.30.0.13:27017, hosts=[172.30.0.12:27017, 172.30.0.11:27017, 172.30.0.13:27017], passives=[], arbiters=[], primary='172.30.0.11:27017', tagSet=TagSet{[]}, electionId=null, setVersion=1, topologyVersion=TopologyVersion{processId=6b1c4b1dc0085e22d89a5fe9, counter=5}, lastWriteDate=Fri Dec 11 19:53:34 UTC 2026, lastUpdateTimeNanos=2470041089606}
+Dec 11, 2026 7:53:36 PM com.hazelcast.core.LifecycleService
+INFO: worker-backend-2-index [search-engine] [5.7.0] HazelcastClient 5.7.0 (20260512 - b9df48a) is STARTED
+Dec 11, 2026 7:53:36 PM com.hazelcast.client.impl.connection.ClientConnectionManager
+INFO: worker-backend-2-index [search-engine] [5.7.0] Trying to connect to cluster: search-engine
+Dec 11, 2026 7:53:36 PM com.hazelcast.client.impl.connection.ClientConnectionManager
+INFO: worker-backend-2-index [search-engine] [5.7.0] Trying to connect to [172.30.0.12]:5701
+Dec 11, 2026 7:53:36 PM com.hazelcast.client.impl.spi.ClientClusterService
+INFO: worker-backend-2-index [search-engine] [5.7.0] Members [4] {
+	Member [172.30.0.11]:5701 - 401547d3-7148-4967-bfa7-0ca1000765ae
+	Member [172.30.0.14]:5701 - 554e04eb-16ce-49ac-9c66-3baf89e0d2ff
+	Member [172.30.0.12]:5701 - d8c74031-fd77-4e44-9a81-d21a2ee49f98
+	Member [172.30.0.13]:5701 - a0ce9ee3-af80-4633-a91c-76252bea696f
+}
+
+Dec 11, 2026 7:53:36 PM com.hazelcast.core.LifecycleService
+INFO: worker-backend-2-index [search-engine] [5.7.0] HazelcastClient 5.7.0 (20260512 - b9df48a) is CLIENT_CONNECTED
+Dec 11, 2026 7:53:36 PM com.hazelcast.client.impl.connection.ClientConnectionManager
+INFO: worker-backend-2-index [search-engine] [5.7.0] Authenticated with server [172.30.0.12]:5701:d8c74031-fd77-4e44-9a81-d21a2ee49f98, server version: 5.7.0, local address: /172.30.0.12:36651
+Dec 11, 2026 7:53:36 PM com.hazelcast.internal.diagnostics.Diagnostics
+INFO: worker-backend-2-index [search-engine] [5.7.0] Diagnostics service is disabled. You can enable it over Management Center or Operator dynamically.
+Dec 11, 2026 7:53:36 PM com.hazelcast.client.impl.connection.ClientConnectionManager
+INFO: worker-backend-2-index [search-engine] [5.7.0] Authenticated with server [172.30.0.11]:5701:401547d3-7148-4967-bfa7-0ca1000765ae, server version: 5.7.0, local address: /172.30.0.12:59115
+Dec 11, 2026 7:53:36 PM com.hazelcast.client.impl.connection.ClientConnectionManager
+INFO: worker-backend-2-index [search-engine] [5.7.0] Authenticated with server [172.30.0.14]:5701:554e04eb-16ce-49ac-9c66-3baf89e0d2ff, server version: 5.7.0, local address: /172.30.0.12:36009
+Dec 11, 2026 7:53:36 PM com.hazelcast.client.impl.connection.ClientConnectionManager
+INFO: worker-backend-2-index [search-engine] [5.7.0] Authenticated with server [172.30.0.13]:5701:a0ce9ee3-af80-4633-a91c-76252bea696f, server version: 5.7.0, local address: /172.30.0.12:41273
+Dec 11, 2026 7:53:36 PM com.hazelcast.client.impl.statistics.ClientStatisticsService
+INFO: Client statistics is enabled with period 5 seconds.
+[main] INFO es.ulpgc.bigdata.worker.index.IndexRole - index role: design A, 2 indexer(s), batches of 10, publisher every 10000 ms
+[main] INFO es.ulpgc.bigdata.worker.coordinator.CoordinatorRole - coordinator: 200 books seeded, and leases checked, every 10 s while elected
+[main] INFO io.javalin.Javalin - Starting Javalin ...
+[main] INFO org.eclipse.jetty.server.Server - jetty-11.0.20; built: 2024-01-29T21:04:22.394Z; git: 922f8dc188f7011e60d0361de585fd4ac4d63064; jvm 17.0.21.1+2
+[main] INFO org.eclipse.jetty.server.session.DefaultSessionIdManager - Session workerName=node0
+[main] INFO org.eclipse.jetty.server.handler.ContextHandler - Started o.e.j.s.ServletContextHandler@4beaf6bd{/,null,AVAILABLE}
+[main] INFO org.eclipse.jetty.server.AbstractConnector - Started ServerConnector@718dbd79{HTTP/1.1, (http/1.1)}{0.0.0.0:7070}
+[main] INFO org.eclipse.jetty.server.Server - Started Server@4eb1c69{STARTING}[11.0.20,sto=0] @617ms
+[main] INFO io.javalin.Javalin - Javalin started in 64ms \o/
+[main] INFO io.javalin.Javalin - Listening on http://localhost:7070/
+[main] INFO io.javalin.Javalin - You are running Javalin 6.1.3 (released March 2, 2024. Your Javalin version is 1014 days old. Consider checking for a newer version.).
+[main] INFO es.ulpgc.bigdata.worker.Main - worker backend-2 listens on 172.30.0.12:7070
+Dec 11, 2026 7:53:36 PM es.ulpgc.bigdata.core.application.search.ReadinessMonitor tick
+INFO: routing: worker-backend-2 registered, not ready
+Dec 11, 2026 7:53:36 PM es.ulpgc.bigdata.core.application.search.ReadinessMonitor tick
+INFO: routing: worker-backend-2 ready=true, up
+Dec 11, 2026 7:53:46 PM com.hazelcast.client.util.ClientConnectivityLogger
+INFO: worker-backend-2 [search-engine] [5.7.0] 
+
+Client Connectivity [4] {
+	Member [172.30.0.11]:5701 - 401547d3-7148-4967-bfa7-0ca1000765ae - connected
+	Member [172.30.0.14]:5701 - 554e04eb-16ce-49ac-9c66-3baf89e0d2ff - connected
+	Member [172.30.0.12]:5701 - d8c74031-fd77-4e44-9a81-d21a2ee49f98 - connected
+	Member [172.30.0.13]:5701 - a0ce9ee3-af80-4633-a91c-76252bea696f - connected
+}
+
+Dec 11, 2026 7:53:46 PM com.hazelcast.client.util.ClientConnectivityLogger
+INFO: worker-backend-2-index [search-engine] [5.7.0] 
+
+Client Connectivity [4] {
+	Member [172.30.0.11]:5701 - 401547d3-7148-4967-bfa7-0ca1000765ae - connected
+	Member [172.30.0.14]:5701 - 554e04eb-16ce-49ac-9c66-3baf89e0d2ff - connected
+	Member [172.30.0.12]:5701 - d8c74031-fd77-4e44-9a81-d21a2ee49f98 - connected
+	Member [172.30.0.13]:5701 - a0ce9ee3-af80-4633-a91c-76252bea696f - connected
+}
+
