@@ -24,7 +24,7 @@ Design B was not measured. Run IDs and limits: [`runs/README.md`](runs/README.md
 | Deploy it on the machines of the lab | [`deploy/README.md`](deploy/README.md) |
 | Try it on one computer | [Quick start](#quick-start) |
 | Know the API | [`api/endpoints.md`](api/endpoints.md) |
-| Repeat the search benchmarks and the fault tests | [`benchmarks/search/cluster/README.md`](benchmarks/search/cluster/README.md) |
+| Repeat the search benchmarks | [`benchmarks/search/cluster/README.md`](benchmarks/search/cluster/README.md) |
 | Repeat the fault tests | [`experiments/faults/SCENARIOS.md`](experiments/faults/SCENARIOS.md) |
 | Repeat the indexing benchmark | [`benchmarks/indexing/cluster/README.md`](benchmarks/indexing/cluster/README.md) |
 | See the results, by run ID | [`runs/README.md`](runs/README.md) |
