@@ -6,6 +6,7 @@ import com.hazelcast.config.PartitionGroupConfig;
 import com.hazelcast.config.YamlConfigBuilder;
 import com.hazelcast.core.Hazelcast;
 import com.hazelcast.core.HazelcastInstance;
+import com.hazelcast.splitbrainprotection.SplitBrainProtection;
 import es.ulpgc.bigdata.core.application.fake.MutableClock;
 import es.ulpgc.bigdata.core.domain.book.BookId;
 import es.ulpgc.bigdata.core.domain.error.StorageUnavailableException;
@@ -24,6 +25,7 @@ import java.util.UUID;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -86,6 +88,7 @@ class MemberConfigurationTest {
 
         members.get(2).getLifecycleService().terminate();
         members.get(1).getLifecycleService().terminate();
+        waitUntilTheMajorityIsLost();
 
         assertThrows(StorageUnavailableException.class, () -> coordinator.seed(List.of(new BookId(51))));
         assertThrows(StorageUnavailableException.class, () -> coordinator.idsIn(BookState.PENDING));
@@ -108,6 +111,15 @@ class MemberConfigurationTest {
             Thread.sleep(100);
         }
         assertTrue(members.get(0).getPartitionService().isClusterSafe(), "the backups are not in place");
+    }
+
+    /** The survivor needs a moment to notice that the others are gone; until then it still accepts writes. */
+    private void waitUntilTheMajorityIsLost() throws InterruptedException {
+        SplitBrainProtection majority = members.get(0).getSplitBrainProtectionService().getSplitBrainProtection("majority");
+        for (int i = 0; i < 100 && majority.hasMinimumSize(); i++) {
+            Thread.sleep(100);
+        }
+        assertFalse(majority.hasMinimumSize(), "the survivor has not noticed the loss of the other two");
     }
 
     /** The file, with the properties of hazelcast.sh and the network of this test instead of HZ_* variables. */
