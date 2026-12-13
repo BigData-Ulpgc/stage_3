@@ -1,0 +1,4 @@
+at,what
+2026-12-11T19:52:05.696565+00:00,baseline
+2026-12-11T19:52:35.720000+00:00,fault b2 worker kill for 60s
+2026-12-11T19:53:35.847000+00:00,restored b2 worker after kill

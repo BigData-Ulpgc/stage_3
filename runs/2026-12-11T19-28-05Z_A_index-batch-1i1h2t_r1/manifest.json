@@ -1,0 +1,42 @@
+{
+  "run_id": "2026-12-11T19-28-05Z_A_index-batch-1i1h2t_r1",
+  "design": "A",
+  "experiment": "index-batch-1i1h2t",
+  "repetition": 1,
+  "git_tag": "v0.3-lab",
+  "git_sha": "c7b42b1f325d22ede9beb3619fc1792fb0012e32",
+  "git_changes": true,
+  "started_at": "2026-12-11T19:28:05.983804+00:00",
+  "worker": "http://172.30.0.11:7070",
+  "gateway": "http://172.30.0.13:8080",
+  "kind": "batch",
+  "indexers": 1,
+  "hosts": 1,
+  "threads": 2,
+  "corpus_digest": "a05fbbf60138330ac2c1504df813d10b073f937a1d68c04148173fc2bd60c6ff",
+  "poll_s": 0.25,
+  "probe_s": 0.2,
+  "note": "prueba",
+  "books": [
+    2000001,
+    2000300
+  ],
+  "size": 300,
+  "pool": [
+    {
+      "id": "search-frontend-1",
+      "address": "172.30.0.13:7070"
+    },
+    {
+      "id": "search-frontend-2",
+      "address": "172.30.0.14:7070"
+    }
+  ],
+  "version_before": 6,
+  "index_books_before": 200,
+  "ended_at": "2026-12-11T19:28:48.783917+00:00",
+  "seeded_at": 1797017286.0282872,
+  "indexed_at": 1797017289.2561665,
+  "published_at": 1797017328.1822083,
+  "version_all": 7
+}

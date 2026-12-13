@@ -1,0 +1,47 @@
+\section{Run index}
+\label{sec:runs}
+
+Every run is a folder of \code{runs/} with its \code{manifest.json} (commit, configuration, times) and \code{results.csv}. All of them are of design~A in the simulated
+laboratory, on 11~December 2026 and commit \code{c7b42b1}. The manifests say \code{git\_changes: true} because of the settings of
+Section~\ref{sec:method}; no source file was changed.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}L{1.5cm}L{7.6cm}Y@{}}
+\toprule
+Name & Run ID & Used in \\
+\midrule
+S1-1 & \run{2026-12-11T18-53-18Z\_A\_search-load-1i1h\_r1} & Table~\ref{tab:search}, \\
+S1-2 & \run{2026-12-11T18-55-31Z\_A\_search-load-1i1h\_r2} & Figures~\ref{fig:scaling} and~\ref{fig:cpu} \\
+S1-3 & \run{2026-12-11T18-57-44Z\_A\_search-load-1i1h\_r3} & \\
+S2-1 & \run{2026-12-11T19-00-37Z\_A\_search-load-2i2h\_r1} & The same \\
+S2-2 & \run{2026-12-11T19-02-50Z\_A\_search-load-2i2h\_r2} & \\
+S2-3 & \run{2026-12-11T19-05-03Z\_A\_search-load-2i2h\_r3} & \\
+S3-1 & \run{2026-12-11T19-13-44Z\_A\_search-load-3i3h\_r1} & The same \\
+S3-2 & \run{2026-12-11T19-15-58Z\_A\_search-load-3i3h\_r2} & \\
+S3-3 & \run{2026-12-11T19-18-11Z\_A\_search-load-3i3h\_r3} & \\
+S4-1 & \run{2026-12-11T19-20-39Z\_A\_search-load-4i4h\_r1} & The same, and Table~\ref{tab:matrix-ids} \\
+S4-2 & \run{2026-12-11T19-22-53Z\_A\_search-load-4i4h\_r2} & \\
+S4-3 & \run{2026-12-11T19-25-07Z\_A\_search-load-4i4h\_r3} & \\
+\midrule
+I1 & \run{2026-12-11T19-28-05Z\_A\_index-batch-1i1h2t\_r1} & Table~\ref{tab:indexing} \\
+I2 & \run{2026-12-11T19-29-40Z\_A\_index-batch-1i1h2t\_r1} & Table~\ref{tab:indexing} \\
+I3 & \run{2026-12-11T19-30-30Z\_A\_index-batch-1i1h2t\_r1} & Table~\ref{tab:indexing} \\
+\midrule
+F0 & \run{2026-12-11T19-44-44Z\_A\_fault-baseline\_r1} & Tables~\ref{tab:fault} and~\ref{tab:matrix-ids}, Figure~\ref{fig:fault} \\
+F1 & \run{2026-12-11T19-52-05Z\_A\_fault-one-node\_r1} & Tables~\ref{tab:timeline} and~\ref{tab:fault}, Figure~\ref{fig:fault} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Not in the list:}
+\begin{itemize}
+\item \run{2026-12-11T19-30-58Z\_A\_index-batch-1i1h2t\_r1}: the run of the out-of-memory error. It left no data.
+\item The laboratory runs (\code{runs/lab-2026-12-11.md}). Their files stayed on the laboratory computers. \run{2026-12-11T16-25-40Z\_A\_prueba-techo-2i2h\_r1} is the one
+  of 38,972 requests/s.
+\end{itemize}
+
+The matrices that \code{build-matrix.py} left in F0 and F1 count the whole log of each worker, which in F1 includes the batch of F0 for \code{backend-1}.
+Table~\ref{tab:fault} counts only the books of each batch.
+
+The files with one line per request of the search runs (250~MB) are too big for the repository. They are kept apart, and \code{runs/README.md} says where.

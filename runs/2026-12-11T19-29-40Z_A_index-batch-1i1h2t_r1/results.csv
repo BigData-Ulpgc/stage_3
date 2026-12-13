@@ -1,0 +1,19 @@
+experiment,component,design,scope,hosts,instances,client_concurrency,threads,dataset_size,repetition,run_id,metric,value,unit
+index-batch,indexing,A,cluster,1,1,,2,600,1,2026-12-11T19-29-40Z_A_index-batch-1i1h2t_r1,books,600,books
+index-batch,indexing,A,cluster,1,1,,2,600,1,2026-12-11T19-29-40Z_A_index-batch-1i1h2t_r1,books_failed,0,books
+index-batch,indexing,A,cluster,1,1,,2,600,1,2026-12-11T19-29-40Z_A_index-batch-1i1h2t_r1,update_s,3.584,s
+index-batch,indexing,A,cluster,1,1,,2,600,1,2026-12-11T19-29-40Z_A_index-batch-1i1h2t_r1,update_books_per_s,167.4124,books/s
+index-batch,indexing,A,cluster,1,1,,2,600,1,2026-12-11T19-29-40Z_A_index-batch-1i1h2t_r1,update_postings_per_s,541601.2709,postings/s
+index-batch,indexing,A,cluster,1,1,,2,600,1,2026-12-11T19-29-40Z_A_index-batch-1i1h2t_r1,index_books_per_s,209.9556,books/s
+index-batch,indexing,A,cluster,1,1,,2,600,1,2026-12-11T19-29-40Z_A_index-batch-1i1h2t_r1,index_postings_per_s,679234.1273,postings/s
+index-batch,indexing,A,cluster,1,1,,2,600,1,2026-12-11T19-29-40Z_A_index-batch-1i1h2t_r1,index_window_s,2.5672,s
+index-batch,indexing,A,cluster,1,1,,2,600,1,2026-12-11T19-29-40Z_A_index-batch-1i1h2t_r1,index_saturated,0.8571,fraction
+index-batch,indexing,A,cluster,1,1,,2,600,1,2026-12-11T19-29-40Z_A_index-batch-1i1h2t_r1,publish_lag_s,8.1967,s
+index-batch,indexing,A,search-frontend-1,1,1,,2,600,1,2026-12-11T19-29-40Z_A_index-batch-1i1h2t_r1,freshness_s,9.1352,s
+index-batch,indexing,A,search-frontend-2,1,1,,2,600,1,2026-12-11T19-29-40Z_A_index-batch-1i1h2t_r1,freshness_s,9.5378,s
+index-batch,indexing,A,cluster,1,1,,2,600,1,2026-12-11T19-29-40Z_A_index-batch-1i1h2t_r1,freshness_s,9.5378,s
+index-batch,indexing,A,cluster,1,1,,2,600,1,2026-12-11T19-29-40Z_A_index-batch-1i1h2t_r1,freshness_min_s,9.1352,s
+index-batch,indexing,A,cluster,1,1,,2,600,1,2026-12-11T19-29-40Z_A_index-batch-1i1h2t_r1,propagation_s,1.341,s
+index-batch,indexing,A,cluster,1,1,,2,600,1,2026-12-11T19-29-40Z_A_index-batch-1i1h2t_r1,backends,2,instances
+index-batch,indexing,A,cluster,1,1,,2,600,1,2026-12-11T19-29-40Z_A_index-batch-1i1h2t_r1,not_served,0,book answers
+index-batch,indexing,A,cluster,1,1,,2,600,1,2026-12-11T19-29-40Z_A_index-batch-1i1h2t_r1,resolution_s,0.25,s

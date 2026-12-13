@@ -1,0 +1,85 @@
+\section{Objectives and alternatives}
+\label{sec:objectives}
+
+\subsection{What this report can and cannot claim}
+
+We built two designs of a distributed search engine, A and B. We deployed and measured \textbf{only design~A}. Our laboratory session of
+11~December was interrupted halfway, when the room was needed for an exam. We finished part of the plan the same evening on a
+\emph{simulated laboratory}: one computer running five isolated machines. Table~\ref{tab:scope} says where each result comes from.
+The rest of the report keeps the three sources apart.
+
+\begin{table}[H]
+\centering\small
+\caption{Evidence behind each part of the work.}
+\label{tab:scope}
+\begin{tabularx}{\linewidth}{@{}L{4.6cm}YY@{}}
+\toprule
+ & Design A & Design B \\
+\midrule
+Implementation and automatic tests & Complete, in CI & Complete, in CI \\
+Deployment on 4 physical machines & \textbf{Laboratory}: 200 books, end to end & Not done \\
+Discovery and routing trace & \textbf{Laboratory} & Not done \\
+Search benchmark, 4 configurations & \textbf{Simulation}, 3 repetitions each & Not done \\
+Loss of a worker under load & \textbf{Simulation}, 1 run and its baseline & Not done \\
+Indexing rate and freshness & \textbf{Simulation}, calibration runs only & Not done \\
+Other faults; two machines at once & Not done & Not done \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+As a result, \textbf{this report contains no measured comparison between A and B}. Section~\ref{sec:choice} gives a provisional choice, says
+which part of it is evidence and which is reasoning, and specifies the experiment that would settle it.
+
+\subsection{What changed from Stage 2}
+
+Stage~2 was four services on one host. Stage~3 runs on a cluster, and these are the changes that made it possible:
+
+\begin{itemize}
+\item \textbf{One program instead of four services.} Every machine runs the same \code{worker.jar}. The variable \code{WORKER\_ROLES}
+  (\code{ingest}, \code{index}, \code{search}, \code{coordinator}) says what it does, and \code{DESIGN} selects A or B.
+\item \textbf{A hexagonal core.} The rules and use cases do not depend on any framework, and each technology is an adapter behind a port. A and B are
+  the same core with two sets of adapters, so they share the tokenizer, query logic, API and publication rules. ArchUnit checks the
+  dependencies in every build.
+\item \textbf{Documents in MongoDB, not on a shared disk}, so any indexer on any machine can read what any crawler stored.
+\item \textbf{Leases with fencing tokens} for the two jobs that only one worker may do at a time: coordinating and publishing.
+\item \textbf{Discovery and readiness} with Consul and nginx, instead of a fixed list of replicas.
+\end{itemize}
+
+The feedback on Stage~2 was also part of the work:
+
+\begin{tabularx}{\linewidth}{@{}L{5.9cm}Y@{}}
+\toprule
+Observation on Stage 2 & In Stage 3 \\
+\midrule
+Empty header fields absorbed the next line & Parser fixed. 30 regression cases fail with the Stage~2 code and pass now; the metadata of the 200 real books does not change \\
+Two publishers could change the books of a version already published & A version is an immutable manifest; a fencing token stops an old publisher (Section~\ref{sec:publication}) \\
+Interference between search and indexing was attributed to MongoDB without isolating it & The experiment was designed and scripted, but not run. We make no claim about it. Throughout the report, a cause that we did not isolate is called an inference \\
+\bottomrule
+\end{tabularx}
+
+\subsection{The two designs}
+
+\begin{tabularx}{\linewidth}{@{}L{3.4cm}YY@{}}
+\toprule
+ & Design A: complete local copies & Design B: distributed index in memory \\
+\midrule
+Where the index is & A full copy in the memory of each search worker & Split by term among the Hazelcast members, with one backup of each part \\
+Where a query is computed & In the worker that answers & The posting lists are read on the members that own the terms; the worker joins them \\
+How an update arrives & The publisher builds one file per version; each worker downloads it, checks its sha256 and swaps it in & The indexers merge the new books into the shared maps; a new manifest makes them visible \\
+Copies of the index & One per search worker & Two, whatever the number of search workers \\
+\bottomrule
+\end{tabularx}
+
+The architectural difference is the \emph{placement of the index}, and with it where a query is computed and how an update travels.
+
+\subsection{The decision}
+
+The question that the comparison has to answer is:
+
+\begin{quote}
+For our corpus and load, what does a shared index cost in search latency and throughput, and what does it give back in memory, in the
+time until an update can be searched, and in recovery from the loss of a machine?
+\end{quote}
+
+Before measuring we expected A to answer faster, because a query never leaves the worker's memory, and B to need less memory per worker and
+nothing to copy when a version is published. The results below test half of the question: how design~A behaves.

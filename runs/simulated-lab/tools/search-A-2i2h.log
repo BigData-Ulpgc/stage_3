@@ -1,0 +1,17 @@
+2 instances: frontend-1, frontend-2
+equivalence: 10 queries give the expected answers
+A r1   1 clients:   3497.2 req/s  p95      0.4 ms  failed 0
+A r1   8 clients:  17224.2 req/s  p95      0.7 ms  failed 0
+A r1  32 clients:  36677.1 req/s  p95      1.5 ms  failed 0
+A r1  64 clients:  42175.7 req/s  p95      2.9 ms  failed 0
+  /home/carlos/stage3-local/runs/2026-12-11T19-00-37Z_A_search-load-2i2h_r1
+A r2   1 clients:   3325.8 req/s  p95      0.4 ms  failed 0
+A r2   8 clients:  16668.0 req/s  p95      0.7 ms  failed 0
+A r2  32 clients:  34919.8 req/s  p95      1.6 ms  failed 0
+A r2  64 clients:  42085.1 req/s  p95      2.9 ms  failed 0
+  /home/carlos/stage3-local/runs/2026-12-11T19-02-50Z_A_search-load-2i2h_r2
+A r3   1 clients:   3635.0 req/s  p95      0.3 ms  failed 0
+A r3   8 clients:  17655.3 req/s  p95      0.6 ms  failed 0
+A r3  32 clients:  37191.5 req/s  p95      1.5 ms  failed 0
+A r3  64 clients:  43187.5 req/s  p95      2.8 ms  failed 0
+  /home/carlos/stage3-local/runs/2026-12-11T19-05-03Z_A_search-load-2i2h_r3
