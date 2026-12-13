@@ -11,7 +11,13 @@ two machines, and the comparison of two designs:
 | How a search reads it | From its own memory | The terms are looked up on the members that have them |
 | How a new version arrives | Each worker downloads it and checks it before using it | It is in the shared maps; each worker changes the books it accepts |
 
-**Video:** _pending (DP-12)_ · **Report:** [`docs/report/stage3/Stage3_BigData-Ulpgc.pdf`](docs/report/stage3/Stage3_BigData-Ulpgc.pdf)
+**Video:** [YouTube](https://www.youtube.com/watch?v=hPsuonWpJaU) · **Report:** [`docs/report/stage3/Stage3_BigData-Ulpgc.pdf`](docs/report/stage3/Stage3_BigData-Ulpgc.pdf) · **Code measured:** tag `v0.3-lab` (`c7b42b1`)
+
+**What was measured, and where.** The laboratory session of 11 December 2026 was interrupted (the room was
+needed for an exam): design A was deployed and checked on the four machines
+([`runs/lab-2026-12-11.md`](runs/lab-2026-12-11.md)). The rest of design A was measured on a simulated
+laboratory, five machines as containers on one computer ([`runs/simulated-lab/`](runs/simulated-lab/README.md)).
+Design B was not measured. Run IDs and limits: [`runs/README.md`](runs/README.md).
 
 | I want to... | Go to |
 |---|---|
@@ -19,6 +25,10 @@ two machines, and the comparison of two designs:
 | Try it on one computer | [Quick start](#quick-start) |
 | Know the API | [`api/endpoints.md`](api/endpoints.md) |
 | Repeat the search benchmarks and the fault tests | [`benchmarks/search/cluster/README.md`](benchmarks/search/cluster/README.md) |
+| Repeat the fault tests | [`experiments/faults/SCENARIOS.md`](experiments/faults/SCENARIOS.md) |
+| Repeat the indexing benchmark | [`benchmarks/indexing/cluster/README.md`](benchmarks/indexing/cluster/README.md) |
+| See the results, by run ID | [`runs/README.md`](runs/README.md) |
+| Simulate the four machines on one computer | [`runs/simulated-lab/README.md`](runs/simulated-lab/README.md) |
 | Know the format of the index | [`docs/index-formats.md`](docs/index-formats.md) |
 | Read about Stage 2 | [`docs/stage2.md`](docs/stage2.md) |
 
@@ -34,6 +44,15 @@ two machines, and the comparison of two designs:
 
 The images are downloaded by the scripts: MongoDB 8.2.12, Hazelcast 5.7.0, Consul 1.20, nginx
 (see [`deploy/infra/gateway/Dockerfile`](deploy/infra/gateway/Dockerfile)) and Eclipse Temurin 17.
+
+## Dataset
+
+- **Books:** the 200 ids of [`shared/book_ids.txt`](shared/book_ids.txt), downloaded from Project
+  Gutenberg by the `ingest` role when a worker starts with `SEED_BOOKS=@shared/book_ids.txt`.
+- **Indexing benchmark:** a synthetic corpus, made again identical by
+  [`benchmarks/indexing/cluster/make_corpus.py`](benchmarks/indexing/cluster/make_corpus.py).
+- **Queries:** [`shared/queries.txt`](shared/queries.txt); their expected answers, in
+  [`runs/expected.tsv`](runs/expected.tsv).
 
 ## How it works
 
