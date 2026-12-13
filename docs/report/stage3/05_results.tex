@@ -4,13 +4,14 @@
 All the results are of \textbf{design~A}. Run IDs are in Appendix~\ref{sec:runs}.
 
 \subsection{Laboratory: deployment on four machines}
+\label{sec:lab-deploy}
 
 \begin{itemize}
 \item \textbf{Infrastructure.} The MongoDB replica set elected backend~1 as primary, with two secondaries. The four Hazelcast members formed one
   cluster. The check script passed on the four machines.
 \item \textbf{Pipeline.} The 200 books were ingested, indexed and published in seven versions, with no failed books. The integrity check said
   \code{OK}. Table~\ref{tab:matrix-lab} shows how the two backends shared the work.
-\item \textbf{Search.} The gateways of both frontends gave the same answer.
+\item \textbf{Search.} The gateways of both frontends gave the same answer. The video shows the start (\video{34}{0:34}) and four searches (\video{88}{1:28}).
 \end{itemize}
 
 The original files of this session stayed on the laboratory computers. The figures here were copied from the terminals during the session and are in
@@ -19,7 +20,7 @@ The original files of this session stayed on the laboratory computers. The figur
 \subsection{Laboratory: an instance leaves the pool and comes back}
 \label{sec:trace}
 
-With a constant load, we stopped the worker of frontend~2 in an orderly way and started it again. It registered 38~s after leaving. The trace reads the health in
+With a constant load, we stopped the worker of frontend~2 in an orderly way and started it again (video, \video{112}{1:52}). It registered 38~s after leaving. The trace reads the health in
 Consul and the pool that nginx is using.
 
 \begin{table}[!htb]
@@ -114,7 +115,7 @@ the 36,263 of the simulation, and we use it only as a check of the order of magn
 \subsection{Loss of a worker under load}
 \label{sec:fault}
 
-Two frontends answered 20 searches per second for 210~s. At second 27 we seeded 1,000 books. At second 30 we killed the worker of backend~2, in the middle
+Two frontends answered 20 searches per second for 210~s. At second 27 we seeded 1,000 books. At second 30 we killed the worker of backend~2 (video, \video{217}{3:37}), in the middle
 of that work, and restored it 60~s later. The baseline is the same run without the fault.
 
 \begin{figure}[!htb]
@@ -238,7 +239,7 @@ Two index workers publish what is ingested, and one relieves the other as publis
 Each term is looked up on the member that owns it & \code{HazelcastIndexReaderTest} \\
 Killing a member loses no postings, and queries go on & \code{HazelcastIndexReaderTest}, \code{HazelcastIndexWriterTest} \\
 A lost partition is an error, never an empty answer & \code{HazelcastIndexReaderTest} \\
-A minority of the members stops answering & \code{MemberConfigurationTest} \\
+A minority of the members stops answering, once it notices the loss & \code{MemberConfigurationTest} \\
 \bottomrule
 \end{tabularx}
 
@@ -261,5 +262,23 @@ are in sync. On a cluster of three members that had just formed, 7 of 15 kills l
 
 \subsection{Video}
 
-\pending{Add the link and the minute of each scene.} The recorded scenes are the start of design~A on the four laboratory machines with a search (Table~\ref{tab:matrix-lab}), the
-routing trace (Table~\ref{tab:trace}), and the loss of the worker of backend~2 in the simulated laboratory (run F1, Table~\ref{tab:timeline}).
+The demonstration lasts 4:35 and is at \url{https://www.youtube.com/watch?v=hPsuonWpJaU}. A label on the screen says whether each scene is of the laboratory or of the simulated one. Design~B does not appear, because it was not deployed. Table~\ref{tab:video} has the minute of each scene.
+
+\begin{table}[!htb]
+\centering\small
+\caption{Scenes of the video and the evidence of this report that they show.}
+\label{tab:video}
+\begin{tabularx}{\linewidth}{@{}L{1.4cm}YL{2.4cm}L{4.2cm}@{}}
+\toprule
+Minute & Scene & Recorded in & Evidence \\
+\midrule
+\video{18}{0:18} & Design A and its machines & --- & Table~\ref{tab:hosts}, Figure~\ref{fig:design-a} \\
+\video{34}{0:34} & The workers start on their machines; check of the infrastructure & Laboratory & Section~\ref{sec:lab-deploy} \\
+\video{88}{1:28} & Four searches through the gateway, answered by the two frontends in turn & Laboratory & Section~\ref{sec:lab-deploy} \\
+\video{112}{1:52} & Frontend 2 leaves the pool and comes back & Laboratory & Table~\ref{tab:trace} \\
+\video{164}{2:44} & Node-by-task matrix and load check & Laboratory & Table~\ref{tab:matrix-lab}, Section~\ref{sec:search} \\
+\video{217}{3:37} & The worker of backend 2 is killed while it works & Simulation & Run F1, Table~\ref{tab:timeline} \\
+\video{234}{3:54} & Its books are taken over; integrity check & Simulation & Run F1, Table~\ref{tab:timeline} \\
+\bottomrule
+\end{tabularx}
+\end{table}

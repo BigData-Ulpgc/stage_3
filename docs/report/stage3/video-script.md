@@ -1,5 +1,8 @@
 # Script of the video (DP-12)
 
+> This was the plan. The [video](https://www.youtube.com/watch?v=hPsuonWpJaU) shows design A only, because the
+> laboratory session was interrupted: its scenes and minutes are in section 5.8 of the report.
+
 **5 to 6 minutes; never more than 10.** Recorded in the lab, on the assigned machines. The three of
 us appear. YouTube, unlisted, with exactly this title:
 `[Stage 3] Search Engine Project – BigData-Ulpgc (ULPGC)`.

@@ -1,7 +1,6 @@
 % The Stage 3 report (DR-11). One file per section of the statement's list (6.1), where the cover is number 1.
 % Build from docs/report/stage3/:  python3 figures.py && pdflatex report.tex   (three times),
 % then copy report.pdf to Stage3_BigData-Ulpgc.pdf, the one in the repository.
-% \pending{...} marks what is still missing: none may reach the final PDF.
 \documentclass[11pt,a4paper]{article}
 
 \usepackage[utf8]{inputenc}
@@ -31,7 +30,6 @@
 \definecolor{codebg}{HTML}{f6f6f4}
 \definecolor{rule}{HTML}{d8d7d2}
 \definecolor{indexfill}{HTML}{dce9fa}
-\definecolor{pendingink}{HTML}{b3261e}
 
 \hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent}
 \hypersetup{
@@ -67,7 +65,8 @@
 \newcolumntype{R}{>{\raggedleft\arraybackslash}X}
 \newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\run}[1]{{\footnotesize\ttfamily #1}}
-\newcommand{\pending}[1]{\textcolor{pendingink}{\textbf{[PENDING]} #1}}
+% \video{112}{1:52}: that second of the demonstration.
+\newcommand{\video}[2]{\href{https://youtu.be/hPsuonWpJaU?t=#1}{#2}}
 
 \begin{document}
 
